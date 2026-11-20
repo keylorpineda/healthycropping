@@ -114,7 +114,9 @@ jobs:
             SUFFIX="-debug-signed"
           fi
           cd android
-          ./gradlew assembleRelease -x lint -x test --no-daemon
+          # Phones are ARM; x86/x86_64 only serve emulators and nearly double the APK (#75).
+          ./gradlew assembleRelease -x lint -x test --no-daemon \
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
           cp app/build/outputs/apk/release/app-release.apk "../../healthycropping-${GITHUB_REF_NAME}${SUFFIX}.apk"
 
       - name: Verify APK signature
