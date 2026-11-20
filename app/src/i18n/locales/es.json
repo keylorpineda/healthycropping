@@ -186,7 +186,7 @@
     "noFarmAssigned": "Sin finca asignada",
     "assignFarm": "Asignar finca y lote",
     "modelInfo": "Modelo",
-    "inferenceTime": "Tiempo de inferencia",
+    "inferenceTime": "Tiempo del modelo en el teléfono: {{ms}} ms",
     "deleteScan": "Eliminar diagnóstico",
     "deleteConfirm": "¿Desea eliminar este diagnóstico?"
   },

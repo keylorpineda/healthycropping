@@ -156,11 +156,16 @@ export function ScanDetailScreen({
   if (scan.severity === 'actNow') adviceText = t('result.adviceActNow');
 
   let probabilities: Record<string, number> = {};
+  // On-device model time, stored by the scan flow; shown for field benchmarks (#75).
+  let inferenceTimeMs: number | null = null;
   if (scan.explanation_json) {
     try {
       const parsed = JSON.parse(scan.explanation_json);
       if (parsed.probabilities) {
         probabilities = parsed.probabilities;
+      }
+      if (typeof parsed.inferenceTimeMs === 'number' && parsed.inferenceTimeMs > 0) {
+        inferenceTimeMs = parsed.inferenceTimeMs;
       }
     } catch {
       // Ignored
@@ -473,6 +478,14 @@ export function ScanDetailScreen({
           <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
             {`${t('scanDetail.modelInfo')}: ${scan.model_version}`}
           </Text>
+          {inferenceTimeMs !== null && (
+            <Text
+              style={[theme.typography.caption, { color: theme.colors.textSecondary }]}
+              testID="scan-detail-inference-time"
+            >
+              {t('scanDetail.inferenceTime', { ms: inferenceTimeMs })}
+            </Text>
+          )}
           <Text
             style={[theme.typography.caption, { color: theme.colors.textTertiary, marginTop: 4 }]}
           >

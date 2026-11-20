@@ -125,11 +125,16 @@ describe('History, ScanDetail, and Farms Screens', () => {
         local_photo_uri: 'file:///mock/coffee_rust.jpg',
         explanation_json: JSON.stringify({
           probabilities: { leaf_rust: 0.94, healthy: 0.06 },
+          inferenceTimeMs: 142,
         }),
       });
 
       const onBack = jest.fn();
       renderWithTheme(<ScanDetailScreen scanId={scan.id} onBack={onBack} />);
+
+      expect(screen.getByTestId('scan-detail-inference-time')).toHaveTextContent(
+        'Tiempo del modelo en el teléfono: 142 ms',
+      );
 
       expect(screen.getByTestId('scan-detail-title')).toHaveTextContent('Detalle del diagnóstico');
       expect(screen.getByTestId('scan-detail-disease-name')).toHaveTextContent(
