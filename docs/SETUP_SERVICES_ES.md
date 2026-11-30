@@ -417,8 +417,8 @@ Debido a que **HealthyCropping** ejecuta modelos nativos TensorFlow Lite en C++/
 
 ### 10.4 Cómo Instalar el APK Descargado (desde EAS o GitHub Releases)
 - **Desde el teléfono**:
-  1. Abre la página de [GitHub Releases de `keylorpineda/healthycrop`](https://github.com/keylorpineda/healthycrop/releases) en el navegador del teléfono.
-  2. Descarga el archivo `healthycropping-vX.Y.Z.apk`.
+  1. Abre la página de [GitHub Releases de `keylorpineda/healthycropping`](https://github.com/keylorpineda/healthycropping/releases) en el navegador del teléfono.
+  2. Descarga el archivo `healthycropping-vX.Y.Z.apk`. Es un solo APK que funciona en teléfonos ARM de 64 y 32 bits con Android 7.0 o superior.
   3. Al abrirlo, si Android solicita permiso, activa **Permitir desde esta fuente** (*Install unknown apps*) y pulsa **Instalar**.
 - **Desde la computadora por USB (`adb`)**:
   ```powershell

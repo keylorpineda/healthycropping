@@ -66,6 +66,7 @@ export default function ScanScreen(): React.JSX.Element {
         explanation_json: JSON.stringify({
           probabilities: result.probabilities,
           inferenceTimeMs: result.inferenceTimeMs,
+          modelRunMs: result.modelRunMs,
         }),
       });
       // A GPS fix can finish after a retake. Keep the saved scan, but never attach

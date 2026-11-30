@@ -19,6 +19,8 @@ import {
   getModelVersion,
   getSeverityForClass,
   isCropAvailable,
+  loadCropModel,
+  resetLoadedModelsForTests,
   runInference,
   softmax,
   type TfliteRunner,
@@ -244,6 +246,43 @@ describe('Inference & Prediction Pipeline', () => {
       expect(result.crop).toBe('cacao');
       expect(result.predictedClass).toBe('monilia');
       expect(result.isLowConfidence).toBe(false);
+      expect(result.modelRunMs).toBeGreaterThanOrEqual(0);
+      expect(result.modelRunMs).toBeLessThanOrEqual(result.inferenceTimeMs);
+    });
+  });
+
+  describe('loadCropModel (#75)', () => {
+    beforeEach(() => resetLoadedModelsForTests());
+
+    it('loads each crop model once and reuses it', async () => {
+      const model = { run: jest.fn() };
+      const load = jest.fn().mockResolvedValue(model);
+
+      const first = await loadCropModel('banana', load);
+      const second = await loadCropModel('banana', load);
+
+      expect(first).toBe(model);
+      expect(second).toBe(model);
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(load).toHaveBeenCalledWith({ url: 'banana_v0_1_0_fp16' });
+    });
+
+    it('keeps one model per crop', async () => {
+      const load = jest.fn().mockResolvedValue({ run: jest.fn() });
+
+      await loadCropModel('banana', load);
+      await loadCropModel('coffee', load);
+
+      expect(load).toHaveBeenCalledTimes(2);
+    });
+
+    it('retries after a failed load', async () => {
+      const model = { run: jest.fn() };
+      const load = jest.fn().mockRejectedValueOnce(new Error('missing')).mockResolvedValue(model);
+
+      await expect(loadCropModel('banana', load)).rejects.toThrow('missing');
+      await expect(loadCropModel('banana', load)).resolves.toBe(model);
+      expect(load).toHaveBeenCalledTimes(2);
     });
   });
 });

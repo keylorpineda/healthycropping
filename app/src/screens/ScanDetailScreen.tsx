@@ -158,6 +158,7 @@ export function ScanDetailScreen({
   let probabilities: Record<string, number> = {};
   // On-device model time, stored by the scan flow; shown for field benchmarks (#75).
   let inferenceTimeMs: number | null = null;
+  let modelRunMs: number | null = null;
   if (scan.explanation_json) {
     try {
       const parsed = JSON.parse(scan.explanation_json);
@@ -166,6 +167,9 @@ export function ScanDetailScreen({
       }
       if (typeof parsed.inferenceTimeMs === 'number' && parsed.inferenceTimeMs > 0) {
         inferenceTimeMs = parsed.inferenceTimeMs;
+      }
+      if (typeof parsed.modelRunMs === 'number' && parsed.modelRunMs >= 0) {
+        modelRunMs = parsed.modelRunMs;
       }
     } catch {
       // Ignored
@@ -483,7 +487,9 @@ export function ScanDetailScreen({
               style={[theme.typography.caption, { color: theme.colors.textSecondary }]}
               testID="scan-detail-inference-time"
             >
-              {t('scanDetail.inferenceTime', { ms: inferenceTimeMs })}
+              {modelRunMs !== null
+                ? t('scanDetail.inferenceTimeSplit', { ms: inferenceTimeMs, model: modelRunMs })
+                : t('scanDetail.inferenceTime', { ms: inferenceTimeMs })}
             </Text>
           )}
           <Text

@@ -188,7 +188,8 @@
     "modelInfo": "Modelo",
     "inferenceTime": "Tiempo del modelo en el teléfono: {{ms}} ms",
     "deleteScan": "Eliminar diagnóstico",
-    "deleteConfirm": "¿Desea eliminar este diagnóstico?"
+    "deleteConfirm": "¿Desea eliminar este diagnóstico?",
+    "inferenceTimeSplit": "Tiempo en el teléfono: {{ms}} ms (modelo: {{model}} ms)"
   },
   "farms": {
     "title": "Fincas y Lotes",

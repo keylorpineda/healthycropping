@@ -40,5 +40,8 @@ export interface InferencePrediction {
   severity: DiagnosisSeverity;
   probabilities: Record<string, number>;
   rawProbabilities: number[];
+  /** Whole pipeline: decode, resize and normalize the photo, load the model if needed, run it. */
   inferenceTimeMs: number;
+  /** Model execution only (`model.run`), the figure compared with the < 300 ms target (#75). */
+  modelRunMs?: number;
 }
