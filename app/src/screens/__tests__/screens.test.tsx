@@ -137,7 +137,9 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
         renderWithTheme(<HomeScreen />);
         const bananaChip = screen.getByTestId('crop-chip-banana');
         expect(bananaChip.props.accessibilityState.disabled).toBe(true);
-        expect(bananaChip).toHaveTextContent('Banano (Próximamente)');
+        // "Coming soon" sits on its own line under the crop name; the label reads both.
+        expect(bananaChip).toHaveTextContent(/Banano\s*Próximamente/);
+        expect(bananaChip.props.accessibilityLabel).toBe('Banano, Próximamente');
         fireEvent.press(bananaChip);
         expect(bananaChip.props.accessibilityState.selected).toBe(false);
       } finally {

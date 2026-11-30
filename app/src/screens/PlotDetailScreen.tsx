@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,7 +12,7 @@ import {
   mappableScans,
   PlotMap,
 } from '@/components/map';
-import { Badge, Button, Card, EmptyState, TextField } from '@/components/ui';
+import { AppBar, Badge, Button, Card, EmptyState, TextField } from '@/components/ui';
 import { NdviCard } from '@/components/ndvi';
 import { WeatherRiskCard } from '@/components/weather';
 import {
@@ -90,31 +90,12 @@ export function PlotDetailScreen({
   };
 
   const header = (
-    <View style={styles.header}>
-      {onBack && (
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          style={styles.backButton}
-          testID="plot-detail-back-btn"
-        >
-          <Text
-            importantForAccessibility="no"
-            accessible={false}
-            style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-          >
-            ←
-          </Text>
-        </Pressable>
-      )}
-      <Text
-        style={[theme.typography.title2, styles.title, { color: theme.colors.textPrimary }]}
-        testID="plot-detail-title"
-      >
-        {plot?.name ?? t('plotDetail.title')}
-      </Text>
-    </View>
+    <AppBar
+      title={plot?.name ?? t('plotDetail.title')}
+      titleTestID="plot-detail-title"
+      onBack={onBack}
+      backTestID="plot-detail-back-btn"
+    />
   );
 
   if (!plot || plot.deleted_at !== null) {
@@ -289,20 +270,6 @@ export function PlotDetailScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  backButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
   },
   title: {
     flex: 1,

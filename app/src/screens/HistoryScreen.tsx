@@ -1,9 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import {
+  FlatList,
+  Image,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Badge, Card, Chip, EmptyState, Toast } from '@/components/ui';
+import { AppBar, Badge, Card, Chip, EmptyState, Icon, Toast } from '@/components/ui';
 import {
   farmsRepository,
   type DiagnosisSeverity,
@@ -184,13 +193,7 @@ export function HistoryScreen({
             accessibilityLabel={`${t('common.delete')} ${displayTitle}`}
             testID={`delete-scan-btn-${item.id}`}
           >
-            <Text
-              importantForAccessibility="no"
-              accessible={false}
-              style={{ fontSize: 18, color: theme.colors.textTertiary }}
-            >
-              🗑️
-            </Text>
+            <Icon name="trash-can-outline" size={20} color={theme.colors.textTertiary} />
           </Pressable>
         </View>
       </Card>
@@ -217,39 +220,31 @@ export function HistoryScreen({
       />
 
       {/* Screen Header */}
-      <View style={styles.header}>
-        {onBack && (
-          <Pressable
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            style={styles.backButton}
-            testID="history-back-btn"
-          >
-            <Text
-              importantForAccessibility="no"
-              accessible={false}
-              style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-            >
-              ←
-            </Text>
-          </Pressable>
-        )}
-        <View style={{ flex: 1 }}>
-          <Text
-            style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-            testID="history-title"
-          >
-            {t('history.title')}
-          </Text>
-        </View>
-        <Badge label={`${scans.length}`} variant="neutral" size="md" testID="history-count-badge" />
-      </View>
+      <AppBar
+        title={t('history.title')}
+        titleTestID="history-title"
+        onBack={onBack}
+        backTestID="history-back-btn"
+        actions={
+          <Badge
+            label={`${scans.length}`}
+            variant="neutral"
+            size="md"
+            testID="history-count-badge"
+            style={{ marginRight: theme.spacing.sm }}
+          />
+        }
+      />
 
       {/* Filter Section */}
       <View style={styles.filterSection}>
         {/* Crop Filter Chips */}
-        <View style={styles.filterRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filterScroll}
+          contentContainerStyle={styles.filterRow}
+        >
           <Chip
             label={t('history.filterAll')}
             selected={selectedCrop === 'all'}
@@ -280,10 +275,15 @@ export function HistoryScreen({
             onPress={() => setSelectedCrop('banana')}
             testID="filter-crop-banana"
           />
-        </View>
+        </ScrollView>
 
         {/* Severity Filter Chips */}
-        <View style={[styles.filterRow, { marginTop: 8 }]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={[styles.filterScroll, { marginTop: 8 }]}
+          contentContainerStyle={styles.filterRow}
+        >
           <Chip
             label={t('history.filterAll')}
             selected={selectedSeverity === 'all'}
@@ -311,11 +311,16 @@ export function HistoryScreen({
             onPress={() => setSelectedSeverity('actNow')}
             testID="filter-severity-actNow"
           />
-        </View>
+        </ScrollView>
 
         {/* Farm Filter Chips if farms exist */}
         {farms.length > 0 && (
-          <View style={[styles.filterRow, { marginTop: 8 }]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={[styles.filterScroll, { marginTop: 8 }]}
+            contentContainerStyle={styles.filterRow}
+          >
             <Chip
               label={t('history.allFarms')}
               selected={selectedFarmId === 'all'}
@@ -333,7 +338,7 @@ export function HistoryScreen({
                 />
               </React.Fragment>
             ))}
-          </View>
+          </ScrollView>
         )}
       </View>
 
@@ -370,28 +375,16 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  backButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
-  },
   filterSection: {
-    paddingHorizontal: 20,
     paddingBottom: 12,
+  },
+  filterScroll: {
+    flexGrow: 0,
   },
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
+    paddingHorizontal: 20,
   },
   listContent: {
     paddingHorizontal: 20,

@@ -64,7 +64,11 @@
     "slide2Description": "Modelos de aprendizaje profundo ejecutados localmente con evaluación de confianza y umbrales de abstención.",
     "slide3Title": "Herramienta de apoyo al productor",
     "slide3Description": "HealthyCropping apoya sus decisiones de manejo integrado pero no reemplaza la inspección de un agrónomo certificado.",
-    "progress": "Paso {{current}} de {{total}}"
+    "progress": "Paso {{current}} de {{total}}",
+    "slide1Badge": "100% sin conexión",
+    "slide2Badge": "Inteligencia en el teléfono",
+    "slide3Badge": "Aviso fitosanitario",
+    "calibratedConfidence": "Confianza calibrada"
   },
   "home": {
     "selectCrop": "Cultivo a diagnosticar",
@@ -76,7 +80,10 @@
     "offlinePill": "100% Fuera de línea",
     "syncPill": "Almacenamiento local",
     "cropComingSoon": "Próximamente",
-    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, confianza {{confidence}} %"
+    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, confianza {{confidence}} %",
+    "scanTitle": "Escanear {{crop}}",
+    "seeAllScans": "Ver todos los diagnósticos",
+    "takePhoto": "Tomar foto"
   },
   "camera": {
     "tipsTitle": "Consejos de captura",
@@ -136,7 +143,7 @@
     "title": "Ajustes",
     "language": "Idioma",
     "theme": "Tema de visualización",
-    "themeSystem": "Automático (sistema)",
+    "themeSystem": "Sistema",
     "themeLight": "Claro",
     "themeDark": "Oscuro",
     "accountSection": "Cuenta y sincronización",

@@ -3,13 +3,31 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Badge, Button, Card, Chip, ProgressMeter } from '@/components/ui';
+import {
+  Badge,
+  type BadgeVariant,
+  BrandMark,
+  Button,
+  CropGlyph,
+  Icon,
+  type IconName,
+  ProgressMeter,
+} from '@/components/ui';
 import { usePreferencesStore } from '@/stores/preferences';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, useTheme } from '@/theme';
 
 export interface OnboardingScreenProps {
   onComplete?: () => void;
   testID?: string;
+}
+
+const SLIDE_COUNT = 3;
+
+interface SlideCopy {
+  badge: string;
+  badgeVariant: BadgeVariant;
+  title: string;
+  description: string;
 }
 
 export function OnboardingScreen({
@@ -23,42 +41,70 @@ export function OnboardingScreen({
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(false);
 
+  const isLast = activeSlide === SLIDE_COUNT - 1;
+
   const handleFinish = () => {
     setHasCompletedOnboarding(true);
     onComplete?.();
   };
 
   const handleNext = () => {
-    if (activeSlide < 2) {
+    if (!isLast) {
       setActiveSlide((prev) => prev + 1);
     } else {
       handleFinish();
     }
   };
 
-  const handleSkip = () => {
-    setActiveSlide(2);
-  };
+  const slides: [SlideCopy, SlideCopy, SlideCopy] = [
+    {
+      badge: t('onboarding.slide1Badge'),
+      badgeVariant: 'healthy',
+      title: t('onboarding.slide1Title'),
+      description: t('onboarding.slide1Description'),
+    },
+    {
+      badge: t('onboarding.slide2Badge'),
+      badgeVariant: 'neutral',
+      title: t('onboarding.slide2Title'),
+      description: t('onboarding.slide2Description'),
+    },
+    {
+      badge: t('onboarding.slide3Badge'),
+      badgeVariant: 'watch',
+      title: t('onboarding.slide3Title'),
+      description: t('onboarding.slide3Description'),
+    },
+  ];
+  const slide = slides[activeSlide] ?? slides[0];
 
   return (
     <SafeAreaView
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
-      {/* Top Header / Skip */}
+      {/* Top bar: brand + skip */}
       <View style={styles.topBar}>
-        <Text style={[theme.typography.title3, { color: theme.colors.primary }]}>
-          HealthyCropping
+        <BrandMark size={32} />
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={fontScaleLimits.heading}
+          style={[theme.typography.headline, styles.brandName, { color: theme.colors.textPrimary }]}
+        >
+          {t('common.appName')}
         </Text>
-        {activeSlide < 2 ? (
+        {!isLast ? (
           <Pressable
-            onPress={handleSkip}
+            onPress={() => setActiveSlide(SLIDE_COUNT - 1)}
             accessibilityRole="button"
             accessibilityLabel={t('onboarding.skip')}
             style={styles.skipButton}
             testID="onboarding-skip-btn"
           >
-            <Text style={[theme.typography.callout, { color: theme.colors.textSecondary }]}>
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              style={[theme.typography.subheadMedium, { color: theme.colors.textSecondary }]}
+            >
               {t('onboarding.skip')}
             </Text>
           </Pressable>
@@ -68,207 +114,126 @@ export function OnboardingScreen({
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.contentContainer}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        key={activeSlide}
       >
-        {/* Slide 1: Offline Diagnostics */}
-        {activeSlide === 0 ? (
-          <View style={styles.slideContent} testID="onboarding-slide-0">
-            <Badge
-              label="100% Offline"
-              variant="healthy"
-              style={{ marginBottom: theme.spacing.md }}
-            />
+        <View style={styles.slide} testID={`onboarding-slide-${activeSlide}`}>
+          <Illustration slide={activeSlide} />
+
+          <Badge label={slide.badge} variant={slide.badgeVariant} style={styles.badge} />
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={fontScaleLimits.heading}
+            style={[theme.typography.title1, styles.title, { color: theme.colors.textPrimary }]}
+            testID={`slide-${activeSlide + 1}-title`}
+          >
+            {slide.title}
+          </Text>
+          {/* The last slide shows the full disclaimer instead of the short summary. */}
+          {!isLast ? (
             <Text
-              style={[
-                theme.typography.title1,
-                {
-                  color: theme.colors.textPrimary,
-                  textAlign: 'center',
-                  marginBottom: theme.spacing.sm,
-                },
-              ]}
-              testID="slide-1-title"
-            >
-              {t('onboarding.slide1Title')}
-            </Text>
-            <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
               style={[
                 theme.typography.body,
-                {
-                  color: theme.colors.textSecondary,
-                  textAlign: 'center',
-                  marginBottom: theme.spacing.xl,
-                  lineHeight: 22,
-                },
+                styles.description,
+                { color: theme.colors.textSecondary },
               ]}
             >
-              {t('onboarding.slide1Description')}
+              {slide.description}
             </Text>
+          ) : null}
 
-            <View style={styles.cropRow} importantForAccessibility="no-hide-descendants">
-              <Chip label={t('crops.coffee')} crop="coffee" selected />
-              <View style={{ width: theme.spacing.sm }} />
-              <Chip label={t('crops.cacao')} crop="cacao" selected />
-              <View style={{ width: theme.spacing.sm }} />
-              <Chip label={t('crops.banana')} crop="banana" selected />
-            </View>
-          </View>
-        ) : null}
-
-        {/* Slide 2: Calibrated AI */}
-        {activeSlide === 1 ? (
-          <View style={styles.slideContent} testID="onboarding-slide-1">
-            <Badge
-              label="MobileNetV3 TFLite"
-              variant="coffee"
-              style={{ marginBottom: theme.spacing.md }}
-            />
-            <Text
-              style={[
-                theme.typography.title1,
-                {
-                  color: theme.colors.textPrimary,
-                  textAlign: 'center',
-                  marginBottom: theme.spacing.sm,
-                },
-              ]}
-              testID="slide-2-title"
-            >
-              {t('onboarding.slide2Title')}
-            </Text>
-            <Text
-              style={[
-                theme.typography.body,
-                {
-                  color: theme.colors.textSecondary,
-                  textAlign: 'center',
-                  marginBottom: theme.spacing.xl,
-                  lineHeight: 22,
-                },
-              ]}
-            >
-              {t('onboarding.slide2Description')}
-            </Text>
-
-            <Card variant="outlined" style={styles.demoCard}>
-              <ProgressMeter value={0.88} label="Confianza calibrada" severityVariant="healthy" />
-            </Card>
-          </View>
-        ) : null}
-
-        {/* Slide 3: Agronomic Decision Support & Disclaimer */}
-        {activeSlide === 2 ? (
-          <View style={styles.slideContent} testID="onboarding-slide-2">
-            <Badge
-              label="Aviso Fitosanitario"
-              variant="watch"
-              style={{ marginBottom: theme.spacing.md }}
-            />
-            <Text
-              style={[
-                theme.typography.title1,
-                {
-                  color: theme.colors.textPrimary,
-                  textAlign: 'center',
-                  marginBottom: theme.spacing.sm,
-                },
-              ]}
-              testID="slide-3-title"
-            >
-              {t('onboarding.slide3Title')}
-            </Text>
-            <Text
-              style={[
-                theme.typography.body,
-                {
-                  color: theme.colors.textSecondary,
-                  textAlign: 'center',
-                  marginBottom: theme.spacing.lg,
-                  lineHeight: 22,
-                },
-              ]}
-            >
-              {t('onboarding.slide3Description')}
-            </Text>
-
-            <Card
-              variant="elevated"
-              style={[styles.disclaimerCard, { borderColor: theme.colors.status.watch.border }]}
-              testID="onboarding-disclaimer-box"
-            >
-              <Text
-                style={[
-                  theme.typography.subhead,
-                  {
-                    color: theme.colors.textSecondary,
-                    lineHeight: 20,
-                  },
-                ]}
-              >
-                {t('common.disclaimer')}
-              </Text>
-            </Card>
-
-            <Pressable
-              onPress={() => setDisclaimerAccepted((prev) => !prev)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: disclaimerAccepted }}
-              accessibilityLabel={t('onboarding.acceptDisclaimer')}
-              style={styles.checkboxRow}
-              testID="onboarding-disclaimer-checkbox"
-            >
+          {isLast ? (
+            <>
               <View
                 style={[
-                  styles.checkboxSquare,
+                  styles.disclaimerBox,
                   {
-                    borderColor: disclaimerAccepted
-                      ? theme.colors.primary
-                      : theme.colors.controlBorder,
-                    backgroundColor: disclaimerAccepted ? theme.colors.primary : 'transparent',
+                    backgroundColor: theme.colors.status.watch.background,
+                    borderColor: theme.colors.status.watch.border,
+                    borderRadius: theme.radii.lg,
                   },
                 ]}
+                testID="onboarding-disclaimer-box"
               >
-                {disclaimerAccepted ? (
-                  <Text style={{ color: theme.colors.onPrimary, fontSize: 13, fontWeight: '700' }}>
-                    ✓
-                  </Text>
-                ) : null}
+                <Icon
+                  name="alert-circle-outline"
+                  size={20}
+                  color={theme.colors.status.watch.text}
+                />
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.body}
+                  style={[
+                    theme.typography.subhead,
+                    styles.disclaimerText,
+                    { color: theme.colors.status.watch.text },
+                  ]}
+                >
+                  {t('common.disclaimer')}
+                </Text>
               </View>
-              <Text
+
+              <Pressable
+                onPress={() => setDisclaimerAccepted((prev) => !prev)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: disclaimerAccepted }}
+                accessibilityLabel={t('onboarding.acceptDisclaimer')}
+                android_ripple={{ color: theme.colors.border }}
                 style={[
-                  theme.typography.callout,
-                  { color: theme.colors.textPrimary, flex: 1, fontWeight: '600' },
+                  styles.checkboxRow,
+                  {
+                    borderRadius: theme.radii.lg,
+                    borderColor: disclaimerAccepted ? theme.colors.primary : theme.colors.border,
+                    backgroundColor: theme.colors.surface,
+                  },
                 ]}
+                testID="onboarding-disclaimer-checkbox"
               >
-                {t('onboarding.acceptDisclaimer')}
-              </Text>
-            </Pressable>
-          </View>
-        ) : null}
+                <View
+                  style={[
+                    styles.checkboxSquare,
+                    {
+                      borderColor: disclaimerAccepted
+                        ? theme.colors.primary
+                        : theme.colors.controlBorder,
+                      backgroundColor: disclaimerAccepted ? theme.colors.primary : 'transparent',
+                    },
+                  ]}
+                >
+                  {disclaimerAccepted ? (
+                    <Icon name="check" size={16} color={theme.colors.onPrimary} />
+                  ) : null}
+                </View>
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.body}
+                  style={[
+                    theme.typography.callout,
+                    styles.checkboxLabel,
+                    { color: theme.colors.textPrimary },
+                  ]}
+                >
+                  {t('onboarding.acceptDisclaimer')}
+                </Text>
+              </Pressable>
+            </>
+          ) : null}
+        </View>
       </ScrollView>
 
-      {/* Footer Controls */}
-      <View
-        style={[
-          styles.footer,
-          {
-            borderTopColor: theme.colors.borderSubtle,
-            borderTopWidth: 1,
-            paddingHorizontal: theme.spacing.xl,
-            paddingVertical: theme.spacing.lg,
-          },
-        ]}
-      >
-        {/* Indicators */}
+      {/* Footer: progress + primary action */}
+      <View style={[styles.footer, { borderTopColor: theme.colors.borderSubtle }]}>
         <View
           style={styles.indicatorRow}
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel={t('onboarding.progress', { current: activeSlide + 1, total: 3 })}
+          accessibilityLabel={t('onboarding.progress', {
+            current: activeSlide + 1,
+            total: SLIDE_COUNT,
+          })}
           testID="onboarding-dots"
         >
-          {[0, 1, 2].map((idx) => (
+          {Array.from({ length: SLIDE_COUNT }, (_, idx) => (
             <View
               key={idx}
               testID={`dot-${idx}`}
@@ -285,13 +250,15 @@ export function OnboardingScreen({
           ))}
         </View>
 
-        {activeSlide < 2 ? (
+        {!isLast ? (
           <Button
             title={t('onboarding.next')}
             onPress={handleNext}
             variant="primary"
             size="lg"
             fullWidth
+            icon={<Icon name="arrow-right" size={20} color={theme.colors.onPrimary} />}
+            iconPosition="right"
             testID="onboarding-next-btn"
           />
         ) : (
@@ -310,56 +277,190 @@ export function OnboardingScreen({
   );
 }
 
+/** Decorative art per slide; hidden from screen readers (the text carries the meaning). */
+function Illustration({ slide }: { slide: number }): React.JSX.Element {
+  const { t } = useTranslation();
+  const theme = useTheme();
+
+  const halo = (children: React.ReactNode, icon?: IconName) => (
+    <View style={[styles.haloOuter, { backgroundColor: theme.colors.surfaceSubtle }]}>
+      <View
+        style={[styles.haloInner, { backgroundColor: theme.colors.surface }, theme.elevation.md]}
+      >
+        {icon ? <Icon name={icon} size={56} color={theme.colors.primaryLight} /> : children}
+      </View>
+    </View>
+  );
+
+  if (slide === 0) {
+    return (
+      <View style={styles.art} importantForAccessibility="no-hide-descendants">
+        {halo(<BrandMark size={88} />)}
+        <View style={styles.cropRow}>
+          {(['coffee', 'cacao', 'banana'] as const).map((crop) => (
+            <View key={crop} style={styles.cropItem}>
+              <CropGlyph crop={crop} size={24} badge />
+              <Text
+                maxFontSizeMultiplier={fontScaleLimits.control}
+                style={[
+                  theme.typography.caption,
+                  styles.cropLabel,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {t(`crops.${crop}`)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
+
+  if (slide === 1) {
+    return (
+      <View style={styles.art} importantForAccessibility="no-hide-descendants">
+        {halo(null, 'shield-check-outline')}
+        <View
+          style={[
+            styles.meterCard,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radii.lg,
+            },
+          ]}
+        >
+          <ProgressMeter
+            value={0.88}
+            label={t('onboarding.calibratedConfidence')}
+            severityVariant="healthy"
+          />
+        </View>
+      </View>
+    );
+  }
+
+  // Last slide: compact art so the disclaimer and its checkbox fit above the fold.
+  return (
+    <View style={styles.art} importantForAccessibility="no-hide-descendants">
+      <View style={[styles.haloCompact, { backgroundColor: theme.colors.surfaceSubtle }]}>
+        <Icon name="sprout-outline" size={40} color={theme.colors.primaryLight} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
   topBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    minHeight: 56,
-    paddingVertical: 8,
+    minHeight: 64,
+    paddingLeft: 20,
+    paddingRight: 8,
+  },
+  brandName: {
+    flex: 1,
+    minWidth: 0,
+    marginLeft: 10,
+    fontWeight: '700',
   },
   skipButton: {
     minHeight: 48,
-    minWidth: 48,
+    minWidth: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
   },
-  contentContainer: {
+  content: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
-    paddingBottom: 20,
+    paddingVertical: 16,
   },
-  slideContent: {
+  slide: {
+    alignItems: 'center',
+  },
+  art: {
+    alignItems: 'center',
+    marginBottom: 28,
+  },
+  haloOuter: {
+    width: 176,
+    height: 176,
+    borderRadius: 88,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  haloCompact: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  haloInner: {
+    width: 128,
+    height: 128,
+    borderRadius: 64,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cropRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 12,
+    marginTop: 20,
   },
-  demoCard: {
-    width: '100%',
-    padding: 16,
+  cropItem: {
+    alignItems: 'center',
+    marginHorizontal: 14,
   },
-  disclaimerCard: {
-    width: '100%',
+  cropLabel: {
+    marginTop: 6,
+  },
+  meterCard: {
+    alignSelf: 'stretch',
+    width: 280,
+    maxWidth: '100%',
+    marginTop: 20,
     padding: 16,
-    marginBottom: 16,
-    borderLeftWidth: 4,
+    borderWidth: 1,
+  },
+  badge: {
+    marginBottom: 12,
+  },
+  title: {
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  description: {
+    textAlign: 'center',
+    maxWidth: 420,
+  },
+  disclaimerBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    alignSelf: 'stretch',
+    marginTop: 24,
+    padding: 14,
+    borderWidth: 1,
+  },
+  disclaimerText: {
+    flex: 1,
+    marginLeft: 10,
   },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 48,
-    paddingVertical: 6,
-    width: '100%',
+    alignSelf: 'stretch',
+    minHeight: 56,
+    marginTop: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderWidth: 1.5,
+    overflow: 'hidden',
   },
   checkboxSquare: {
     width: 24,
@@ -370,14 +471,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
+  checkboxLabel: {
+    flex: 1,
+    fontWeight: '600',
+  },
   footer: {
-    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: 16,
   },
   indicatorRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   dot: {
     height: 8,

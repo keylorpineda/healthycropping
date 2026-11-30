@@ -14,7 +14,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PhotoTipsSheet } from '@/components/camera/PhotoTipsSheet';
-import { Badge, Button } from '@/components/ui';
+import { Badge, Button, Icon } from '@/components/ui';
 import { useReducedMotion, useTheme } from '@/theme';
 import { type SupportedCrop } from '@/version';
 
@@ -192,9 +192,7 @@ export function CameraScreen({
             style={styles.iconButton}
             testID="camera-close-btn"
           >
-            <Text importantForAccessibility="no" accessible={false} style={styles.iconText}>
-              ✕
-            </Text>
+            <Icon name="close" size={24} color="#FFFFFF" />
           </Pressable>
 
           <Badge label={t(`crops.${crop}`)} variant={crop} size="md" testID="camera-crop-badge" />
@@ -206,9 +204,7 @@ export function CameraScreen({
             style={styles.iconButton}
             testID="camera-tips-btn"
           >
-            <Text importantForAccessibility="no" accessible={false} style={styles.iconText}>
-              💡
-            </Text>
+            <Icon name="lightbulb-on-outline" size={22} color="#FFFFFF" />
           </Pressable>
         </View>
 
@@ -242,9 +238,7 @@ export function CameraScreen({
             style={styles.galleryButton}
             testID="camera-gallery-btn"
           >
-            <Text importantForAccessibility="no" accessible={false} style={styles.iconText}>
-              🖼️
-            </Text>
+            <Icon name="image-outline" size={24} color="#FFFFFF" />
           </Pressable>
 
           {/* Shutter Button */}

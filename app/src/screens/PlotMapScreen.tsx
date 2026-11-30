@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlotMap } from '@/components/map';
-import { Button, EmptyState } from '@/components/ui';
+import { AppBar, Button, EmptyState } from '@/components/ui';
 import {
   type BoundaryError,
   type BoundaryPoint,
@@ -39,28 +39,11 @@ export function PlotMapScreen({
   const [error, setError] = useState<BoundaryError | null>(null);
 
   const header = (
-    <View style={styles.header}>
-      {onDone && (
-        <Pressable
-          onPress={onDone}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          style={styles.backButton}
-          testID="plot-map-back-btn"
-        >
-          <Text
-            importantForAccessibility="no"
-            accessible={false}
-            style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-          >
-            ←
-          </Text>
-        </Pressable>
-      )}
-      <Text style={[theme.typography.title2, styles.title, { color: theme.colors.textPrimary }]}>
-        {plot?.name ?? t('plotMap.title')}
-      </Text>
-    </View>
+    <AppBar
+      title={plot?.name ?? t('plotMap.title')}
+      onBack={onDone}
+      backTestID="plot-map-back-btn"
+    />
   );
 
   if (!plot || plot.deleted_at !== null) {
@@ -198,20 +181,6 @@ export function PlotMapScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  backButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
   },
   title: {
     flex: 1,

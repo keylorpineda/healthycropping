@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ExplanationCard } from '@/components/explanations';
-import { Badge, Button, Card, Chip, ProgressMeter, Sheet } from '@/components/ui';
+import { AppBar, Badge, Button, Card, Chip, ProgressMeter, Sheet } from '@/components/ui';
 import {
   farmsRepository,
   plotsRepository,
@@ -112,28 +112,7 @@ export function ScanDetailScreen({
         style={[styles.root, { backgroundColor: theme.colors.background }]}
         testID={testID}
       >
-        <View style={styles.header}>
-          {onBack && (
-            <Pressable
-              onPress={onBack}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.back')}
-              style={styles.backButton}
-              testID="scan-detail-back-btn"
-            >
-              <Text
-                importantForAccessibility="no"
-                accessible={false}
-                style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-              >
-                ←
-              </Text>
-            </Pressable>
-          )}
-          <Text style={[theme.typography.title2, { color: theme.colors.textPrimary }]}>
-            {t('scanDetail.title')}
-          </Text>
-        </View>
+        <AppBar title={t('scanDetail.title')} onBack={onBack} backTestID="scan-detail-back-btn" />
         <View style={styles.notFound}>
           <Text style={[theme.typography.body, { color: theme.colors.textSecondary }]}>
             {t('history.noScansTitle')}
@@ -262,44 +241,26 @@ export function ScanDetailScreen({
         </View>
       </Sheet>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          {onBack && (
-            <Pressable
-              onPress={onBack}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.back')}
-              style={styles.backButton}
-              testID="scan-detail-back-btn"
-            >
-              <Text
-                importantForAccessibility="no"
-                accessible={false}
-                style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-              >
-                ←
-              </Text>
-            </Pressable>
-          )}
-          <View style={{ flex: 1 }}>
-            <Text
-              style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-              testID="scan-detail-title"
-            >
-              {t('scanDetail.title')}
-            </Text>
+      <AppBar
+        title={t('scanDetail.title')}
+        titleTestID="scan-detail-title"
+        onBack={onBack}
+        backTestID="scan-detail-back-btn"
+        actions={
+          <View style={{ marginRight: theme.spacing.sm }}>
+            <Badge
+              label={
+                scan.sync_status === 'synced' ? t('history.syncSynced') : t('history.syncPending')
+              }
+              variant={scan.sync_status === 'synced' ? 'healthy' : 'neutral'}
+              size="sm"
+              testID="scan-sync-badge"
+            />
           </View>
-          <Badge
-            label={
-              scan.sync_status === 'synced' ? t('history.syncSynced') : t('history.syncPending')
-            }
-            variant={scan.sync_status === 'synced' ? 'healthy' : 'neutral'}
-            size="sm"
-            testID="scan-sync-badge"
-          />
-        </View>
+        }
+      />
 
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Hero Photo Card */}
         <View style={[styles.heroCard, theme.elevation.md]}>
           <Image
@@ -543,18 +504,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 32,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  backButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
   },
   notFound: {
     flex: 1,
