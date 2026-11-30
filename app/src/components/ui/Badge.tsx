@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { fontWeights, useTheme, withFontFamily } from '@/theme';
 
 export type BadgeVariant =
   'healthy' | 'watch' | 'actNow' | 'lowConfidence' | 'coffee' | 'cacao' | 'banana' | 'neutral';
@@ -102,7 +102,16 @@ export function Badge({
     >
       <View style={styles.contentRow}>
         {icon ? <View style={{ marginRight: theme.spacing.xxs }}>{icon}</View> : null}
-        <Text style={[fontStyle, { color: textColor, fontWeight: '600' }, textStyle]}>{label}</Text>
+        <Text
+          style={[
+            fontStyle,
+            withFontFamily('body', fontWeights.semiBold),
+            { color: textColor },
+            textStyle,
+          ]}
+        >
+          {label}
+        </Text>
       </View>
     </View>
   );

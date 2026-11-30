@@ -1,9 +1,11 @@
 import {
+  BUNDLED_FONT_NAMES,
   FONTS_BUNDLED,
   darkColors,
   darkElevation,
   darkTheme,
   duration,
+  fontAssets,
   fontFamilies,
   fontFamily,
   fontSizes,
@@ -20,6 +22,7 @@ import {
   spacing,
   spring,
   typography,
+  withFontFamily,
 } from '../index';
 
 describe('Design tokens integrity', () => {
@@ -119,16 +122,95 @@ describe('Design tokens integrity', () => {
       expect(fontWeights.bold).toBe('700');
     });
 
-    it('defines font family role tokens and resolves to system font until bundled', () => {
+    it('resolves bundled font family names per role, weight, and italic style', () => {
       expect(fontFamilies).toEqual({
         display: 'BricolageGrotesque',
         body: 'Figtree',
         wordmark: 'Fraunces',
       });
-      expect(FONTS_BUNDLED).toBe(false);
-      expect(fontFamily('display')).toBeUndefined();
-      expect(fontFamily('body')).toBeUndefined();
-      expect(fontFamily('wordmark')).toBeUndefined();
+      expect(FONTS_BUNDLED).toBe(true);
+
+      expect(fontFamily('body')).toBe('Figtree_400Regular');
+      expect(fontFamily('body', '400')).toBe('Figtree_400Regular');
+      expect(fontFamily('body', '500')).toBe('Figtree_500Medium');
+      expect(fontFamily('body', '600')).toBe('Figtree_600SemiBold');
+      expect(fontFamily('body', '700')).toBe('Figtree_700Bold');
+      expect(fontFamily('body', 'italic')).toBe('Figtree_400Regular_Italic');
+      expect(fontFamily('body', '400', true)).toBe('Figtree_400Regular_Italic');
+
+      expect(fontFamily('display')).toBe('BricolageGrotesque_700Bold');
+      expect(fontFamily('display', '600')).toBe('BricolageGrotesque_600SemiBold');
+      expect(fontFamily('display', '700')).toBe('BricolageGrotesque_700Bold');
+
+      expect(fontFamily('wordmark')).toBe('Fraunces_600SemiBold');
+      expect(fontFamily('wordmark', '600')).toBe('Fraunces_600SemiBold');
+      expect(fontFamily('wordmark', 'italic')).toBe('Fraunces_500Medium_Italic');
+      expect(fontFamily('wordmark', '500', true)).toBe('Fraunces_500Medium_Italic');
+
+      expect(withFontFamily('display', fontWeights.bold)).toEqual({
+        fontFamily: 'BricolageGrotesque_700Bold',
+      });
+      expect(withFontFamily('body', 'italic')).toEqual({
+        fontFamily: 'Figtree_400Regular_Italic',
+      });
+    });
+
+    it('matches fontAssets keys 1-to-1 with the fontFamily resolver output set', () => {
+      const roles = ['body', 'display', 'wordmark'] as const;
+      const weights = [undefined, '400', '500', '600', '700', 'italic'] as const;
+      const italics = [false, true] as const;
+
+      const resolvedSet = new Set<string>();
+      for (const role of roles) {
+        for (const weight of weights) {
+          for (const italic of italics) {
+            const name = fontFamily(role, weight, italic);
+            if (name !== undefined) {
+              resolvedSet.add(name);
+            }
+          }
+        }
+      }
+
+      const assetKeys = Object.keys(fontAssets);
+      expect(assetKeys).toHaveLength(9);
+      expect(Object.values(BUNDLED_FONT_NAMES).sort()).toEqual([...assetKeys].sort());
+      expect([...resolvedSet].sort()).toEqual([...assetKeys].sort());
+      assetKeys.forEach((key) => {
+        expect(fontAssets[key as keyof typeof fontAssets]).toBeDefined();
+      });
+    });
+
+    it('applies bundled fontFamily to every typography preset and omits fontWeight', () => {
+      const displayPresets = new Set([
+        'display',
+        'title1',
+        'title2',
+        'title3',
+        'ndviValue',
+        'diseaseTitle',
+        'screenTitle',
+        'appBarTitle',
+        'sectionPrompt',
+        'sheetTitle',
+        'farmTitle',
+        'sectionTitle',
+        'tileTitle',
+      ]);
+
+      Object.entries(typography).forEach(([key, style]) => {
+        expect(style.fontFamily).toBeDefined();
+        expect(style.fontWeight).toBeUndefined();
+        expect(Object.keys(fontAssets)).toContain(style.fontFamily);
+
+        if (key === 'wordmark') {
+          expect(style.fontFamily).toBe('Fraunces_600SemiBold');
+        } else if (displayPresets.has(key)) {
+          expect(style.fontFamily).toMatch(/^BricolageGrotesque_/);
+        } else {
+          expect(style.fontFamily).toMatch(/^Figtree_/);
+        }
+      });
     });
 
     it('exports all base and v7 spec typography presets', () => {
