@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Badge, Button, Card, Chip } from '@/components/ui';
+import { AppBar, Badge, Button, Card, Chip } from '@/components/ui';
 import { type SupportedLanguage } from '@/i18n';
 import { toAuthError } from '@/services/auth';
 import { isScanLocationEnabled, setScanLocationEnabled } from '@/services/scanLocation';
@@ -11,6 +11,7 @@ import { useAuthStore } from '@/stores/auth';
 import { type ThemePreference, usePreferencesStore } from '@/stores/preferences';
 import { useSyncStore } from '@/stores/sync';
 import { useTheme } from '@/theme';
+import { APP_VERSION } from '@/version';
 
 import { confirmSignOut } from './confirmSignOut';
 
@@ -107,36 +108,12 @@ export function SettingsScreen({
       testID={testID}
     >
       {/* Header */}
-      <View style={styles.header}>
-        {onBack ? (
-          <Pressable
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            style={styles.backButton}
-            testID="settings-back-btn"
-          >
-            <Text
-              importantForAccessibility="no"
-              accessible={false}
-              style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-            >
-              ←
-            </Text>
-          </Pressable>
-        ) : (
-          <View style={{ width: 48 }} />
-        )}
-
-        <Text
-          style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-          testID="settings-title"
-        >
-          {t('settings.title')}
-        </Text>
-
-        <View style={{ width: 48 }} />
-      </View>
+      <AppBar
+        title={t('settings.title')}
+        titleTestID="settings-title"
+        onBack={onBack}
+        backTestID="settings-back-btn"
+      />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Appearance Section */}
@@ -355,7 +332,7 @@ export function SettingsScreen({
               <Text style={[theme.typography.title3, { color: theme.colors.primary }]}>
                 HealthyCropping
               </Text>
-              <Badge label="v0.2.0-dev" variant="neutral" size="sm" />
+              <Badge label={`v${APP_VERSION}`} variant="neutral" size="sm" />
             </View>
 
             <Text
@@ -435,20 +412,6 @@ export function SettingsScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    minHeight: 56,
-    paddingVertical: 8,
-  },
-  backButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   scrollContent: {
     paddingHorizontal: 20,

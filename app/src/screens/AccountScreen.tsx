@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card } from '@/components/ui';
+import { AppBar, Button, Card } from '@/components/ui';
 import { GOOGLE_PROVIDER_ID, isGoogleSignInConfigured, toAuthError } from '@/services/auth';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme';
@@ -62,34 +62,7 @@ export function AccountScreen({
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
-      <View style={styles.header}>
-        {onBack ? (
-          <Pressable
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            style={styles.backButton}
-            testID="account-back-btn"
-          >
-            <Text
-              importantForAccessibility="no"
-              accessible={false}
-              style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-            >
-              ←
-            </Text>
-          </Pressable>
-        ) : (
-          <View style={styles.backButton} />
-        )}
-        <Text
-          accessibilityRole="header"
-          style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-        >
-          {t('auth.accountTitle')}
-        </Text>
-        <View style={styles.backButton} />
-      </View>
+      <AppBar title={t('auth.accountTitle')} onBack={onBack} backTestID="account-back-btn" />
 
       <View style={{ padding: theme.spacing.xl }}>
         <Card variant="outlined" style={{ padding: theme.spacing.lg }}>
@@ -168,19 +141,5 @@ export function AccountScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    minHeight: 56,
-    paddingVertical: 8,
-  },
-  backButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

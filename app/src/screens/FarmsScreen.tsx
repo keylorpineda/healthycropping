@@ -3,7 +3,7 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Badge, Button, Card, Chip, EmptyState, Sheet } from '@/components/ui';
+import { AppBar, Badge, Button, Card, Chip, EmptyState, Icon, Sheet } from '@/components/ui';
 import {
   farmsRepository,
   parsePlotLocation,
@@ -169,13 +169,7 @@ export function FarmsScreen({
             accessibilityLabel={`${t('common.delete')} ${item.name}`}
             testID={`delete-farm-${item.id}`}
           >
-            <Text
-              importantForAccessibility="no"
-              accessible={false}
-              style={{ fontSize: 16, color: theme.colors.textTertiary }}
-            >
-              🗑️
-            </Text>
+            <Icon name="trash-can-outline" size={20} color={theme.colors.textTertiary} />
           </Pressable>
         </View>
 
@@ -191,7 +185,7 @@ export function FarmsScreen({
               {`${plots.length} ${t('farms.plotsCount')}`}
             </Text>
             <Button
-              title={`+ ${t('farms.addPlot')}`}
+              title={t('farms.addPlot')}
               onPress={() => handleOpenAddPlot(item)}
               variant="outline"
               size="sm"
@@ -245,13 +239,7 @@ export function FarmsScreen({
                 accessibilityLabel={`${t('common.delete')} ${p.name}`}
                 testID={`delete-plot-${p.id}`}
               >
-                <Text
-                  importantForAccessibility="no"
-                  accessible={false}
-                  style={{ fontSize: 14, color: theme.colors.textTertiary }}
-                >
-                  ✕
-                </Text>
+                <Icon name="close" size={18} color={theme.colors.textTertiary} />
               </Pressable>
             </View>
           ))}
@@ -544,41 +532,23 @@ export function FarmsScreen({
       </Sheet>
 
       {/* Screen Header */}
-      <View style={styles.header}>
-        {onBack && (
-          <Pressable
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            style={styles.backButton}
-            testID="farms-back-btn"
-          >
-            <Text
-              importantForAccessibility="no"
-              accessible={false}
-              style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-            >
-              ←
-            </Text>
-          </Pressable>
-        )}
-        <View style={{ flex: 1 }}>
-          <Text
-            style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-            testID="farms-title"
-          >
-            {t('farms.title')}
-          </Text>
-        </View>
-
-        <Button
-          title={`+ ${t('farms.addFarm')}`}
-          onPress={() => setIsAddFarmVisible(true)}
-          variant="primary"
-          size="sm"
-          testID="header-add-farm-btn"
-        />
-      </View>
+      <AppBar
+        title={t('farms.title')}
+        titleTestID="farms-title"
+        onBack={onBack}
+        backTestID="farms-back-btn"
+        actions={
+          <Button
+            title={t('farms.addFarm')}
+            onPress={() => setIsAddFarmVisible(true)}
+            variant="primary"
+            size="sm"
+            icon={<Icon name="plus" size={18} color={theme.colors.onPrimary} />}
+            style={{ marginRight: theme.spacing.sm }}
+            testID="header-add-farm-btn"
+          />
+        }
+      />
 
       {/* Farms List / Empty State */}
       <FlatList
@@ -591,7 +561,7 @@ export function FarmsScreen({
             <EmptyState
               title={t('farms.noFarms')}
               description={t('farms.noFarmsDescription')}
-              actionLabel={`+ ${t('farms.addFarm')}`}
+              actionLabel={t('farms.addFarm')}
               onAction={() => setIsAddFarmVisible(true)}
               testID="farms-empty-state"
             />
@@ -605,20 +575,6 @@ export function FarmsScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  backButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
   },
   listContent: {
     paddingHorizontal: 20,

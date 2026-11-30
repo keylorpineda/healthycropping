@@ -64,7 +64,11 @@
     "slide2Description": "Deep learning models running on-device with calibrated confidence thresholds and abstention coverage.",
     "slide3Title": "Agronomic Decision Support",
     "slide3Description": "HealthyCropping supports your integrated management decisions but does not replace a certified agronomist.",
-    "progress": "Step {{current}} of {{total}}"
+    "progress": "Step {{current}} of {{total}}",
+    "slide1Badge": "100% offline",
+    "slide2Badge": "On-device AI",
+    "slide3Badge": "Plant health notice",
+    "calibratedConfidence": "Calibrated confidence"
   },
   "home": {
     "selectCrop": "Select Crop to Diagnose",
@@ -76,7 +80,10 @@
     "offlinePill": "100% Offline",
     "syncPill": "Local Storage",
     "cropComingSoon": "Coming soon",
-    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, {{confidence}}% confidence"
+    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, {{confidence}}% confidence",
+    "scanTitle": "Scan {{crop}}",
+    "seeAllScans": "See all scans",
+    "takePhoto": "Take photo"
   },
   "camera": {
     "tipsTitle": "Photo Tips",
@@ -136,7 +143,7 @@
     "title": "Settings",
     "language": "Language",
     "theme": "Theme",
-    "themeSystem": "System default",
+    "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark",
     "accountSection": "Account & Sync",
