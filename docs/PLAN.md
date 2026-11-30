@@ -116,7 +116,7 @@ This document tracks the phased delivery of **HealthyCropping** (`com.keylorpine
 - [x] Verify dataset licenses for **Banana Leaves Imagery** (NM-AIST DSpace `20.500.12479/3003` / DOI `10.1038/s41597-025-04456-4`) and **BananaLSD** (Mendeley `9tb7k297ff`), implement `download_banana_*.py`, `ml/configs/banana.yaml`, and `prepare_banana.py` with pHash deduplication and grouped `70/15/15` split (`seed=42`), and generate `docs/data_reports/banana.md` (`#29`).
 - [x] Train frozen baseline and fine-tuned `MobileNetV3-Large` models for banana (`healthy`, `black_sigatoka`, `fusarium_wilt`) and generate confusion matrix and Grad-CAM visuals in `docs/EXPERIMENTS.md` (`#30`).
 - [x] Export float16 banana TFLite model (`< 10 MB`, within `1 pp` of Keras accuracy), calibrate threshold, create `ml/models/banana/registry.json`, and update `docs/MODEL_CARD.md` (`#71`).
-- [ ] Bundle all 3 crop `.tflite` models and `registry.json` files into `app/` and enable cacao and banana selection and offline diagnosis in the app UI (`#31`).
+- [x] Bundle all 3 crop `.tflite` models and `registry.json` files into `app/` and enable cacao and banana selection and offline diagnosis in the app UI (`#31`).
 
 ### Done when
 - Cacao and banana data reports, experiment logs, Grad-CAM samples, and model card sections are complete.
