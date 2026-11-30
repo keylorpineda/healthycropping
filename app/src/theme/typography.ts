@@ -1,8 +1,11 @@
 import type { TextStyle } from 'react-native';
 
+import { BUNDLED_FONT_NAMES, type BundledFontName } from './fonts';
+
 /**
- * Planned v7 font families (Spec 1.3).
- * While FONTS_BUNDLED is false, fontFamily() returns undefined so React Native uses system fonts.
+ * Logical v7 font family roles (Spec 1.3).
+ * Android resolves static weights from distinct registered font family names, so
+ * fontFamily(role, weight?) returns the exact bundled TTF name when FONTS_BUNDLED is true.
  */
 export const fontFamilies = {
   display: 'BricolageGrotesque',
@@ -12,15 +15,87 @@ export const fontFamilies = {
 
 export type FontFamilyRole = keyof typeof fontFamilies;
 
-export const FONTS_BUNDLED = false;
+export const fontWeights = {
+  regular: '400' as const,
+  medium: '500' as const,
+  semiBold: '600' as const,
+  bold: '700' as const,
+};
 
-export function fontFamily(role: FontFamilyRole): string | undefined {
-  return FONTS_BUNDLED ? fontFamilies[role] : undefined;
+export type FontWeightValue = (typeof fontWeights)[keyof typeof fontWeights];
+export type FontWeightOrStyle = FontWeightValue | 'italic';
+
+export const FONTS_BUNDLED = true;
+
+export function fontFamily(
+  role: FontFamilyRole,
+  weight?: FontWeightOrStyle,
+  italic = false,
+): BundledFontName | undefined {
+  if (!FONTS_BUNDLED) {
+    return undefined;
+  }
+
+  const isItalic = italic || weight === 'italic';
+
+  switch (role) {
+    case 'wordmark':
+      if (isItalic || weight === fontWeights.medium) {
+        return BUNDLED_FONT_NAMES.frauncesMediumItalic;
+      }
+      return BUNDLED_FONT_NAMES.frauncesSemiBold;
+
+    case 'display':
+      if (
+        weight === fontWeights.semiBold ||
+        weight === fontWeights.medium ||
+        weight === fontWeights.regular
+      ) {
+        return BUNDLED_FONT_NAMES.bricolageSemiBold;
+      }
+      return BUNDLED_FONT_NAMES.bricolageBold;
+
+    case 'body':
+      if (isItalic) {
+        return BUNDLED_FONT_NAMES.figtreeRegularItalic;
+      }
+      switch (weight) {
+        case fontWeights.medium:
+          return BUNDLED_FONT_NAMES.figtreeMedium;
+        case fontWeights.semiBold:
+          return BUNDLED_FONT_NAMES.figtreeSemiBold;
+        case fontWeights.bold:
+          return BUNDLED_FONT_NAMES.figtreeBold;
+        case fontWeights.regular:
+        default:
+          return BUNDLED_FONT_NAMES.figtreeRegular;
+      }
+  }
 }
 
-function withFontFamily(role: FontFamilyRole): Pick<TextStyle, 'fontFamily'> {
-  const resolved = fontFamily(role);
-  return resolved !== undefined ? { fontFamily: resolved } : {};
+/**
+ * Returns the TextStyle font properties for a role + weight/italic pair.
+ * When a bundled family is resolved, fontWeight/fontStyle are omitted because the
+ * static TTF encodes the weight and slant (setting fontWeight on Android breaks custom fonts).
+ */
+export function withFontFamily(
+  role: FontFamilyRole,
+  weight?: FontWeightOrStyle,
+  italic = false,
+): Pick<TextStyle, 'fontFamily' | 'fontWeight' | 'fontStyle'> {
+  const resolved = fontFamily(role, weight, italic);
+  if (resolved !== undefined) {
+    return { fontFamily: resolved };
+  }
+
+  const fallback: Pick<TextStyle, 'fontWeight' | 'fontStyle'> = {};
+  if (italic || weight === 'italic') {
+    fallback.fontStyle = 'italic';
+  }
+  if (weight !== undefined && weight !== 'italic') {
+    fallback.fontWeight = weight;
+  }
+  return fallback;
 }
 
 export const fontSizes = {
@@ -103,13 +178,6 @@ export const fontScaleLimits = {
   body: 1.45,
 } as const;
 
-export const fontWeights = {
-  regular: '400' as const,
-  medium: '500' as const,
-  semiBold: '600' as const,
-  bold: '700' as const,
-};
-
 export interface TypographyTokens {
   // Base presets
   display: TextStyle;
@@ -150,215 +218,183 @@ export interface TypographyTokens {
 
 export const typography: TypographyTokens = {
   display: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.display,
     lineHeight: lineHeights.display,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.5,
   },
   title1: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.title1,
     lineHeight: lineHeights.title1,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.4,
   },
   title2: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.semiBold),
     fontSize: fontSizes.title2,
     lineHeight: lineHeights.title2,
-    fontWeight: fontWeights.semiBold,
     letterSpacing: -0.3,
   },
   title3: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.semiBold),
     fontSize: fontSizes.title3,
     lineHeight: lineHeights.title3,
-    fontWeight: fontWeights.semiBold,
     letterSpacing: -0.2,
   },
   headline: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.semiBold),
     fontSize: fontSizes.headline,
     lineHeight: lineHeights.headline,
-    fontWeight: fontWeights.semiBold,
   },
   body: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.regular),
     fontSize: fontSizes.body,
     lineHeight: lineHeights.body,
-    fontWeight: fontWeights.regular,
   },
   bodyMedium: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.medium),
     fontSize: fontSizes.body,
     lineHeight: lineHeights.body,
-    fontWeight: fontWeights.medium,
   },
   bodyBold: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.bold),
     fontSize: fontSizes.body,
     lineHeight: lineHeights.body,
-    fontWeight: fontWeights.bold,
   },
   callout: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.regular),
     fontSize: fontSizes.callout,
     lineHeight: lineHeights.callout,
-    fontWeight: fontWeights.regular,
   },
   subhead: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.regular),
     fontSize: fontSizes.subhead,
     lineHeight: lineHeights.subhead,
-    fontWeight: fontWeights.regular,
   },
   subheadMedium: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.medium),
     fontSize: fontSizes.subhead,
     lineHeight: lineHeights.subhead,
-    fontWeight: fontWeights.medium,
   },
   caption: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.medium),
     fontSize: fontSizes.caption,
     lineHeight: lineHeights.caption,
-    fontWeight: fontWeights.medium,
     letterSpacing: 0.2,
   },
 
   // v7 spec role presets
   wordmark: {
-    ...withFontFamily('wordmark'),
+    ...withFontFamily('wordmark', fontWeights.semiBold),
     fontSize: fontSizes.wordmark,
     lineHeight: lineHeights.wordmark,
-    fontWeight: fontWeights.semiBold,
     letterSpacing: -0.9,
   },
   ndviValue: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.ndviValue,
     lineHeight: lineHeights.ndviValue,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.7,
     fontVariant: ['tabular-nums'],
   },
   diseaseTitle: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.diseaseTitle,
     lineHeight: lineHeights.diseaseTitle,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.675,
   },
   screenTitle: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.screenTitle,
     lineHeight: lineHeights.screenTitle,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.65,
   },
   appBarTitle: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.appBarTitle,
     lineHeight: lineHeights.appBarTitle,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.5,
   },
   sectionPrompt: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.sectionPrompt,
     lineHeight: lineHeights.sectionPrompt,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.475,
   },
   sheetTitle: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.sheetTitle,
     lineHeight: lineHeights.sheetTitle,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.45,
   },
   farmTitle: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.farmTitle,
     lineHeight: lineHeights.farmTitle,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.425,
   },
   sectionTitle: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.sectionTitle,
     lineHeight: lineHeights.sectionTitle,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.4125,
   },
   analyzingLabel: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.medium),
     fontSize: fontSizes.analyzingLabel,
     lineHeight: lineHeights.analyzingLabel,
-    fontWeight: fontWeights.medium,
   },
   tileTitle: {
-    ...withFontFamily('display'),
+    ...withFontFamily('display', fontWeights.bold),
     fontSize: fontSizes.tileTitle,
     lineHeight: lineHeights.tileTitle,
-    fontWeight: fontWeights.bold,
     letterSpacing: -0.3875,
   },
   buttonLabel: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.semiBold),
     fontSize: fontSizes.buttonLabel,
     lineHeight: lineHeights.buttonLabel,
-    fontWeight: fontWeights.semiBold,
   },
   itemTitle: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.bold),
     fontSize: fontSizes.itemTitle,
     lineHeight: lineHeights.itemTitle,
-    fontWeight: fontWeights.bold,
   },
   compactAction: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.semiBold),
     fontSize: fontSizes.compactAction,
     lineHeight: lineHeights.compactAction,
-    fontWeight: fontWeights.semiBold,
   },
   alertTitle: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.bold),
     fontSize: fontSizes.alertTitle,
     lineHeight: lineHeights.alertTitle,
-    fontWeight: fontWeights.bold,
   },
   cardBody: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.regular),
     fontSize: fontSizes.cardBody,
     lineHeight: lineHeights.cardBody,
-    fontWeight: fontWeights.regular,
   },
   chipLabel: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.semiBold),
     fontSize: fontSizes.chipLabel,
     lineHeight: lineHeights.chipLabel,
-    fontWeight: fontWeights.semiBold,
   },
   eyebrow: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.semiBold),
     fontSize: fontSizes.eyebrow,
     lineHeight: lineHeights.eyebrow,
-    fontWeight: fontWeights.semiBold,
   },
   statusEyebrow: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.bold),
     fontSize: fontSizes.statusEyebrow,
     lineHeight: lineHeights.statusEyebrow,
-    fontWeight: fontWeights.bold,
     letterSpacing: 0.69,
     textTransform: 'uppercase',
   },
   tabLabel: {
-    ...withFontFamily('body'),
+    ...withFontFamily('body', fontWeights.medium),
     fontSize: fontSizes.tabLabel,
     lineHeight: lineHeights.tabLabel,
-    fontWeight: fontWeights.medium,
   },
 };
