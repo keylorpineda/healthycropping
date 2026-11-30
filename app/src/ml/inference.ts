@@ -1,4 +1,4 @@
-import { loadTensorflowModel } from 'react-native-fast-tflite';
+import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tflite';
 
 import { type SupportedCrop } from '@/version';
 import { preprocessImageUri } from './preprocess';
@@ -112,6 +112,29 @@ export function getModelSource(registry: ModelRegistry): { url: string } {
 }
 
 /**
+ * Loaded interpreters per crop. Loading a 5-8 MB model on every scan cost hundreds of
+ * milliseconds on the emulator (#75); a failed load is dropped so the next scan retries.
+ */
+const loadedModels = new Map<SupportedCrop, Promise<TensorflowModel>>();
+
+export function loadCropModel(
+  crop: SupportedCrop,
+  load: typeof loadTensorflowModel = loadTensorflowModel,
+): Promise<TensorflowModel> {
+  const cached = loadedModels.get(crop);
+  if (cached) return cached;
+  const loading = load(getModelSource(getCropRegistry(crop)));
+  loadedModels.set(crop, loading);
+  loading.catch(() => loadedModels.delete(crop));
+  return loading;
+}
+
+/** Test-only: forget loaded models. */
+export function resetLoadedModelsForTests(): void {
+  loadedModels.clear();
+}
+
+/**
  * Runs the complete on-device inference pipeline from image URI to structured prediction.
  */
 export async function runInference(
@@ -131,13 +154,18 @@ export async function runInference(
   );
 
   let rawOutput: Float32Array | number[];
+  let modelRunMs: number;
 
   if (runner) {
+    const runStart = Date.now();
     rawOutput = await runner.run(inputTensor);
+    modelRunMs = Date.now() - runStart;
   } else {
-    const model = await loadTensorflowModel(getModelSource(registry));
+    const model = await loadCropModel(crop);
 
+    const runStart = Date.now();
     const results = await model.run([inputTensor]);
+    modelRunMs = Date.now() - runStart;
     const firstOutput = results[0];
     if (!firstOutput) {
       throw new Error('TFLite model did not return any output tensors');
@@ -146,5 +174,5 @@ export async function runInference(
   }
 
   const elapsedMs = Date.now() - startTime;
-  return evaluatePrediction(crop, rawOutput, elapsedMs);
+  return { ...evaluatePrediction(crop, rawOutput, elapsedMs), modelRunMs: Math.round(modelRunMs) };
 }
