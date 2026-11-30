@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Badge } from '@/components/ui';
+import { Badge, Icon } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
 import { type SyncPhase, useSyncStore } from '@/stores/sync';
 import { useReducedMotion, useTheme } from '@/theme';
@@ -126,12 +126,9 @@ export function SyncStatusPill({
           style={[styles.dot, { backgroundColor: color }, dotStyle]}
           testID={`${testID}-dot`}
         />
-        <Animated.Text
-          style={[theme.typography.caption, styles.check, { color }, checkStyle]}
-          testID={`${testID}-check`}
-        >
-          ✓
-        </Animated.Text>
+        <Animated.View style={[styles.check, checkStyle]} testID={`${testID}-check`}>
+          <Icon name="check-bold" size={13} color={color} />
+        </Animated.View>
       </View>
       <Text
         style={[theme.typography.caption, { color: theme.colors.textPrimary, fontWeight: '600' }]}
@@ -166,6 +163,5 @@ const styles = StyleSheet.create({
   },
   check: {
     position: 'absolute',
-    fontWeight: '800',
   },
 });

@@ -24,6 +24,16 @@ export const lineHeights = {
   caption: 14,
 } as const;
 
+/**
+ * Upper bounds for the system font scale (`maxFontSizeMultiplier`). Large Android font
+ * settings stay readable without breaking rows: headings grow less than body text.
+ */
+export const fontScaleLimits = {
+  heading: 1.2,
+  control: 1.3,
+  body: 1.45,
+} as const;
+
 export const fontWeights = {
   regular: '400' as const,
   medium: '500' as const,

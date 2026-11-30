@@ -10,6 +10,8 @@ import Animated, {
 
 import { useReducedMotion, useTheme } from '@/theme';
 
+import { Icon } from './Icon';
+
 export interface SheetProps {
   visible: boolean;
   onClose: () => void;
@@ -130,16 +132,7 @@ export function Sheet({
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={styles.closeButton}
             >
-              <Text
-                importantForAccessibility="no"
-                accessible={false}
-                style={[
-                  theme.typography.headline,
-                  { color: theme.colors.textSecondary, fontSize: 18 },
-                ]}
-              >
-                ✕
-              </Text>
+              <Icon name="close" size={22} color={theme.colors.textSecondary} />
             </Pressable>
           </View>
 
