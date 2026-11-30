@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#22573A"/>
+    <stop offset="1" stop-color="#0D2A1B"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#D4F28B"/>
+    <stop offset="0.55" stop-color="#8BD45A"/>
+    <stop offset="1" stop-color="#3FA65A"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.42" r="0.6">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="1024" height="1024" rx="232" fill="url(#bg)"/><rect width="1024" height="1024" rx="232" fill="url(#glow)"/><g transform="translate(512 512) scale(1.32) translate(-512 -512)">
+<g transform="translate(512 512)">
+  <g fill="none" stroke="#F4FBEF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-232 -128 V-178 Q-232 -232 -178 -232 H-128"/>
+    <path d="M128 -232 H178 Q232 -232 232 -178 V-128"/>
+    <path d="M232 128 V178 Q232 232 178 232 H128"/>
+    <path d="M-128 232 H-178 Q-232 232 -232 178 V128"/>
+  </g>
+  <g transform="rotate(38) translate(0 6) scale(1.16)">
+    <path d="M0 -178 C 104 -104 122 44 0 168 C -122 44 -104 -104 0 -178 Z" fill="url(#leaf)"/>
+    <path d="M0 -140 V 196" stroke="#0F3220" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <g stroke="#0F3220" stroke-width="11" stroke-linecap="round" fill="none" opacity="0.85">
+      <path d="M0 -70 L 52 -110"/>
+      <path d="M0 -10 L 66 -54"/>
+      <path d="M0 52 L 58 10"/>
+      <path d="M0 -70 L -52 -110"/>
+      <path d="M0 -10 L -66 -54"/>
+      <path d="M0 52 L -58 10"/>
+    </g>
+  </g>
+</g>
+</g></svg>
