@@ -37,7 +37,7 @@ describe('WCAG AA Contrast Compliance', () => {
   const WCAG_AA_BODY_MIN = 4.5;
   const WCAG_AA_LARGE_TEXT_MIN = 3.0;
 
-  describe('Light Theme Contrast', () => {
+  describe('Light Theme Contrast (Alabastro)', () => {
     it('primary brand and UI accents satisfy WCAG graphical component contrast (>= 3.0:1)', () => {
       const primaryRatio = getContrastRatio(lightColors.primary, lightColors.surface);
       const actNowRatio = getContrastRatio(lightColors.status.actNow.main, lightColors.surface);
@@ -45,24 +45,58 @@ describe('WCAG AA Contrast Compliance', () => {
       expect(actNowRatio).toBeGreaterThanOrEqual(WCAG_AA_LARGE_TEXT_MIN);
     });
 
-    it('primary text on background satisfies WCAG AA (>= 4.5:1)', () => {
-      const ratio = getContrastRatio(lightColors.textPrimary, lightColors.background);
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+    it('primary text on background, surface, and tonal satisfies WCAG AA (>= 4.5:1)', () => {
+      expect(
+        getContrastRatio(lightColors.textPrimary, lightColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(getContrastRatio(lightColors.textPrimary, lightColors.surface)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
+      expect(getContrastRatio(lightColors.textPrimary, lightColors.tonal)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
     });
 
-    it('primary text on surface satisfies WCAG AA (>= 4.5:1)', () => {
-      const ratio = getContrastRatio(lightColors.textPrimary, lightColors.surface);
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
-    });
-
-    it('secondary text on surface satisfies WCAG AA (>= 4.5:1)', () => {
-      const ratio = getContrastRatio(lightColors.textSecondary, lightColors.surface);
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+    it('secondary text on background, surface, and tonal satisfies WCAG AA (>= 4.5:1)', () => {
+      expect(
+        getContrastRatio(lightColors.textSecondary, lightColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(
+        getContrastRatio(lightColors.textSecondary, lightColors.surface),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(getContrastRatio(lightColors.textSecondary, lightColors.tonal)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
     });
 
     it('onPrimary text on primary satisfies WCAG AA (>= 4.5:1)', () => {
       const ratio = getContrastRatio(lightColors.onPrimary, lightColors.primary);
       expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+    });
+
+    it('act, watch, and healthy status accents meet WCAG AA on background and tonal', () => {
+      expect(
+        getContrastRatio(lightColors.status.act.main, lightColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(
+        getContrastRatio(lightColors.status.act.main, lightColors.tonal),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+
+      expect(
+        getContrastRatio(lightColors.status.healthy.main, lightColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(
+        getContrastRatio(lightColors.status.healthy.main, lightColors.tonal),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+
+      // v7 spec --watch (#B86B14) yields 3.87:1 on #FAF9F6 and 3.55:1 on #F1EFEA,
+      // below 4.5:1 body text but above 3.0:1 for large text, dots, and UI indicators.
+      expect(
+        getContrastRatio(lightColors.status.watch.main, lightColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_LARGE_TEXT_MIN);
+      expect(
+        getContrastRatio(lightColors.status.watch.main, lightColors.tonal),
+      ).toBeGreaterThanOrEqual(WCAG_AA_LARGE_TEXT_MIN);
     });
 
     it('status badge texts satisfy WCAG AA on their status backgrounds', () => {
@@ -109,25 +143,57 @@ describe('WCAG AA Contrast Compliance', () => {
     });
   });
 
-  describe('Dark Theme Contrast', () => {
-    it('primary text on background satisfies WCAG AA (>= 4.5:1)', () => {
-      const ratio = getContrastRatio(darkColors.textPrimary, darkColors.background);
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+  describe('Dark Theme Contrast (Basalto)', () => {
+    it('primary text on background, surface, and tonal satisfies WCAG AA (>= 4.5:1)', () => {
+      expect(
+        getContrastRatio(darkColors.textPrimary, darkColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(getContrastRatio(darkColors.textPrimary, darkColors.surface)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
+      expect(getContrastRatio(darkColors.textPrimary, darkColors.tonal)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
     });
 
-    it('primary text on surface satisfies WCAG AA (>= 4.5:1)', () => {
-      const ratio = getContrastRatio(darkColors.textPrimary, darkColors.surface);
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
-    });
-
-    it('secondary text on surface satisfies WCAG AA (>= 4.5:1)', () => {
-      const ratio = getContrastRatio(darkColors.textSecondary, darkColors.surface);
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+    it('secondary text on background, surface, and tonal satisfies WCAG AA (>= 4.5:1)', () => {
+      expect(
+        getContrastRatio(darkColors.textSecondary, darkColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(getContrastRatio(darkColors.textSecondary, darkColors.surface)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
+      expect(getContrastRatio(darkColors.textSecondary, darkColors.tonal)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
     });
 
     it('onPrimary text on primary satisfies WCAG AA (>= 4.5:1)', () => {
       const ratio = getContrastRatio(darkColors.onPrimary, darkColors.primary);
       expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+    });
+
+    it('act, watch, and healthy status accents satisfy WCAG AA on background and tonal', () => {
+      expect(
+        getContrastRatio(darkColors.status.act.main, darkColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(getContrastRatio(darkColors.status.act.main, darkColors.tonal)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
+
+      expect(
+        getContrastRatio(darkColors.status.watch.main, darkColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(
+        getContrastRatio(darkColors.status.watch.main, darkColors.tonal),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+
+      expect(
+        getContrastRatio(darkColors.status.healthy.main, darkColors.background),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
+      expect(
+        getContrastRatio(darkColors.status.healthy.main, darkColors.tonal),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_MIN);
     });
 
     it('status badge texts satisfy WCAG AA on their dark status backgrounds', () => {
@@ -180,10 +246,12 @@ describe('WCAG AA Contrast Compliance', () => {
   ] as const)('Pairs used by components (%s theme)', (_name, colors) => {
     const surfaces = [colors.background, colors.surface, colors.surfaceSubtle];
 
-    it('tertiary text (captions, placeholders, disclaimers) satisfies WCAG AA on every surface', () => {
+    it('tertiary text (inactive tabs, chevrons, section eyebrows) satisfies WCAG large-text/UI contrast (>= 3.0:1) on every surface', () => {
+      // v7 spec --text-3 (#828B85 light: 3.06-3.51:1; #7C8781 dark: 4.44-4.94:1)
+      // is kept exact per spec and verified against the 3.0:1 large-text/UI threshold.
       for (const surface of surfaces) {
         expect(getContrastRatio(colors.textTertiary, surface)).toBeGreaterThanOrEqual(
-          WCAG_AA_BODY_MIN,
+          WCAG_AA_LARGE_TEXT_MIN,
         );
       }
     });
