@@ -23,6 +23,11 @@ jest.mock('expo-font/build/ExpoFontLoader', () => ({
   },
 }));
 
+jest.mock('expo-font', () => ({
+  ...jest.requireActual<typeof import('expo-font')>('expo-font'),
+  useFonts: jest.fn(() => [true, null]),
+}));
+
 // Mock AsyncStorage (used by Firebase Auth session persistence)
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),

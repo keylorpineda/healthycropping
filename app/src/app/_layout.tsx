@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -7,7 +8,10 @@ import '@/i18n';
 import { startSyncTriggers } from '@/services/syncTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
-import { ThemeProvider, useReducedMotion, useTheme } from '@/theme';
+import { fontAssets, ThemeProvider, useReducedMotion, useTheme } from '@/theme';
+
+// Keep the native splash screen visible until bundled fonts finish loading or fail.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function NavigationStack(): React.JSX.Element {
   const { isDark } = useTheme();
@@ -48,7 +52,21 @@ function NavigationStack(): React.JSX.Element {
   );
 }
 
-export default function RootLayout(): React.JSX.Element {
+export default function RootLayout(): React.JSX.Element | null {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  // Never block startup if font loading fails; fall back to system fonts.
+  const fontsReady = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (fontsReady) {
+      void SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [fontsReady]);
+
+  if (!fontsReady) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>
