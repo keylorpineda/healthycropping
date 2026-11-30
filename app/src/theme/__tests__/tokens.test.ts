@@ -1,15 +1,20 @@
 import {
+  FONTS_BUNDLED,
   darkColors,
   darkElevation,
   darkTheme,
   duration,
+  fontFamilies,
+  fontFamily,
   fontSizes,
   fontWeights,
+  layoutSpacing,
   lightColors,
   lightElevation,
   lightTheme,
   lineHeights,
   motion,
+  overlay,
   palette,
   radii,
   spacing,
@@ -40,6 +45,63 @@ describe('Design tokens integrity', () => {
       expect(lightColors.crops.coffee.accent).toBeDefined();
       expect(darkColors.crops.coffee.accent).toBeDefined();
     });
+
+    it('matches v7 Alabastro (light) semantic hex values from Spec 1.1', () => {
+      expect(lightColors.background).toBe('#FAF9F6');
+      expect(lightColors.surface).toBe('#FFFFFF');
+      expect(lightColors.tonal).toBe('#F1EFEA');
+      expect(lightColors.surfaceSubtle).toBe('#F1EFEA');
+      expect(lightColors.border).toBe('#E7E4DC');
+      expect(lightColors.hairline).toBe('#E7E4DC');
+      expect(lightColors.primary).toBe('#125B41');
+      expect(lightColors.primaryMid).toBe('#34A87B');
+      expect(lightColors.onPrimary).toBe('#FFFFFF');
+      expect(lightColors.textPrimary).toBe('#171C19');
+      expect(lightColors.textSecondary).toBe('#57605A');
+      expect(lightColors.textTertiary).toBe('#828B85');
+      expect(lightColors.status.act.main).toBe('#B83B2A');
+      expect(lightColors.status.actNow.main).toBe('#B83B2A');
+      expect(lightColors.status.watch.main).toBe('#B86B14');
+      expect(lightColors.status.healthy.main).toBe('#125B41');
+      expect(lightColors.status.lowConfidence.main).toBe('#57605A');
+      expect(lightColors.brandMark.body).toBe('#125B41');
+      expect(lightColors.brandMark.seed).toBe('#1D8A5E');
+    });
+
+    it('matches v7 Basalto (dark) semantic hex values from Spec 1.1', () => {
+      expect(darkColors.background).toBe('#121513');
+      expect(darkColors.surface).toBe('#1B201D');
+      expect(darkColors.tonal).toBe('#1B201D');
+      expect(darkColors.surfaceSubtle).toBe('#1B201D');
+      expect(darkColors.border).toBe('#2A322D');
+      expect(darkColors.hairline).toBe('#2A322D');
+      expect(darkColors.primary).toBe('#34A87B');
+      expect(darkColors.primaryMid).toBe('#52C997');
+      expect(darkColors.onPrimary).toBe('#071B12');
+      expect(darkColors.textPrimary).toBe('#F3F4F2');
+      expect(darkColors.textSecondary).toBe('#A8B2AC');
+      expect(darkColors.textTertiary).toBe('#7C8781');
+      expect(darkColors.status.act.main).toBe('#E56E5E');
+      expect(darkColors.status.actNow.main).toBe('#E56E5E');
+      expect(darkColors.status.watch.main).toBe('#E59F3E');
+      expect(darkColors.status.healthy.main).toBe('#34A87B');
+      expect(darkColors.status.lowConfidence.main).toBe('#A8B2AC');
+      expect(darkColors.brandMark.body).toBe('#FAF9F6');
+      expect(darkColors.brandMark.seed).toBe('#34A87B');
+    });
+
+    it('defines camera, analyzing, crop tile, and bottom sheet overlay tokens from Spec 1.2', () => {
+      expect(overlay.cameraBackground).toBe('#0B120E');
+      expect(overlay.cropTileFallback).toBe('#1D2B22');
+      expect(overlay.sheetBackdrop).toBe('rgba(0, 0, 0, 0.62)');
+      expect(overlay.cameraScrimTop).toBe('rgba(0, 0, 0, 0.44)');
+      expect(overlay.cameraScrimBottom).toBe('rgba(0, 0, 0, 0.64)');
+      expect(lightColors.overlay.analyzingPillBackground).toBe('rgba(250, 249, 246, 0.93)');
+      expect(lightColors.overlay.analyzingPillText).toBe('#171C19');
+      expect(darkColors.overlay.analyzingPillBackground).toBe('rgba(18, 21, 19, 0.84)');
+      expect(darkColors.overlay.analyzingPillBorder).toBe('rgba(255, 255, 255, 0.13)');
+      expect(darkColors.overlay.analyzingPillText).toBe('#FAF9F6');
+    });
   });
 
   describe('Typography scale', () => {
@@ -57,7 +119,19 @@ describe('Design tokens integrity', () => {
       expect(fontWeights.bold).toBe('700');
     });
 
-    it('exports all typography style presets', () => {
+    it('defines font family role tokens and resolves to system font until bundled', () => {
+      expect(fontFamilies).toEqual({
+        display: 'BricolageGrotesque',
+        body: 'Figtree',
+        wordmark: 'Fraunces',
+      });
+      expect(FONTS_BUNDLED).toBe(false);
+      expect(fontFamily('display')).toBeUndefined();
+      expect(fontFamily('body')).toBeUndefined();
+      expect(fontFamily('wordmark')).toBeUndefined();
+    });
+
+    it('exports all base and v7 spec typography presets', () => {
       expect(typography.display.fontSize).toBe(32);
       expect(typography.title1.fontSize).toBe(28);
       expect(typography.title2.fontSize).toBe(22);
@@ -65,6 +139,27 @@ describe('Design tokens integrity', () => {
       expect(typography.headline.fontSize).toBe(16);
       expect(typography.body.fontSize).toBe(15);
       expect(typography.caption.fontSize).toBe(11);
+
+      expect(typography.wordmark.fontSize).toBe(36);
+      expect(typography.ndviValue.fontSize).toBe(28);
+      expect(typography.diseaseTitle.fontSize).toBe(27);
+      expect(typography.screenTitle.fontSize).toBe(26);
+      expect(typography.appBarTitle.fontSize).toBe(20);
+      expect(typography.sectionPrompt.fontSize).toBe(19);
+      expect(typography.sheetTitle.fontSize).toBe(18);
+      expect(typography.farmTitle.fontSize).toBe(17);
+      expect(typography.sectionTitle.fontSize).toBe(16.5);
+      expect(typography.analyzingLabel.fontSize).toBe(16);
+      expect(typography.tileTitle.fontSize).toBe(15.5);
+      expect(typography.buttonLabel.fontSize).toBe(15);
+      expect(typography.itemTitle.fontSize).toBe(14.5);
+      expect(typography.compactAction.fontSize).toBe(14);
+      expect(typography.alertTitle.fontSize).toBe(13.5);
+      expect(typography.cardBody.fontSize).toBe(13);
+      expect(typography.chipLabel.fontSize).toBe(12.5);
+      expect(typography.eyebrow.fontSize).toBe(12);
+      expect(typography.statusEyebrow.fontSize).toBe(11.5);
+      expect(typography.tabLabel.fontSize).toBe(11);
     });
   });
 
@@ -79,20 +174,40 @@ describe('Design tokens integrity', () => {
       expect(spacing.lg).toBe(16);
       expect(spacing.xxl).toBe(24);
       expect(spacing.colossal).toBe(64);
+
+      expect(layoutSpacing.screenHorizontal).toBe(18);
+      expect(layoutSpacing.scrollGap).toBe(15);
+      expect(layoutSpacing.tonalBoxVertical).toBe(13);
+      expect(layoutSpacing.tonalBoxHorizontal).toBe(15);
+      expect(layoutSpacing.bottomBarHeight).toBe(64);
+      expect(layoutSpacing.sheetBottom).toBe(28);
+      expect(layoutSpacing.splashActionsBottom).toBe(34);
     });
 
-    it('defines radii tokens from none to full', () => {
+    it('defines base and v7 radii tokens from Spec 1.4', () => {
       expect(radii.none).toBe(0);
       expect(radii.sm).toBe(6);
       expect(radii.md).toBe(10);
       expect(radii.lg).toBe(16);
       expect(radii.xl).toBe(24);
       expect(radii.full).toBe(9999);
+
+      expect(radii.ndviBar).toBe(4);
+      expect(radii.logo).toBe(10);
+      expect(radii.thumbSm).toBe(11);
+      expect(radii.thumbMd).toBe(13);
+      expect(radii.button).toBe(14);
+      expect(radii.tonalBox).toBe(16);
+      expect(radii.card).toBe(18);
+      expect(radii.cropTile).toBe(18);
+      expect(radii.hero).toBe(20);
+      expect(radii.sheetTop).toBe(24);
+      expect(radii.pill).toBe(999);
     });
   });
 
   describe('Elevation and Shadow tokens', () => {
-    it('provides distinct elevation levels for light and dark modes', () => {
+    it('provides distinct elevation levels and v7 Spec 1.4 shadows for light and dark modes', () => {
       expect(lightElevation.none.elevation).toBe(0);
       expect(lightElevation.sm.elevation).toBe(1);
       expect(lightElevation.md.elevation).toBe(3);
@@ -101,21 +216,57 @@ describe('Design tokens integrity', () => {
 
       expect(darkElevation.sm.elevation).toBe(1);
       expect(darkElevation.lg.elevation).toBe(6);
+
+      expect(lightElevation.brandAction).toMatchObject({
+        shadowColor: '#125B41',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.24,
+        shadowRadius: 22,
+      });
+      expect(lightElevation.card).toMatchObject({
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 12,
+      });
+      expect(lightElevation.analyzingPill).toMatchObject({
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.24,
+        shadowRadius: 30,
+      });
+      expect(darkElevation.analyzingPill).toMatchObject({
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.35,
+        shadowRadius: 30,
+      });
     });
   });
 
   describe('Motion tokens', () => {
-    it('defines durations from instant to relaxed', () => {
+    it('defines base and v7 Spec 1.5 durations', () => {
       expect(duration.instant).toBe(0);
       expect(duration.micro).toBe(100);
       expect(duration.fast).toBe(180);
       expect(duration.normal).toBe(280);
       expect(duration.relaxed).toBe(450);
+
+      expect(duration.press).toBe(120);
+      expect(duration.tile).toBe(180);
+      expect(duration.theme).toBe(250);
+      expect(duration.shutterFlash).toBe(220);
+      expect(duration.analyzingBreathe).toBe(4000);
+      expect(duration.dewSweep).toBe(3200);
+      expect(duration.miniPulse).toBe(1500);
+      expect(duration.splashTotal).toBe(2070);
     });
 
     it('returns duration.instant when reduceMotion is requested', () => {
       expect(motion.getDuration('normal', true)).toBe(0);
       expect(motion.getDuration('normal', false)).toBe(280);
+      expect(motion.getDuration('splashTotal', true)).toBe(0);
+      expect(motion.getDuration('splashTotal', false)).toBe(2070);
     });
 
     it('defines valid spring damping and stiffness presets', () => {
