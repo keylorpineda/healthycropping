@@ -67,7 +67,7 @@ export function AnalyzingOverlay({
           <Animated.View
             style={[
               styles.scanLine,
-              { backgroundColor: theme.colors.primaryLight },
+              { backgroundColor: theme.colors.primaryLight, shadowColor: theme.colors.primaryMid },
               animatedScanLineStyle,
             ]}
             testID={`${testID}-scan-line`}
@@ -139,7 +139,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
     height: 3,
-    shadowColor: '#2D7A4F',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 6,

@@ -1,68 +1,83 @@
 /**
- * Agricultural Design Tokens - Colors
+ * HealthyCropping v7 Design Tokens - Colors
  *
- * Palettes inspired by Costa Rican agroecosystems:
- * - Deep leaf greens (Coffea, Theobroma, Musa)
- * - Volcanic and organic soil/coffee earth browns
- * - Ripening crop accents (coffee cherries, cacao pods, bananas)
- * - High-contrast accessible status colors complying with WCAG AA (>= 4.5:1).
+ * Dual-theme palette derived from the v7 specification:
+ * - Light ("Alabastro Cálido"): warm mineral alabaster neutrals with deep forest green
+ * - Dark ("Basalto Volcánico"): volcanic basalt neutrals with vivid emerald green
+ * - Semantic status roles (act/actNow, watch, healthy, lowConfidence)
+ * - Brand mark and fullscreen camera/analyzing overlay tokens
  */
 
 export const palette = {
-  // Deep leaf greens
-  green950: '#0E1F16',
-  green900: '#142E21',
-  green800: '#1B3B2B', // Brand primary (deep shade-tree green)
-  green700: '#23523B',
-  green600: '#2D7A4F', // Brand emerald / active accent
-  green500: '#3D9E67',
-  green400: '#5FBE86',
-  green300: '#8FE0B0',
-  green200: '#C2F3D6',
-  green100: '#E6FAEE',
-  green50: '#F2FCF6',
+  // Light neutrals ("Alabastro Cálido")
+  alabastroBg: '#FAF9F6',
+  alabastroSurface: '#FFFFFF',
+  alabastroTonal: '#F1EFEA',
+  alabastroHairline: '#E7E4DC',
+  alabastroText1: '#171C19',
+  alabastroText2: '#57605A',
+  alabastroText3: '#828B85',
 
-  // Soil & organic neutrals (warm earth)
-  soil950: '#151311',
-  soil900: '#211D19',
-  soil800: '#332C26',
-  soil700: '#4D423A',
-  soil600: '#695B50',
-  soil500: '#8A7A6E',
-  soil400: '#AE9F93',
-  soil300: '#D1C6BD',
-  soil200: '#E8E2DC',
-  soil100: '#F4F1EE',
-  soil50: '#FAF8F6',
+  // Dark neutrals ("Basalto Volcánico")
+  basaltoBg: '#121513',
+  basaltoSurface: '#1B201D',
+  basaltoTonal: '#1B201D',
+  basaltoHairline: '#2A322D',
+  basaltoText1: '#F3F4F2',
+  basaltoText2: '#A8B2AC',
+  basaltoText3: '#7C8781',
 
-  // Crop Accents
-  // Coffee: ripening drupe to dark roast
-  coffeeBerry: '#C0392B',
-  coffeeRoast: '#5A3825',
-  coffeePulp: '#E74C3C',
-  coffeeLight: '#FADBD8',
+  // Brand greens & mark
+  primaryLight: '#125B41',
+  primaryMidLight: '#34A87B',
+  onPrimaryLight: '#FFFFFF',
+  brandSeedLight: '#1D8A5E',
 
-  // Cacao: rich criollo / trinitario pod amber
-  cacaoAmber: '#D97706',
-  cacaoPod: '#B45309',
-  cacaoGold: '#F59E0B',
-  cacaoLight: '#FEF3C7',
+  primaryDark: '#34A87B',
+  primaryMidDark: '#52C997',
+  onPrimaryDark: '#071B12',
+  brandBodyDark: '#FAF9F6',
+  brandSeedDark: '#34A87B',
+  brandGleamMid: '#F6E3B4',
 
-  // Banana: musa leaf & ripening peel
-  bananaGreen: '#4D7C0F', // Dark enough for white chip text (WCAG AA 4.99:1)
-  bananaGold: '#EAB308',
-  bananaLeaf: '#84CC16',
-  bananaLight: '#FEF9C3',
+  // Semantic status core colors
+  statusActLight: '#B83B2A',
+  statusActDark: '#E56E5E',
+  statusWatchLight: '#B86B14',
+  statusWatchDark: '#E59F3E',
+  statusHealthyLight: '#125B41',
+  statusHealthyDark: '#34A87B',
+  statusLowConfLight: '#57605A',
+  statusLowConfDark: '#A8B2AC',
 
-  // Semantic Status Colors (WCAG AA calibrated)
-  statusHealthyLight: '#15803D', // Emerald green
-  statusHealthyDark: '#4ADE80',
-  statusWatchLight: '#B45309', // Amber warning
-  statusWatchDark: '#FBBF24',
-  statusActNowLight: '#B91C1C', // Crimson danger
-  statusActNowDark: '#F87171',
-  statusLowConfLight: '#475569', // Slate neutral
-  statusLowConfDark: '#94A3B8',
+  // Status badge surfaces, borders, and WCAG AA text tints
+  healthyTintLight: '#E7F3EE',
+  healthyBorderLight: '#9ACBB8',
+  healthyTextLight: '#125B41',
+  watchTintLight: '#FBF1E1',
+  watchBorderLight: '#E8C58E',
+  watchTextLight: '#7A4409',
+  actTintLight: '#FBEAE7',
+  actBorderLight: '#E6A89E',
+  actTextLight: '#8F2B1D',
+
+  healthyTintDark: '#102A20',
+  healthyBorderDark: '#1F6349',
+  healthyTextDark: '#52C997',
+  watchTintDark: '#2E2110',
+  watchBorderDark: '#8C591A',
+  watchTextDark: '#F3BE6F',
+  actTintDark: '#301815',
+  actBorderDark: '#8F3629',
+  actTextDark: '#F29B8E',
+
+  // Derived crop accent for light cacao chip contrast (WCAG AA >= 4.5:1 with white)
+  cacaoAccentLight: '#9A550B',
+
+  // Solid overlay hexes (Spec 1.2)
+  cameraBg: '#0B120E',
+  cropTileFallback: '#1D2B22',
+  analyzingBg: '#121513',
 
   // Absolute basics
   white: '#FFFFFF',
@@ -70,18 +85,111 @@ export const palette = {
   transparent: 'transparent',
 } as const;
 
+export interface StatusColorSet {
+  main: string;
+  background: string;
+  border: string;
+  text: string;
+}
+
+export interface BrandMarkColors {
+  body: string;
+  seed: string;
+  gleamMid: string;
+  aura: string;
+}
+
+export interface OverlayColors {
+  cameraBackground: string;
+  cameraForeground: string;
+  cameraFlash: string;
+  cameraScrimTop: string;
+  cameraScrimBottom: string;
+  cameraPill: string;
+  cameraPillHint: string;
+  cameraPillControl: string;
+  analyzingBackground: string;
+  analyzingForeground: string;
+  analyzingScrimTop: string;
+  analyzingScrimBottom: string;
+  analyzingDewMid: string;
+  analyzingDewMint: string;
+  analyzingPillBackground: string;
+  analyzingPillBorder: string;
+  analyzingPillText: string;
+  analyzingCancelText: string;
+  cropTileFallback: string;
+  cropScrimMid: string;
+  cropScrimBottom: string;
+  cropTileText: string;
+  cropTileSubtitle: string;
+  sheetBackdrop: string;
+  badgeIcon: string;
+}
+
+const sharedOverlay = {
+  cameraBackground: palette.cameraBg,
+  cameraForeground: palette.white,
+  cameraFlash: palette.white,
+  cameraScrimTop: 'rgba(0, 0, 0, 0.44)',
+  cameraScrimBottom: 'rgba(0, 0, 0, 0.64)',
+  cameraPill: 'rgba(14, 20, 17, 0.6)',
+  cameraPillHint: 'rgba(14, 20, 17, 0.68)',
+  cameraPillControl: 'rgba(14, 20, 17, 0.64)',
+  analyzingBackground: palette.analyzingBg,
+  analyzingForeground: palette.white,
+  analyzingScrimTop: 'rgba(18, 21, 19, 0.22)',
+  analyzingScrimBottom: 'rgba(18, 21, 19, 0.74)',
+  analyzingDewMid: 'rgba(250, 249, 246, 0.24)',
+  analyzingDewMint: 'rgba(194, 243, 214, 0.16)',
+  analyzingCancelText: 'rgba(250, 249, 246, 0.92)',
+  cropTileFallback: palette.cropTileFallback,
+  cropScrimMid: 'rgba(14, 24, 18, 0.52)',
+  cropScrimBottom: 'rgba(14, 24, 18, 0.9)',
+  cropTileText: palette.white,
+  cropTileSubtitle: 'rgba(255, 255, 255, 0.8)',
+  sheetBackdrop: 'rgba(0, 0, 0, 0.62)',
+  badgeIcon: palette.white,
+} as const;
+
+export const lightOverlay: OverlayColors = {
+  ...sharedOverlay,
+  analyzingPillBackground: 'rgba(250, 249, 246, 0.93)',
+  analyzingPillBorder: palette.transparent,
+  analyzingPillText: palette.alabastroText1,
+};
+
+export const darkOverlay: OverlayColors = {
+  ...sharedOverlay,
+  analyzingPillBackground: 'rgba(18, 21, 19, 0.84)',
+  analyzingPillBorder: 'rgba(255, 255, 255, 0.13)',
+  analyzingPillText: palette.brandBodyDark,
+};
+
+/**
+ * Shared overlay token group (Spec 1.2) for direct imports outside a theme hook.
+ */
+export const overlay = {
+  ...sharedOverlay,
+  light: lightOverlay,
+  dark: darkOverlay,
+} as const;
+
 export interface ThemeColors {
   // Brand
   primary: string;
+  primaryMid: string;
   primaryLight: string;
   primaryDark: string;
   onPrimary: string;
+  brandMark: BrandMarkColors;
 
   // Surfaces & Backgrounds
   background: string;
   surface: string;
   surfaceRaised: string;
   surfaceSubtle: string;
+  tonal: string;
 
   // Content / Typography
   textPrimary: string;
@@ -91,6 +199,7 @@ export interface ThemeColors {
 
   // Borders & Dividers
   border: string;
+  hairline: string;
   borderSubtle: string;
   borderStrong: string;
   /** Outline of form controls (inputs, checkboxes): >= 3:1 against surfaces (WCAG 1.4.11). */
@@ -98,30 +207,11 @@ export interface ThemeColors {
 
   // Semantic Status
   status: {
-    healthy: {
-      main: string;
-      background: string;
-      border: string;
-      text: string;
-    };
-    watch: {
-      main: string;
-      background: string;
-      border: string;
-      text: string;
-    };
-    actNow: {
-      main: string;
-      background: string;
-      border: string;
-      text: string;
-    };
-    lowConfidence: {
-      main: string;
-      background: string;
-      border: string;
-      text: string;
-    };
+    healthy: StatusColorSet;
+    watch: StatusColorSet;
+    act: StatusColorSet;
+    actNow: StatusColorSet;
+    lowConfidence: StatusColorSet;
   };
 
   // Crop Accents
@@ -142,138 +232,169 @@ export interface ThemeColors {
       badgeText: string;
     };
   };
+
+  // Fullscreen Camera, Analyzing & Sheet Overlays (Spec 1.2)
+  overlay: OverlayColors;
 }
 
+const lightActStatus: StatusColorSet = {
+  main: palette.statusActLight,
+  background: palette.actTintLight,
+  border: palette.actBorderLight,
+  text: palette.actTextLight,
+};
+
+const darkActStatus: StatusColorSet = {
+  main: palette.statusActDark,
+  background: palette.actTintDark,
+  border: palette.actBorderDark,
+  text: palette.actTextDark,
+};
+
 export const lightColors: ThemeColors = {
-  primary: palette.green800,
-  primaryLight: palette.green600,
-  primaryDark: palette.green950,
-  onPrimary: palette.white,
+  primary: palette.primaryLight,
+  primaryMid: palette.primaryMidLight,
+  primaryLight: palette.primaryMidLight,
+  primaryDark: palette.onPrimaryDark,
+  onPrimary: palette.onPrimaryLight,
+  brandMark: {
+    body: palette.primaryLight,
+    seed: palette.brandSeedLight,
+    gleamMid: palette.brandGleamMid,
+    aura: 'rgba(18, 91, 65, 0.09)',
+  },
 
-  background: palette.soil50,
-  surface: palette.white,
-  surfaceRaised: palette.white,
-  surfaceSubtle: palette.green50,
+  background: palette.alabastroBg,
+  surface: palette.alabastroSurface,
+  surfaceRaised: palette.alabastroSurface,
+  surfaceSubtle: palette.alabastroTonal,
+  tonal: palette.alabastroTonal,
 
-  textPrimary: palette.soil950,
-  textSecondary: palette.soil700,
-  textTertiary: palette.soil600,
+  textPrimary: palette.alabastroText1,
+  textSecondary: palette.alabastroText2,
+  textTertiary: palette.alabastroText3,
   textInverse: palette.white,
 
-  border: palette.soil200,
-  borderSubtle: palette.soil100,
-  borderStrong: palette.soil400,
-  controlBorder: palette.soil500,
+  border: palette.alabastroHairline,
+  hairline: palette.alabastroHairline,
+  borderSubtle: palette.alabastroHairline,
+  borderStrong: palette.alabastroText3,
+  controlBorder: palette.alabastroText3,
 
   status: {
     healthy: {
       main: palette.statusHealthyLight,
-      background: '#DCFCE7',
-      border: '#86EFAC',
-      text: '#14532D',
+      background: palette.healthyTintLight,
+      border: palette.healthyBorderLight,
+      text: palette.healthyTextLight,
     },
     watch: {
       main: palette.statusWatchLight,
-      background: '#FEF3C7',
-      border: '#FDE68A',
-      text: '#78350F',
+      background: palette.watchTintLight,
+      border: palette.watchBorderLight,
+      text: palette.watchTextLight,
     },
-    actNow: {
-      main: palette.statusActNowLight,
-      background: '#FEE2E2',
-      border: '#FECACA',
-      text: '#7F1D1D',
-    },
+    act: lightActStatus,
+    actNow: lightActStatus,
     lowConfidence: {
       main: palette.statusLowConfLight,
-      background: '#F1F5F9',
-      border: '#CBD5E1',
-      text: '#1E293B',
+      background: palette.alabastroTonal,
+      border: palette.alabastroHairline,
+      text: palette.statusLowConfLight,
     },
   },
 
   crops: {
     coffee: {
-      accent: palette.coffeeBerry,
-      accentSubtle: palette.coffeeLight,
-      badgeText: '#78281F',
+      accent: palette.statusActLight,
+      accentSubtle: palette.actTintLight,
+      badgeText: palette.actTextLight,
     },
     cacao: {
-      accent: palette.cacaoPod,
-      accentSubtle: palette.cacaoLight,
-      badgeText: '#78350F',
+      accent: palette.cacaoAccentLight,
+      accentSubtle: palette.watchTintLight,
+      badgeText: palette.watchTextLight,
     },
     banana: {
-      accent: palette.bananaGreen,
-      accentSubtle: palette.bananaLight,
-      badgeText: '#3F6212',
+      accent: palette.statusHealthyLight,
+      accentSubtle: palette.healthyTintLight,
+      badgeText: palette.healthyTextLight,
     },
   },
+
+  overlay: lightOverlay,
 };
 
 export const darkColors: ThemeColors = {
-  primary: palette.green400,
-  primaryLight: palette.green300,
-  primaryDark: palette.green600,
-  onPrimary: palette.soil950,
+  primary: palette.primaryDark,
+  primaryMid: palette.primaryMidDark,
+  primaryLight: palette.primaryMidDark,
+  primaryDark: palette.primaryLight,
+  onPrimary: palette.onPrimaryDark,
+  brandMark: {
+    body: palette.brandBodyDark,
+    seed: palette.brandSeedDark,
+    gleamMid: palette.brandGleamMid,
+    aura: 'rgba(52, 168, 123, 0.16)',
+  },
 
-  background: palette.soil950,
-  surface: palette.soil900,
-  surfaceRaised: palette.soil800,
-  surfaceSubtle: palette.green950,
+  background: palette.basaltoBg,
+  surface: palette.basaltoSurface,
+  surfaceRaised: palette.basaltoSurface,
+  surfaceSubtle: palette.basaltoTonal,
+  tonal: palette.basaltoTonal,
 
-  textPrimary: palette.soil50,
-  textSecondary: palette.soil300,
-  textTertiary: palette.soil400,
-  textInverse: palette.soil950,
+  textPrimary: palette.basaltoText1,
+  textSecondary: palette.basaltoText2,
+  textTertiary: palette.basaltoText3,
+  textInverse: palette.basaltoBg,
 
-  border: palette.soil700,
-  borderSubtle: palette.soil800,
-  borderStrong: palette.soil600,
-  controlBorder: palette.soil500,
+  border: palette.basaltoHairline,
+  hairline: palette.basaltoHairline,
+  borderSubtle: palette.basaltoHairline,
+  borderStrong: palette.basaltoText3,
+  controlBorder: palette.basaltoText3,
 
   status: {
     healthy: {
       main: palette.statusHealthyDark,
-      background: '#052E16',
-      border: '#15803D',
-      text: '#86EFAC',
+      background: palette.healthyTintDark,
+      border: palette.healthyBorderDark,
+      text: palette.healthyTextDark,
     },
     watch: {
       main: palette.statusWatchDark,
-      background: '#451A03',
-      border: '#B45309',
-      text: '#FDE68A',
+      background: palette.watchTintDark,
+      border: palette.watchBorderDark,
+      text: palette.watchTextDark,
     },
-    actNow: {
-      main: palette.statusActNowDark,
-      background: '#450A0A',
-      border: '#B91C1C',
-      text: '#FECACA',
-    },
+    act: darkActStatus,
+    actNow: darkActStatus,
     lowConfidence: {
       main: palette.statusLowConfDark,
-      background: '#0F172A',
-      border: '#475569',
-      text: '#CBD5E1',
+      background: palette.basaltoTonal,
+      border: palette.basaltoHairline,
+      text: palette.statusLowConfDark,
     },
   },
 
   crops: {
     coffee: {
-      accent: '#E74C3C',
-      accentSubtle: '#3A1412',
-      badgeText: '#FADBD8',
+      accent: palette.statusActDark,
+      accentSubtle: palette.actTintDark,
+      badgeText: palette.actTextDark,
     },
     cacao: {
-      accent: '#F59E0B',
-      accentSubtle: '#361E05',
-      badgeText: '#FEF3C7',
+      accent: palette.statusWatchDark,
+      accentSubtle: palette.watchTintDark,
+      badgeText: palette.watchTextDark,
     },
     banana: {
-      accent: '#A3E635',
-      accentSubtle: '#1E2C08',
-      badgeText: '#FEF9C3',
+      accent: palette.statusHealthyDark,
+      accentSubtle: palette.healthyTintDark,
+      badgeText: palette.healthyTextDark,
     },
   },
+
+  overlay: darkOverlay,
 };
