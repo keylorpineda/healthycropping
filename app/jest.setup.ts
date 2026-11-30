@@ -12,6 +12,17 @@ try {
   // Ignore if reanimated is not loaded in node context
 }
 
+// jest-expo auto-mocks the expo-font native module without return values; @expo/vector-icons
+// asks it which fonts are loaded on first render. Report the icon font as loaded so icons
+// render synchronously (no async font-load state update outside act).
+jest.mock('expo-font/build/ExpoFontLoader', () => ({
+  __esModule: true,
+  default: {
+    getLoadedFonts: () => ['material-community'],
+    loadAsync: () => Promise.resolve(),
+  },
+}));
+
 // Mock AsyncStorage (used by Firebase Auth session persistence)
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
