@@ -11,6 +11,8 @@ import Animated, {
 
 import { useReducedMotion, useTheme } from '@/theme';
 
+import { Icon } from './Icon';
+
 export type ToastVariant = 'success' | 'warning' | 'error' | 'info';
 
 export interface ToastAction {
@@ -169,13 +171,7 @@ export function Toast({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           style={styles.dismissButton}
         >
-          <Text
-            importantForAccessibility="no"
-            accessible={false}
-            style={[theme.typography.bodyBold, { color: theme.colors.textTertiary, fontSize: 16 }]}
-          >
-            ✕
-          </Text>
+          <Icon name="close" size={18} color={theme.colors.textTertiary} />
         </Pressable>
       ) : null}
     </Animated.View>

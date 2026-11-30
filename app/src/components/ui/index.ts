@@ -8,3 +8,8 @@ export * from './Skeleton';
 export * from './EmptyState';
 export * from './ProgressMeter';
 export * from './TextField';
+export * from './Icon';
+export * from './IconButton';
+export * from './AppBar';
+export * from './CropGlyph';
+export * from './BrandMark';
