@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { fontWeights, useReducedMotion, useTheme, withFontFamily } from '@/theme';
 
 import { Icon } from './Icon';
 
@@ -156,7 +156,13 @@ export function Toast({
           accessibilityLabel={action.label}
           style={styles.actionButton}
         >
-          <Text style={[theme.typography.callout, { color: accentColor, fontWeight: '700' }]}>
+          <Text
+            style={[
+              theme.typography.callout,
+              withFontFamily('body', fontWeights.bold),
+              { color: accentColor },
+            ]}
+          >
             {action.label}
           </Text>
         </Pressable>

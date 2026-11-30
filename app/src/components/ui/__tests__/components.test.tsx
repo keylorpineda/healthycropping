@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 
 import { ThemeProvider } from '@/theme';
 import {
+  AppBar,
   Badge,
   Button,
   Card,
@@ -364,6 +365,46 @@ describe('UI Component Library', () => {
 
       renderWithTheme(<ProgressMeter value={0.55} testID="meter-mid" />);
       expect(screen.getByTestId('meter-mid-percentage').props.children).toBe('55%');
+    });
+  });
+
+  describe('Bundled typography in primitives', () => {
+    function flattenStyle(style: unknown): Record<string, unknown> {
+      if (!style) return {};
+      if (Array.isArray(style)) {
+        return style.reduce<Record<string, unknown>>(
+          (acc, item) => Object.assign(acc, flattenStyle(item)),
+          {},
+        );
+      }
+      return typeof style === 'object' ? (style as Record<string, unknown>) : {};
+    }
+
+    it('applies bundled fontFamily without fontWeight across Button, Chip, Badge, and AppBar', () => {
+      renderWithTheme(
+        <>
+          <AppBar title="Fincas" subtitle="Turrialba" titleTestID="appbar-title" />
+          <Button title="Escanear" size="md" />
+          <Chip label="Café" selected />
+          <Badge label="Sano" variant="healthy" />
+        </>,
+      );
+
+      const appBarStyle = flattenStyle(screen.getByTestId('appbar-title').props.style);
+      expect(appBarStyle.fontFamily).toBe('BricolageGrotesque_600SemiBold');
+      expect(appBarStyle.fontWeight).toBeUndefined();
+
+      const buttonStyle = flattenStyle(screen.getByText('Escanear').props.style);
+      expect(buttonStyle.fontFamily).toBe('Figtree_500Medium');
+      expect(buttonStyle.fontWeight).toBeUndefined();
+
+      const chipStyle = flattenStyle(screen.getByText('Café').props.style);
+      expect(chipStyle.fontFamily).toBe('Figtree_700Bold');
+      expect(chipStyle.fontWeight).toBeUndefined();
+
+      const badgeStyle = flattenStyle(screen.getByText('Sano').props.style);
+      expect(badgeStyle.fontFamily).toBe('Figtree_600SemiBold');
+      expect(badgeStyle.fontWeight).toBeUndefined();
     });
   });
 });

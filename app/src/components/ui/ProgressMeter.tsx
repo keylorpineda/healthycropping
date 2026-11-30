@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { fontWeights, useReducedMotion, useTheme, withFontFamily } from '@/theme';
 
 export type ProgressSeverityVariant = 'auto' | 'healthy' | 'watch' | 'actNow' | 'primary';
 
@@ -106,7 +106,8 @@ export function ProgressMeter({
             <Text
               style={[
                 theme.typography.subhead,
-                { color: theme.colors.textPrimary, fontWeight: '700' },
+                withFontFamily('body', fontWeights.bold),
+                { color: theme.colors.textPrimary },
               ]}
               testID={testID ? `${testID}-percentage` : 'progress-percentage'}
             >

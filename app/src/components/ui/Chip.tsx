@@ -12,7 +12,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { fontWeights, useReducedMotion, useTheme, withFontFamily } from '@/theme';
 
 export type CropType = 'coffee' | 'cacao' | 'banana';
 
@@ -136,7 +136,8 @@ export function Chip({
         <Text
           style={[
             theme.typography.callout,
-            { color: textColor, fontWeight: selected ? '700' : '500' },
+            withFontFamily('body', selected ? fontWeights.bold : fontWeights.medium),
+            { color: textColor },
             textStyle,
           ]}
         >

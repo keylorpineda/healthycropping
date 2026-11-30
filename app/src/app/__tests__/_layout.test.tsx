@@ -1,0 +1,79 @@
+import React from 'react';
+import { render, waitFor } from '@testing-library/react-native';
+import { useFonts } from 'expo-font';
+import { SplashScreen } from 'expo-router';
+
+import { fontAssets } from '@/theme';
+import RootLayout from '../_layout';
+
+jest.mock('expo-router', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const StackScreen = () => null;
+  const Stack = ({ children }: { children?: React.ReactNode }) =>
+    ReactActual.createElement(View, { testID: 'root-stack' }, children);
+  Stack.Screen = StackScreen;
+  return {
+    Stack,
+    SplashScreen: {
+      preventAutoHideAsync: jest.fn(() => Promise.resolve()),
+      hideAsync: jest.fn(() => Promise.resolve()),
+    },
+  };
+});
+
+jest.mock('expo-status-bar', () => ({
+  StatusBar: () => null,
+}));
+
+jest.mock('react-native-safe-area-context', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    SafeAreaProvider: ({ children }: { children?: React.ReactNode }) =>
+      ReactActual.createElement(View, { testID: 'safe-area-provider' }, children),
+  };
+});
+
+jest.mock('@/services/syncTriggers', () => ({
+  startSyncTriggers: jest.fn(() => jest.fn()),
+}));
+
+describe('RootLayout font loading', () => {
+  const mockedUseFonts = jest.mocked(useFonts);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedUseFonts.mockReturnValue([true, null]);
+  });
+
+  it('registers all 9 local fontAssets and hides the splash screen once loaded', async () => {
+    const { getByTestId } = render(<RootLayout />);
+
+    expect(mockedUseFonts).toHaveBeenCalledWith(fontAssets);
+    expect(getByTestId('root-stack')).toBeTruthy();
+    await waitFor(() => {
+      expect(SplashScreen.hideAsync).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('keeps splash visible and renders nothing while fonts are still loading', () => {
+    mockedUseFonts.mockReturnValue([false, null]);
+
+    const { queryByTestId } = render(<RootLayout />);
+
+    expect(queryByTestId('root-stack')).toBeNull();
+    expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
+  });
+
+  it('hides splash and renders with system fonts if font loading fails', async () => {
+    mockedUseFonts.mockReturnValue([false, new Error('font load failed')]);
+
+    const { getByTestId } = render(<RootLayout />);
+
+    expect(getByTestId('root-stack')).toBeTruthy();
+    await waitFor(() => {
+      expect(SplashScreen.hideAsync).toHaveBeenCalledTimes(1);
+    });
+  });
+});
