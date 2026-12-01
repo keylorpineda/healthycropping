@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { QueryClient } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
@@ -15,7 +15,7 @@ import {
   type WeatherRisk,
   type WeatherRiskResult,
 } from '@/services/weatherRisk';
-import { ThemeProvider } from '@/theme';
+import { lightColors, ThemeProvider } from '@/theme';
 
 interface MockSQLiteModule {
   __mockDb: SQLite.SQLiteDatabase & { reset: () => void };
@@ -136,6 +136,36 @@ describe('weather risk UI', () => {
     );
     fireEvent.press(open);
     expect(onOpenPlot).toHaveBeenCalledWith('plot-2');
+
+    const rootStyle = StyleSheet.flatten(screen.getByTestId('weather-alert-banner').props.style);
+    expect(rootStyle.backgroundColor).toBe(lightColors.tonal);
+    expect(rootStyle.borderWidth).toBeUndefined();
+
+    const dotStyle = StyleSheet.flatten(
+      screen.getByTestId('weather-alert-banner-dot', { includeHiddenElements: true }).props.style,
+    );
+    expect(dotStyle).toMatchObject({
+      width: 8,
+      height: 8,
+      backgroundColor: lightColors.status.act.main,
+    });
+
+    const titleStyle = StyleSheet.flatten(
+      screen.getByTestId('weather-alert-banner-title').props.style,
+    );
+    expect(titleStyle.fontSize).toBe(13.5);
+    expect(titleStyle.fontFamily).toBe('Figtree_700Bold');
+
+    const subtitleStyle = StyleSheet.flatten(
+      screen.getByTestId('weather-alert-banner-subtitle').props.style,
+    );
+    expect(subtitleStyle.fontSize).toBe(12);
+    expect(subtitleStyle.color).toBe(lightColors.textSecondary);
+
+    const chevron = screen.getByTestId('weather-alert-banner-chevron', {
+      includeHiddenElements: true,
+    });
+    expect(StyleSheet.flatten(chevron.props.style).color).toBe(lightColors.textTertiary);
   });
 
   it('renders nothing on Home when no plot has a moderate or high risk', async () => {
