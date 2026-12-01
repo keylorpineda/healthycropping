@@ -1,19 +1,19 @@
 import React from 'react';
 import {
-  AccessibilityRole,
-  GestureResponderEvent,
+  type AccessibilityRole,
+  type GestureResponderEvent,
   Pressable,
-  StyleProp,
+  type StyleProp,
   StyleSheet,
   View,
-  ViewStyle,
+  type ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { layoutSpacing, useReducedMotion, useTheme } from '@/theme';
 
-export type CardVariant = 'elevated' | 'outlined' | 'flat';
+export type CardVariant = 'tonal' | 'elevated' | 'surface' | 'outlined' | 'flat';
 export type CardPadding = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface CardProps {
@@ -31,8 +31,8 @@ export interface CardProps {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function Card({
-  variant = 'elevated',
-  padding = 'md',
+  variant = 'tonal',
+  padding,
   onPress,
   children,
   accessibilityLabel,
@@ -44,59 +44,75 @@ export function Card({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
-
-  const paddingValue = padding === 'none' ? 0 : theme.spacing[padding];
+  const pressedOpacity = useSharedValue(1);
 
   const handlePressIn = () => {
     if (!onPress) return;
-    if (!reduceMotion) {
-      scale.value = withSpring(0.98, theme.motion.spring.snappy);
+    if (reduceMotion) {
+      pressedOpacity.value = 0.8;
+    } else {
+      scale.value = withTiming(0.98, { duration: theme.motion.duration.press });
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
   const handlePressOut = () => {
     if (!onPress) return;
-    if (!reduceMotion) {
-      scale.value = withSpring(1, theme.motion.spring.snappy);
+    if (reduceMotion) {
+      pressedOpacity.value = 1;
+    } else {
+      scale.value = withTiming(1, { duration: theme.motion.duration.press });
     }
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
+    opacity: pressedOpacity.value,
     transform: [{ scale: scale.value }],
   }));
 
-  // Resolve Variant Styles
-  let variantStyle: ViewStyle = {};
+  // Resolve borderless v7 surface styles (legacy 'outlined'/'flat' map to 'tonal')
+  let variantStyle: ViewStyle;
   switch (variant) {
     case 'elevated':
       variantStyle = {
         backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.borderSubtle,
-        borderWidth: 1,
-        ...theme.elevation.sm,
+        borderRadius: theme.radii.card,
+        padding: theme.spacing.lg,
+        ...theme.elevation.card,
       };
       break;
-    case 'outlined':
+    case 'surface':
       variantStyle = {
         backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
-        borderWidth: 1,
+        borderRadius: theme.radii.button,
+        padding: theme.spacing.md,
       };
       break;
+    case 'tonal':
+    case 'outlined':
     case 'flat':
+    default:
       variantStyle = {
-        backgroundColor: theme.colors.surfaceSubtle,
-        borderWidth: 0,
+        backgroundColor: theme.colors.tonal,
+        borderRadius: theme.radii.tonalBox,
+        paddingVertical: layoutSpacing.tonalBoxVertical,
+        paddingHorizontal: layoutSpacing.tonalBoxHorizontal,
       };
       break;
   }
 
+  const paddingOverride: ViewStyle =
+    padding === undefined
+      ? {}
+      : {
+          padding: padding === 'none' ? theme.spacing.none : theme.spacing[padding],
+          paddingVertical: undefined,
+          paddingHorizontal: undefined,
+        };
+
   const baseStyle: ViewStyle = {
-    borderRadius: theme.radii.lg,
-    padding: paddingValue,
-    overflow: 'hidden',
     ...variantStyle,
+    ...paddingOverride,
   };
 
   if (onPress) {
@@ -109,7 +125,13 @@ export function Card({
         onPress={onPress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        style={[styles.pressableBase, baseStyle, animatedStyle, style]}
+        style={[
+          styles.pressableBase,
+          { minHeight: theme.spacing.massive },
+          baseStyle,
+          animatedStyle,
+          ...(style ? [style] : []),
+        ]}
       >
         {children}
       </AnimatedPressable>
@@ -130,6 +152,6 @@ export function Card({
 
 const styles = StyleSheet.create({
   pressableBase: {
-    minHeight: 48,
+    justifyContent: 'center',
   },
 });

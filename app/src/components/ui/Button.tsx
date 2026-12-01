@@ -1,28 +1,31 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
-  GestureResponderEvent,
+  type GestureResponderEvent,
   Pressable,
-  StyleProp,
+  type StyleProp,
   StyleSheet,
   Text,
-  TextStyle,
+  type TextStyle,
   View,
-  ViewStyle,
+  type ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { layoutSpacing, palette, useReducedMotion, useTheme } from '@/theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonVariant =
+  'primary' | 'tonal' | 'text' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'large' | 'footer';
+export type ButtonShape = 'rounded' | 'pill';
 
 export interface ButtonProps {
   title?: string;
   children?: React.ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
+  shape?: ButtonShape;
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
   loading?: boolean;
@@ -43,6 +46,7 @@ export function Button({
   children,
   variant = 'primary',
   size = 'md',
+  shape = 'rounded',
   onPress,
   disabled = false,
   loading = false,
@@ -58,86 +62,99 @@ export function Button({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
+  const pressedOpacity = useSharedValue(1);
+  const disabledOpacity = useSharedValue(disabled ? 0.5 : 1);
+
+  useEffect(() => {
+    disabledOpacity.value = disabled ? 0.5 : 1;
+  }, [disabled, disabledOpacity]);
 
   const isInteractive = !disabled && !loading;
 
   const handlePressIn = () => {
     if (!isInteractive) return;
-    if (!reduceMotion) {
-      scale.value = withSpring(0.97, theme.motion.spring.snappy);
+    if (reduceMotion) {
+      pressedOpacity.value = 0.72;
+    } else {
+      scale.value = withTiming(0.97, { duration: theme.motion.duration.press });
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
   const handlePressOut = () => {
-    if (!reduceMotion) {
-      scale.value = withSpring(1, theme.motion.spring.snappy);
+    if (reduceMotion) {
+      pressedOpacity.value = 1;
+    } else {
+      scale.value = withTiming(1, { duration: theme.motion.duration.press });
     }
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
+    opacity: disabledOpacity.value * pressedOpacity.value,
     transform: [{ scale: scale.value }],
   }));
 
-  // Resolve Variant Colors
+  // Resolve borderless v7 variant colors (legacy names mapped cleanly)
   let backgroundColor: string = theme.colors.primary;
   let textColor: string = theme.colors.onPrimary;
-  let borderColor: string = 'transparent';
-  let borderWidth = 0;
 
   switch (variant) {
     case 'primary':
       backgroundColor = theme.colors.primary;
       textColor = theme.colors.onPrimary;
       break;
+    case 'tonal':
     case 'secondary':
-      backgroundColor = theme.colors.surfaceSubtle;
-      textColor = theme.colors.primary;
-      borderColor = theme.colors.borderSubtle;
-      borderWidth = 1;
-      break;
     case 'outline':
-      backgroundColor = 'transparent';
-      textColor = theme.colors.primary;
-      borderColor = theme.colors.primary;
-      borderWidth = 1.5;
+      backgroundColor = theme.colors.tonal;
+      textColor = theme.colors.textPrimary;
       break;
+    case 'text':
     case 'ghost':
-      backgroundColor = 'transparent';
-      textColor = theme.colors.primary;
+      backgroundColor = palette.transparent;
+      textColor = theme.colors.textSecondary;
       break;
     case 'danger':
-      backgroundColor = theme.colors.status.actNow.main;
+      backgroundColor = theme.colors.status.act.main;
       textColor = theme.colors.textInverse;
       break;
   }
 
-  // Resolve Size Styles (all enforce >= 48 dp touch target)
-  let minHeight = 48;
+  // Resolve size tokens (all enforce >= 48 dp touch target)
+  let minHeight: number = layoutSpacing.buttonMinHeight;
   let paddingHorizontal: number = theme.spacing.lg;
   let paddingVertical: number = theme.spacing.sm;
-  let typographyStyle: TextStyle = theme.typography.bodyMedium;
+  let typographyStyle: TextStyle = theme.typography.buttonLabel;
 
   switch (size) {
     case 'sm':
-      minHeight = 48;
+      minHeight = theme.spacing.massive;
       paddingHorizontal = theme.spacing.md;
       paddingVertical = theme.spacing.xs;
-      typographyStyle = theme.typography.callout;
+      typographyStyle = theme.typography.compactAction;
       break;
     case 'md':
-      minHeight = 48;
-      paddingHorizontal = theme.spacing.xl;
+      minHeight = layoutSpacing.buttonMinHeight;
+      paddingHorizontal = theme.spacing.lg;
       paddingVertical = theme.spacing.sm;
-      typographyStyle = theme.typography.bodyMedium;
+      typographyStyle = theme.typography.buttonLabel;
+      break;
+    case 'footer':
+      minHeight = layoutSpacing.buttonFooterMinHeight;
+      paddingHorizontal = theme.spacing.lg;
+      paddingVertical = theme.spacing.sm;
+      typographyStyle = theme.typography.buttonLabel;
       break;
     case 'lg':
-      minHeight = 56;
-      paddingHorizontal = theme.spacing.xxl;
+    case 'large':
+      minHeight = layoutSpacing.buttonLargeMinHeight;
+      paddingHorizontal = theme.spacing.xl;
       paddingVertical = theme.spacing.md;
-      typographyStyle = theme.typography.bodyBold;
+      typographyStyle = theme.typography.buttonLabel;
       break;
   }
+
+  const borderRadius = shape === 'pill' ? theme.radii.pill : theme.radii.button;
 
   const computedAccessibilityLabel =
     accessibilityLabel ||
@@ -164,14 +181,11 @@ export function Button({
           paddingHorizontal,
           paddingVertical,
           backgroundColor,
-          borderColor,
-          borderWidth,
-          borderRadius: theme.radii.md,
-          opacity: disabled ? 0.5 : 1,
+          borderRadius,
           alignSelf: fullWidth ? 'stretch' : 'auto',
         },
         animatedStyle,
-        style,
+        ...(style ? [style] : []),
       ]}
     >
       {loading ? (
@@ -181,10 +195,8 @@ export function Button({
           testID={testID ? `${testID}-loading` : 'button-loading'}
         />
       ) : (
-        <View style={styles.contentRow}>
-          {icon && iconPosition === 'left' ? (
-            <View style={{ marginRight: theme.spacing.xs }}>{icon}</View>
-          ) : null}
+        <View style={[styles.contentRow, { gap: layoutSpacing.buttonGap }]}>
+          {icon && iconPosition === 'left' ? icon : null}
           {title ? (
             <Text style={[typographyStyle, { color: textColor, textAlign: 'center' }, textStyle]}>
               {title}
@@ -192,9 +204,7 @@ export function Button({
           ) : (
             children
           )}
-          {icon && iconPosition === 'right' ? (
-            <View style={{ marginLeft: theme.spacing.xs }}>{icon}</View>
-          ) : null}
+          {icon && iconPosition === 'right' ? icon : null}
         </View>
       )}
     </AnimatedPressable>

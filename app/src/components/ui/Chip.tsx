@@ -1,24 +1,26 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
-  GestureResponderEvent,
+  type GestureResponderEvent,
   Pressable,
-  StyleProp,
+  type StyleProp,
   StyleSheet,
   Text,
-  TextStyle,
+  type TextStyle,
   View,
-  ViewStyle,
+  type ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { fontWeights, useReducedMotion, useTheme, withFontFamily } from '@/theme';
+import { layoutSpacing, useReducedMotion, useTheme } from '@/theme';
 
 export type CropType = 'coffee' | 'cacao' | 'banana';
+export type ChipTone = 'primary' | 'inverse';
 
 export interface ChipProps {
   label: string;
   selected?: boolean;
+  tone?: ChipTone;
   onPress?: (event: GestureResponderEvent) => void;
   crop?: CropType;
   icon?: React.ReactNode;
@@ -34,6 +36,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Chip({
   label,
   selected = false,
+  tone = 'primary',
   onPress,
   crop,
   icon,
@@ -46,18 +49,28 @@ export function Chip({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
+  const pressedOpacity = useSharedValue(1);
+  const disabledOpacity = useSharedValue(disabled ? 0.5 : 1);
+
+  useEffect(() => {
+    disabledOpacity.value = disabled ? 0.5 : 1;
+  }, [disabled, disabledOpacity]);
 
   const handlePressIn = () => {
     if (disabled) return;
-    if (!reduceMotion) {
-      scale.value = withSpring(0.95, theme.motion.spring.snappy);
+    if (reduceMotion) {
+      pressedOpacity.value = 0.72;
+    } else {
+      scale.value = withTiming(0.97, { duration: theme.motion.duration.press });
     }
   };
 
   const handlePressOut = () => {
     if (disabled) return;
-    if (!reduceMotion) {
-      scale.value = withSpring(1, theme.motion.spring.snappy);
+    if (reduceMotion) {
+      pressedOpacity.value = 1;
+    } else {
+      scale.value = withTiming(1, { duration: theme.motion.duration.press });
     }
   };
 
@@ -68,36 +81,31 @@ export function Chip({
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
+    opacity: disabledOpacity.value * pressedOpacity.value,
     transform: [{ scale: scale.value }],
   }));
 
-  // Resolve Colors based on crop and selection
-  let backgroundColor: string = theme.colors.surface;
-  let borderColor: string = theme.colors.border;
-  let textColor: string = theme.colors.textSecondary;
+  // Resolve borderless v7 ctrl-btn colors
+  let backgroundColor: string = theme.colors.tonal;
+  let textColor: string = theme.colors.textPrimary;
 
   if (selected) {
-    if (crop === 'coffee') {
+    if (tone === 'inverse') {
+      backgroundColor = theme.colors.textPrimary;
+      textColor = theme.colors.background;
+    } else if (crop === 'coffee') {
       backgroundColor = theme.colors.crops.coffee.accent;
-      borderColor = theme.colors.crops.coffee.accent;
       textColor = theme.colors.textInverse;
     } else if (crop === 'cacao') {
       backgroundColor = theme.colors.crops.cacao.accent;
-      borderColor = theme.colors.crops.cacao.accent;
       textColor = theme.colors.textInverse;
     } else if (crop === 'banana') {
       backgroundColor = theme.colors.crops.banana.accent;
-      borderColor = theme.colors.crops.banana.accent;
       textColor = theme.colors.textInverse;
     } else {
       backgroundColor = theme.colors.primary;
-      borderColor = theme.colors.primary;
       textColor = theme.colors.onPrimary;
     }
-  } else {
-    backgroundColor = theme.colors.surface;
-    borderColor = theme.colors.border;
-    textColor = theme.colors.textSecondary;
   }
 
   return (
@@ -114,35 +122,28 @@ export function Chip({
       onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+      hitSlop={{
+        top: layoutSpacing.chipVerticalHitSlop,
+        bottom: layoutSpacing.chipVerticalHitSlop,
+        left: theme.spacing.xs,
+        right: theme.spacing.xs,
+      }}
       style={[
         styles.base,
         {
-          minHeight: 48,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.xs,
-          borderRadius: theme.radii.full,
+          minHeight: layoutSpacing.chipMinHeight,
+          paddingVertical: theme.spacing.sm,
+          paddingHorizontal: layoutSpacing.chipPaddingHorizontal,
+          borderRadius: theme.radii.pill,
           backgroundColor,
-          borderColor,
-          borderWidth: 1.5,
-          opacity: disabled ? 0.5 : 1,
         },
         animatedStyle,
-        style,
+        ...(style ? [style] : []),
       ]}
     >
-      <View style={styles.contentRow}>
-        {icon ? <View style={{ marginRight: theme.spacing.xs }}>{icon}</View> : null}
-        <Text
-          style={[
-            theme.typography.callout,
-            withFontFamily('body', selected ? fontWeights.bold : fontWeights.medium),
-            { color: textColor },
-            textStyle,
-          ]}
-        >
-          {label}
-        </Text>
+      <View style={[styles.contentRow, { gap: theme.spacing.xs }]}>
+        {icon ?? null}
+        <Text style={[theme.typography.chipLabel, { color: textColor }, textStyle]}>{label}</Text>
       </View>
     </AnimatedPressable>
   );

@@ -8,7 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { layoutSpacing, useReducedMotion, useTheme } from '@/theme';
 
 import { Icon } from './Icon';
 
@@ -16,6 +16,8 @@ export interface SheetProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  /** Optional text label rendered instead of the close icon in the sheet header. */
+  closeLabel?: string;
   children: React.ReactNode;
   testID?: string;
   accessibilityLabel?: string;
@@ -25,6 +27,7 @@ export function Sheet({
   visible,
   onClose,
   title,
+  closeLabel,
   children,
   testID,
   accessibilityLabel,
@@ -84,7 +87,13 @@ export function Sheet({
         accessibilityRole="none"
         accessibilityLabel={accessibilityLabel || title || 'Modal sheet'}
       >
-        <Animated.View style={[styles.backdrop, animatedBackdropStyle]}>
+        <Animated.View
+          style={[
+            styles.backdrop,
+            { backgroundColor: theme.colors.overlay.sheetBackdrop },
+            animatedBackdropStyle,
+          ]}
+        >
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={onClose}
@@ -99,23 +108,21 @@ export function Sheet({
             styles.sheetContainer,
             {
               backgroundColor: theme.colors.surface,
-              borderTopLeftRadius: theme.radii.xl,
-              borderTopRightRadius: theme.radii.xl,
-              borderColor: theme.colors.borderSubtle,
-              borderTopWidth: 1,
+              borderTopLeftRadius: theme.radii.sheetTop,
+              borderTopRightRadius: theme.radii.sheetTop,
             },
             theme.elevation.lg,
             animatedContentStyle,
           ]}
         >
           {/* Grab handle */}
-          <View style={[styles.handle, { backgroundColor: theme.colors.borderStrong }]} />
+          <View style={[styles.handle, { backgroundColor: theme.colors.hairline }]} />
 
           {/* Header */}
-          <View style={[styles.header, { paddingHorizontal: theme.spacing.lg }]}>
+          <View style={[styles.header, { paddingHorizontal: layoutSpacing.sheetHorizontal }]}>
             {title ? (
               <Text
-                style={[theme.typography.title3, { color: theme.colors.textPrimary, flex: 1 }]}
+                style={[theme.typography.sheetTitle, { color: theme.colors.textPrimary, flex: 1 }]}
                 testID={testID ? `${testID}-title` : 'sheet-title'}
               >
                 {title}
@@ -128,11 +135,19 @@ export function Sheet({
               onPress={onClose}
               testID={testID ? `${testID}-close` : 'sheet-close-button'}
               accessibilityRole="button"
-              accessibilityLabel={t('common.close')}
+              accessibilityLabel={closeLabel ?? t('common.close')}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              style={styles.closeButton}
+              style={[styles.closeButton, closeLabel ? styles.closeTextButton : null]}
             >
-              <Icon name="close" size={22} color={theme.colors.textSecondary} />
+              {closeLabel ? (
+                <Text
+                  style={[theme.typography.compactAction, { color: theme.colors.textSecondary }]}
+                >
+                  {closeLabel}
+                </Text>
+              ) : (
+                <Icon name="close" size={22} color={theme.colors.textSecondary} />
+              )}
             </Pressable>
           </View>
 
@@ -141,8 +156,8 @@ export function Sheet({
             style={[
               styles.body,
               {
-                paddingHorizontal: theme.spacing.lg,
-                paddingBottom: theme.spacing.xxxl,
+                paddingHorizontal: layoutSpacing.sheetHorizontal,
+                paddingBottom: layoutSpacing.sheetBottom,
               },
             ]}
           >
@@ -161,7 +176,6 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   sheetContainer: {
     width: '100%',
@@ -187,6 +201,9 @@ const styles = StyleSheet.create({
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  closeTextButton: {
+    paddingHorizontal: 6,
   },
   body: {
     paddingTop: 8,

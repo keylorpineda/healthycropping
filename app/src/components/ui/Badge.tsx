@@ -1,10 +1,27 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import {
+  type StyleProp,
+  StyleSheet,
+  Text,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { fontWeights, useTheme, withFontFamily } from '@/theme';
 
+import { StatusDot, type StatusDotTone } from './StatusDot';
+
 export type BadgeVariant =
-  'healthy' | 'watch' | 'actNow' | 'lowConfidence' | 'coffee' | 'cacao' | 'banana' | 'neutral';
+  | 'healthy'
+  | 'watch'
+  | 'act'
+  | 'actNow'
+  | 'lowConfidence'
+  | 'coffee'
+  | 'cacao'
+  | 'banana'
+  | 'neutral';
 
 export type BadgeSize = 'sm' | 'md';
 
@@ -13,9 +30,15 @@ export interface BadgeProps {
   variant?: BadgeVariant;
   size?: BadgeSize;
   icon?: React.ReactNode;
+  /** Renders a semantic 6 dp status dot for healthy/watch/act variants. */
+  dot?: boolean;
   testID?: string;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+}
+
+function isStatusDotVariant(variant: BadgeVariant): variant is StatusDotTone {
+  return variant === 'healthy' || variant === 'watch' || variant === 'act' || variant === 'actNow';
 }
 
 export function Badge({
@@ -23,63 +46,56 @@ export function Badge({
   variant = 'neutral',
   size = 'md',
   icon,
+  dot = false,
   testID,
   style,
   textStyle,
 }: BadgeProps): React.JSX.Element {
   const theme = useTheme();
 
-  // Variant color mapping from theme tokens
-  let backgroundColor: string = theme.colors.surfaceSubtle;
-  let borderColor: string = theme.colors.border;
+  // Borderless tonal variant color mapping from theme tokens
+  let backgroundColor: string = theme.colors.tonal;
   let textColor: string = theme.colors.textSecondary;
 
   switch (variant) {
     case 'healthy':
       backgroundColor = theme.colors.status.healthy.background;
-      borderColor = theme.colors.status.healthy.border;
       textColor = theme.colors.status.healthy.text;
       break;
     case 'watch':
       backgroundColor = theme.colors.status.watch.background;
-      borderColor = theme.colors.status.watch.border;
       textColor = theme.colors.status.watch.text;
       break;
+    case 'act':
     case 'actNow':
-      backgroundColor = theme.colors.status.actNow.background;
-      borderColor = theme.colors.status.actNow.border;
-      textColor = theme.colors.status.actNow.text;
+      backgroundColor = theme.colors.status.act.background;
+      textColor = theme.colors.status.act.text;
       break;
     case 'lowConfidence':
-      backgroundColor = theme.colors.status.lowConfidence.background;
-      borderColor = theme.colors.status.lowConfidence.border;
+      backgroundColor = theme.colors.tonal;
       textColor = theme.colors.status.lowConfidence.text;
       break;
     case 'coffee':
       backgroundColor = theme.colors.crops.coffee.accentSubtle;
-      borderColor = theme.colors.crops.coffee.accent;
       textColor = theme.colors.crops.coffee.badgeText;
       break;
     case 'cacao':
       backgroundColor = theme.colors.crops.cacao.accentSubtle;
-      borderColor = theme.colors.crops.cacao.accent;
       textColor = theme.colors.crops.cacao.badgeText;
       break;
     case 'banana':
       backgroundColor = theme.colors.crops.banana.accentSubtle;
-      borderColor = theme.colors.crops.banana.accent;
       textColor = theme.colors.crops.banana.badgeText;
       break;
     case 'neutral':
-      backgroundColor = theme.colors.surfaceSubtle;
-      borderColor = theme.colors.border;
+      backgroundColor = theme.colors.tonal;
       textColor = theme.colors.textSecondary;
       break;
   }
 
   const isSmall = size === 'sm';
   const paddingHorizontal = isSmall ? theme.spacing.sm : theme.spacing.md;
-  const paddingVertical = isSmall ? 2 : theme.spacing.xxs;
+  const paddingVertical = isSmall ? theme.spacing.xxs : theme.spacing.xs;
   const fontStyle = isSmall ? theme.typography.caption : theme.typography.subhead;
 
   return (
@@ -91,17 +107,18 @@ export function Badge({
         styles.base,
         {
           backgroundColor,
-          borderColor,
-          borderWidth: 1,
-          borderRadius: theme.radii.full,
+          borderRadius: theme.radii.pill,
           paddingHorizontal,
           paddingVertical,
         },
         style,
       ]}
     >
-      <View style={styles.contentRow}>
-        {icon ? <View style={{ marginRight: theme.spacing.xxs }}>{icon}</View> : null}
+      <View style={[styles.contentRow, { gap: theme.spacing.xs }]}>
+        {icon ?? null}
+        {!icon && dot && isStatusDotVariant(variant) ? (
+          <StatusDot tone={variant} size="sm" testID={testID ? `${testID}-dot` : undefined} />
+        ) : null}
         <Text
           style={[
             fontStyle,
