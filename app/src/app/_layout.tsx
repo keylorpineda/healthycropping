@@ -1,10 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import '@/i18n';
+import { KineticSplash } from '@/components/brand';
 import { startSyncTriggers } from '@/services/syncTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
@@ -13,9 +15,19 @@ import { fontAssets, ThemeProvider, useReducedMotion, useTheme } from '@/theme';
 // Keep the native splash screen visible until bundled fonts finish loading or fail.
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-function NavigationStack(): React.JSX.Element {
+interface NavigationStackProps {
+  fontsReady: boolean;
+}
+
+function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Element {
   const { isDark } = useTheme();
   const reduceMotion = useReducedMotion();
+  const preferencesHydrated = usePreferencesStore((state) => state.hydrated);
+  const [splashVisible, setSplashVisible] = useState(true);
+
+  const handleSplashFinish = useCallback(() => {
+    setSplashVisible(false);
+  }, []);
 
   // Restore language, theme and onboarding state saved on this device (#154).
   useEffect(() => {
@@ -27,7 +39,7 @@ function NavigationStack(): React.JSX.Element {
   useEffect(() => startSyncTriggers(), []);
 
   return (
-    <>
+    <View style={styles.root}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -48,7 +60,10 @@ function NavigationStack(): React.JSX.Element {
         <Stack.Screen name="sign-up" options={{ title: 'Sign Up' }} />
         <Stack.Screen name="account" options={{ title: 'Account' }} />
       </Stack>
-    </>
+      {splashVisible ? (
+        <KineticSplash ready={fontsReady && preferencesHydrated} onFinish={handleSplashFinish} />
+      ) : null}
+    </View>
   );
 }
 
@@ -70,8 +85,14 @@ export default function RootLayout(): React.JSX.Element | null {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <NavigationStack />
+        <NavigationStack fontsReady={fontsReady} />
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
