@@ -1,19 +1,23 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
-import { ThemeProvider } from '@/theme';
+import { lightColors, ThemeProvider } from '@/theme';
 import {
   AppBar,
   Badge,
+  BottomTabBar,
   Button,
   Card,
   Chip,
+  Divider,
   EmptyState,
   ProgressMeter,
   Sheet,
   Skeleton,
+  StatusDot,
   Toast,
 } from '../index';
 
@@ -21,14 +25,27 @@ function renderWithTheme(ui: React.ReactElement) {
   return render(<ThemeProvider>{ui}</ThemeProvider>);
 }
 
+function flattenStyle(style: unknown): Record<string, unknown> {
+  if (!style) return {};
+  if (Array.isArray(style)) {
+    return style.reduce<Record<string, unknown>>(
+      (acc, item) => Object.assign(acc, flattenStyle(item)),
+      {},
+    );
+  }
+  return typeof style === 'object' ? (style as Record<string, unknown>) : {};
+}
+
 describe('UI Component Library', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
   });
 
   afterEach(() => {
     jest.useRealTimers();
+    jest.restoreAllMocks();
   });
 
   describe('Button', () => {
@@ -48,35 +65,41 @@ describe('UI Component Library', () => {
       expect(onPressMock).toHaveBeenCalledTimes(1);
     });
 
-    it('enforces minimum 48 dp touch target across all sizes', () => {
-      const { rerender } = renderWithTheme(<Button title="Small" size="sm" testID="btn-sm" />);
-      let btn = screen.getByTestId('btn-sm');
-      const flatStyleSm = Array.isArray(btn.props.style)
-        ? Object.assign({}, ...btn.props.style.filter(Boolean))
-        : btn.props.style;
-      expect(flatStyleSm.minHeight).toBeGreaterThanOrEqual(48);
+    it('enforces v7 heights and >= 48 dp touch targets across all sizes and pill shape', () => {
+      const { rerender } = renderWithTheme(<Button title="Small" size="sm" testID="btn-size" />);
+      expect(flattenStyle(screen.getByTestId('btn-size').props.style).minHeight).toBe(48);
 
       rerender(
         <ThemeProvider>
-          <Button title="Medium" size="md" testID="btn-md" />
+          <Button title="Default" size="md" testID="btn-size" />
         </ThemeProvider>,
       );
-      btn = screen.getByTestId('btn-md');
-      const flatStyleMd = Array.isArray(btn.props.style)
-        ? Object.assign({}, ...btn.props.style.filter(Boolean))
-        : btn.props.style;
-      expect(flatStyleMd.minHeight).toBeGreaterThanOrEqual(48);
+      const mdStyle = flattenStyle(screen.getByTestId('btn-size').props.style);
+      expect(mdStyle.minHeight).toBe(50);
+      expect(mdStyle.borderRadius).toBe(14);
 
       rerender(
         <ThemeProvider>
-          <Button title="Large" size="lg" testID="btn-lg" />
+          <Button title="Footer" size="footer" testID="btn-size" />
         </ThemeProvider>,
       );
-      btn = screen.getByTestId('btn-lg');
-      const flatStyleLg = Array.isArray(btn.props.style)
-        ? Object.assign({}, ...btn.props.style.filter(Boolean))
-        : btn.props.style;
-      expect(flatStyleLg.minHeight).toBeGreaterThanOrEqual(56);
+      expect(flattenStyle(screen.getByTestId('btn-size').props.style).minHeight).toBe(52);
+
+      rerender(
+        <ThemeProvider>
+          <Button title="Large" size="large" shape="pill" testID="btn-size" />
+        </ThemeProvider>,
+      );
+      const largeStyle = flattenStyle(screen.getByTestId('btn-size').props.style);
+      expect(largeStyle.minHeight).toBe(54);
+      expect(largeStyle.borderRadius).toBe(999);
+
+      rerender(
+        <ThemeProvider>
+          <Button title="Legacy lg" size="lg" testID="btn-size" />
+        </ThemeProvider>,
+      );
+      expect(flattenStyle(screen.getByTestId('btn-size').props.style).minHeight).toBe(54);
     });
 
     it('displays loading indicator and blocks interactions when loading', () => {
@@ -107,31 +130,111 @@ describe('UI Component Library', () => {
       expect(onPressMock).not.toHaveBeenCalled();
     });
 
-    it('renders variants without crashing', () => {
-      const variants = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const;
-      variants.forEach((v) => {
-        const { unmount } = renderWithTheme(<Button title={v} variant={v} testID={`btn-${v}`} />);
-        expect(screen.getByTestId(`btn-${v}`)).toBeTruthy();
+    it('renders v7 and legacy variants borderlessly with expected theme colors', () => {
+      const cases = [
+        { variant: 'primary', bg: lightColors.primary, text: lightColors.onPrimary },
+        { variant: 'tonal', bg: lightColors.tonal, text: lightColors.textPrimary },
+        { variant: 'secondary', bg: lightColors.tonal, text: lightColors.textPrimary },
+        { variant: 'outline', bg: lightColors.tonal, text: lightColors.textPrimary },
+        { variant: 'text', bg: 'transparent', text: lightColors.textSecondary },
+        { variant: 'ghost', bg: 'transparent', text: lightColors.textSecondary },
+        { variant: 'danger', bg: lightColors.status.act.main, text: lightColors.textInverse },
+      ] as const;
+
+      for (const item of cases) {
+        const { unmount } = renderWithTheme(
+          <Button title={item.variant} variant={item.variant} testID={`btn-${item.variant}`} />,
+        );
+        const btnStyle = flattenStyle(screen.getByTestId(`btn-${item.variant}`).props.style);
+        const txtStyle = flattenStyle(screen.getByText(item.variant).props.style);
+        expect(btnStyle.backgroundColor).toBe(item.bg);
+        expect(btnStyle.borderWidth).toBeUndefined();
+        expect(txtStyle.color).toBe(item.text);
         unmount();
+      }
+    });
+
+    it('uses opacity feedback without scale when reduced motion is enabled', async () => {
+      jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+      renderWithTheme(<Button title="Reduced" onPress={jest.fn()} testID="btn-reduced" />);
+      await act(async () => {
+        await Promise.resolve();
       });
+
+      const button = screen.getByTestId('btn-reduced');
+      fireEvent(button, 'pressIn');
+      act(() => {
+        jest.advanceTimersByTime(120);
+      });
+      expect(button).toHaveAnimatedStyle({ opacity: 0.72, transform: [{ scale: 1 }] });
+
+      fireEvent(button, 'pressOut');
+      act(() => {
+        jest.advanceTimersByTime(120);
+      });
+      expect(button).toHaveAnimatedStyle({ opacity: 1, transform: [{ scale: 1 }] });
+    });
+
+    it('scales to 0.97 on pressIn over 120 ms when reduced motion is off', async () => {
+      renderWithTheme(<Button title="Animated" onPress={jest.fn()} testID="btn-animated" />);
+      await act(async () => undefined);
+
+      const button = screen.getByTestId('btn-animated');
+      fireEvent(button, 'pressIn');
+      act(() => {
+        jest.advanceTimersByTime(120);
+      });
+      expect(button).toHaveAnimatedStyle({ transform: [{ scale: 0.97 }] });
+
+      fireEvent(button, 'pressOut');
+      act(() => {
+        jest.advanceTimersByTime(120);
+      });
+      expect(button).toHaveAnimatedStyle({ transform: [{ scale: 1 }] });
     });
   });
 
   describe('Card', () => {
-    it('renders static card with elevated and outlined variants', () => {
+    it('renders borderless tonal default plus elevated and surface variants', () => {
       renderWithTheme(
-        <Card variant="elevated" testID="card-elevated">
-          <Text>Elevated Content</Text>
-        </Card>,
+        <>
+          <Card testID="card-default">
+            <Text>Tonal Content</Text>
+          </Card>
+          <Card variant="elevated" testID="card-elevated">
+            <Text>Elevated Content</Text>
+          </Card>
+          <Card variant="surface" testID="card-surface">
+            <Text>Surface Content</Text>
+          </Card>
+          <Card variant="outlined" testID="card-outlined">
+            <Text>Legacy Outlined</Text>
+          </Card>
+        </>,
       );
-      expect(screen.getByText('Elevated Content')).toBeTruthy();
 
-      renderWithTheme(
-        <Card variant="outlined" testID="card-outlined">
-          <Text>Outlined Content</Text>
-        </Card>,
-      );
-      expect(screen.getByText('Outlined Content')).toBeTruthy();
+      const tonalStyle = flattenStyle(screen.getByTestId('card-default').props.style);
+      expect(tonalStyle.backgroundColor).toBe(lightColors.tonal);
+      expect(tonalStyle.borderRadius).toBe(16);
+      expect(tonalStyle.paddingVertical).toBe(13);
+      expect(tonalStyle.paddingHorizontal).toBe(15);
+      expect(tonalStyle.borderWidth).toBeUndefined();
+
+      const elevatedStyle = flattenStyle(screen.getByTestId('card-elevated').props.style);
+      expect(elevatedStyle.backgroundColor).toBe(lightColors.surface);
+      expect(elevatedStyle.borderRadius).toBe(18);
+      expect(elevatedStyle.padding).toBe(16);
+      expect(elevatedStyle.borderWidth).toBeUndefined();
+
+      const surfaceStyle = flattenStyle(screen.getByTestId('card-surface').props.style);
+      expect(surfaceStyle.backgroundColor).toBe(lightColors.surface);
+      expect(surfaceStyle.borderRadius).toBe(14);
+      expect(surfaceStyle.padding).toBe(12);
+      expect(surfaceStyle.borderWidth).toBeUndefined();
+
+      const outlinedStyle = flattenStyle(screen.getByTestId('card-outlined').props.style);
+      expect(outlinedStyle.backgroundColor).toBe(lightColors.tonal);
+      expect(outlinedStyle.borderWidth).toBeUndefined();
     });
 
     it('renders interactive pressable card when onPress is provided', () => {
@@ -154,7 +257,7 @@ describe('UI Component Library', () => {
   });
 
   describe('Chip', () => {
-    it('renders crop selector chip and responds to selection', () => {
+    it('renders borderless ctrl-btn chip and responds to selection', () => {
       const onPressMock = jest.fn();
       renderWithTheme(
         <Chip
@@ -167,13 +270,36 @@ describe('UI Component Library', () => {
       );
 
       const chip = screen.getByTestId('chip-coffee');
+      const chipStyle = flattenStyle(chip.props.style);
       expect(screen.getByText('Coffee')).toBeTruthy();
       expect(chip.props.accessibilityRole).toBe('radio');
       expect(chip.props.accessibilityState.selected).toBe(false);
+      expect(chipStyle.backgroundColor).toBe(lightColors.tonal);
+      expect(chipStyle.borderRadius).toBe(999);
+      expect(chipStyle.borderWidth).toBeUndefined();
 
       fireEvent.press(chip);
       expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
       expect(onPressMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('supports selected primary and inverse tones', () => {
+      renderWithTheme(
+        <>
+          <Chip label="Claro" selected testID="chip-primary" />
+          <Chip label="Todos" selected tone="inverse" testID="chip-inverse" />
+        </>,
+      );
+
+      const primaryChip = screen.getByTestId('chip-primary');
+      expect(flattenStyle(primaryChip.props.style).backgroundColor).toBe(lightColors.primary);
+      expect(flattenStyle(screen.getByText('Claro').props.style).color).toBe(lightColors.onPrimary);
+
+      const inverseChip = screen.getByTestId('chip-inverse');
+      expect(flattenStyle(inverseChip.props.style).backgroundColor).toBe(lightColors.textPrimary);
+      expect(flattenStyle(screen.getByText('Todos').props.style).color).toBe(
+        lightColors.background,
+      );
     });
 
     it('supports selected cacao and banana crop variants', () => {
@@ -187,21 +313,25 @@ describe('UI Component Library', () => {
       expect(screen.getByTestId('chip-banana').props.accessibilityState.selected).toBe(true);
     });
 
-    it('enforces >= 48 dp touch target', () => {
+    it('enforces >= 48 dp effective vertical touch target via minHeight + hitSlop', () => {
       renderWithTheme(<Chip label="Test" testID="chip-target" />);
       const chip = screen.getByTestId('chip-target');
-      const flatStyle = Array.isArray(chip.props.style)
-        ? Object.assign({}, ...chip.props.style.filter(Boolean))
-        : chip.props.style;
-      expect(flatStyle.minHeight).toBeGreaterThanOrEqual(48);
+      const flatStyle = flattenStyle(chip.props.style);
+      const hitSlop = chip.props.hitSlop as { top?: number; bottom?: number } | undefined;
+      const effectiveHeight =
+        (typeof flatStyle.minHeight === 'number' ? flatStyle.minHeight : 0) +
+        (hitSlop?.top ?? 0) +
+        (hitSlop?.bottom ?? 0);
+      expect(effectiveHeight).toBeGreaterThanOrEqual(48);
     });
   });
 
-  describe('Badge', () => {
-    it('renders status badges with appropriate labels and text role', () => {
+  describe('Badge & StatusDot', () => {
+    it('renders borderless status badges with appropriate labels and text role', () => {
       const variants = [
         'healthy',
         'watch',
+        'act',
         'actNow',
         'lowConfidence',
         'coffee',
@@ -218,8 +348,103 @@ describe('UI Component Library', () => {
         expect(screen.getByText(v.toUpperCase())).toBeTruthy();
         expect(badge.props.accessibilityRole).toBe('text');
         expect(badge.props.accessibilityLabel).toBe(v.toUpperCase());
+        expect(flattenStyle(badge.props.style).borderWidth).toBeUndefined();
         unmount();
       });
+    });
+
+    it('renders StatusDot in 6 dp and 8 dp sizes with semantic act/watch/healthy colors', () => {
+      renderWithTheme(
+        <>
+          <StatusDot tone="act" size="md" testID="dot-act" />
+          <StatusDot tone="watch" size="sm" testID="dot-watch" />
+          <StatusDot tone="healthy" size={8} testID="dot-healthy" />
+        </>,
+      );
+
+      const act = StyleSheet.flatten(
+        screen.getByTestId('dot-act', { includeHiddenElements: true }).props.style,
+      );
+      expect(act).toMatchObject({
+        width: 8,
+        height: 8,
+        backgroundColor: lightColors.status.act.main,
+      });
+
+      const watch = StyleSheet.flatten(
+        screen.getByTestId('dot-watch', { includeHiddenElements: true }).props.style,
+      );
+      expect(watch).toMatchObject({
+        width: 6,
+        height: 6,
+        backgroundColor: lightColors.status.watch.main,
+      });
+
+      const healthy = StyleSheet.flatten(
+        screen.getByTestId('dot-healthy', { includeHiddenElements: true }).props.style,
+      );
+      expect(healthy).toMatchObject({
+        width: 8,
+        height: 8,
+        backgroundColor: lightColors.status.healthy.main,
+      });
+    });
+  });
+
+  describe('BottomTabBar', () => {
+    const items = [
+      { key: 'home', label: 'Inicio', icon: 'home-outline' as const },
+      { key: 'farms', label: 'Fincas', icon: 'map-outline' as const },
+      { key: 'history', label: 'Historial', icon: 'clock-outline' as const },
+      { key: 'settings', label: 'Ajustes', icon: 'cog-outline' as const },
+    ];
+
+    it('renders 4 accessible tabs with active styling, selection callback, and safe-area inset', () => {
+      const onSelect = jest.fn();
+      render(
+        <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 16, left: 0 }}>
+          <ThemeProvider>
+            <BottomTabBar items={items} activeKey="farms" onSelect={onSelect} testID="tab-bar" />
+          </ThemeProvider>
+        </SafeAreaInsetsContext.Provider>,
+      );
+
+      const bar = screen.getByTestId('tab-bar');
+      expect(bar.props.accessibilityRole).toBe('tablist');
+      const barStyle = flattenStyle(bar.props.style);
+      expect(barStyle.minHeight).toBe(64 + 16);
+      expect(barStyle.backgroundColor).toBe(lightColors.surface);
+      expect(barStyle.borderTopWidth).toBe(1);
+      expect(barStyle.borderTopColor).toBe(lightColors.hairline);
+
+      const farmsTab = screen.getByTestId('tab-bar-item-farms');
+      const homeTab = screen.getByTestId('tab-bar-item-home');
+      expect(farmsTab.props.accessibilityRole).toBe('tab');
+      expect(farmsTab.props.accessibilityState).toEqual({ selected: true });
+      expect(homeTab.props.accessibilityState).toEqual({ selected: false });
+      expect(flattenStyle(farmsTab.props.style).minHeight).toBeGreaterThanOrEqual(48);
+
+      const activeLabelStyle = flattenStyle(screen.getByText('Fincas').props.style);
+      expect(activeLabelStyle.color).toBe(lightColors.primary);
+      expect(activeLabelStyle.fontFamily).toBe('Figtree_700Bold');
+
+      const inactiveLabelStyle = flattenStyle(screen.getByText('Inicio').props.style);
+      expect(inactiveLabelStyle.color).toBe(lightColors.textTertiary);
+      expect(inactiveLabelStyle.fontFamily).toBe('Figtree_500Medium');
+
+      fireEvent.press(screen.getByTestId('tab-bar-item-history'));
+      expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+      expect(onSelect).toHaveBeenCalledWith('history');
+    });
+  });
+
+  describe('Divider', () => {
+    it('renders a 1 px hairline divider', () => {
+      renderWithTheme(<Divider testID="hairline-divider" />);
+      const divider = screen.getByTestId('hairline-divider', { includeHiddenElements: true });
+      const style = flattenStyle(divider.props.style);
+      expect(style.height).toBe(1);
+      expect(style.backgroundColor).toBe(lightColors.hairline);
     });
   });
 
@@ -235,13 +460,11 @@ describe('UI Component Library', () => {
       expect(screen.getByText('Plot Options')).toBeTruthy();
       expect(screen.getByText('Sheet Body')).toBeTruthy();
 
-      // Close button
       const closeBtn = screen.getByTestId('test-sheet-close');
       expect(closeBtn.props.accessibilityRole).toBe('button');
       fireEvent.press(closeBtn);
       expect(onCloseMock).toHaveBeenCalledTimes(1);
 
-      // Backdrop dismiss
       const backdrop = screen.getByTestId('test-sheet-backdrop');
       fireEvent.press(backdrop);
       expect(onCloseMock).toHaveBeenCalledTimes(2);
@@ -249,14 +472,18 @@ describe('UI Component Library', () => {
   });
 
   describe('Toast', () => {
-    it('renders toast message and triggers haptic announcement', () => {
+    it('renders borderless toast message and triggers haptic announcement', () => {
       renderWithTheme(
         <Toast visible message="Scan saved offline" variant="success" testID="test-toast" />,
       );
 
+      const toast = screen.getByTestId('test-toast');
       expect(screen.getByText('Scan saved offline')).toBeTruthy();
       expect(Haptics.notificationAsync).toHaveBeenCalledWith('success');
-      expect(screen.getByTestId('test-toast').props.accessibilityRole).toBe('alert');
+      expect(toast.props.accessibilityRole).toBe('alert');
+      const style = flattenStyle(toast.props.style);
+      expect(style.borderWidth).toBeUndefined();
+      expect(style.borderLeftWidth).toBeUndefined();
     });
 
     it('auto-dismisses after durationMs', () => {
@@ -304,9 +531,7 @@ describe('UI Component Library', () => {
       });
       expect(skel.props.accessibilityElementsHidden).toBe(true);
       expect(skel.props.importantForAccessibility).toBe('no');
-      const flatStyle = Array.isArray(skel.props.style)
-        ? Object.assign({}, ...skel.props.style.filter(Boolean))
-        : skel.props.style;
+      const flatStyle = flattenStyle(skel.props.style);
       expect(flatStyle.width).toBe(120);
       expect(flatStyle.height).toBe(24);
       expect(flatStyle.borderRadius).toBe(8);
@@ -369,17 +594,6 @@ describe('UI Component Library', () => {
   });
 
   describe('Bundled typography in primitives', () => {
-    function flattenStyle(style: unknown): Record<string, unknown> {
-      if (!style) return {};
-      if (Array.isArray(style)) {
-        return style.reduce<Record<string, unknown>>(
-          (acc, item) => Object.assign(acc, flattenStyle(item)),
-          {},
-        );
-      }
-      return typeof style === 'object' ? (style as Record<string, unknown>) : {};
-    }
-
     it('applies bundled fontFamily without fontWeight across Button, Chip, Badge, and AppBar', () => {
       renderWithTheme(
         <>
@@ -395,11 +609,11 @@ describe('UI Component Library', () => {
       expect(appBarStyle.fontWeight).toBeUndefined();
 
       const buttonStyle = flattenStyle(screen.getByText('Escanear').props.style);
-      expect(buttonStyle.fontFamily).toBe('Figtree_500Medium');
+      expect(buttonStyle.fontFamily).toBe('Figtree_600SemiBold');
       expect(buttonStyle.fontWeight).toBeUndefined();
 
       const chipStyle = flattenStyle(screen.getByText('Café').props.style);
-      expect(chipStyle.fontFamily).toBe('Figtree_700Bold');
+      expect(chipStyle.fontFamily).toBe('Figtree_600SemiBold');
       expect(chipStyle.fontWeight).toBeUndefined();
 
       const badgeStyle = flattenStyle(screen.getByText('Sano').props.style);
