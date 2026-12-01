@@ -1,11 +1,39 @@
 import React from 'react';
+import { StyleSheet, type ViewStyle } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as SQLite from 'expo-sqlite';
 
 import { AnalyzingOverlay, PhotoTipsSheet } from '@/components/camera';
+import { explanationsRepository, initDatabase } from '@/db';
 import i18n from '@/i18n';
 import { type InferencePrediction } from '@/ml/types';
 import { CameraScreen, ResultScreen } from '@/screens';
-import { ThemeProvider } from '@/theme';
+import { lightColors, ThemeProvider, useReducedMotion } from '@/theme';
+
+jest.mock('react-native-reanimated', () => {
+  const actual =
+    jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
+  return {
+    __esModule: true,
+    ...actual,
+    default: actual.default,
+    withRepeat: jest.fn(actual.withRepeat),
+  };
+});
+
+jest.mock('@/theme', () => ({
+  ...jest.requireActual('@/theme'),
+  useReducedMotion: jest.fn(() => false),
+}));
+
+const mockedUseReducedMotion = useReducedMotion as jest.MockedFunction<typeof useReducedMotion>;
+
+interface MockSQLiteModule {
+  __mockDb: SQLite.SQLiteDatabase & { reset: () => void };
+}
+
+const mockSQLite = SQLite as unknown as MockSQLiteModule;
 
 function renderWithTheme(ui: React.ReactElement) {
   return render(<ThemeProvider>{ui}</ThemeProvider>);
@@ -14,20 +42,25 @@ function renderWithTheme(ui: React.ReactElement) {
 describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockedUseReducedMotion.mockReturnValue(false);
+    mockSQLite.__mockDb.reset();
+    initDatabase(mockSQLite.__mockDb);
     await i18n.changeLanguage('es');
   });
 
   describe('PhotoTipsSheet', () => {
-    it('renders tips for coffee crop and closes when confirm button is pressed', () => {
+    it('renders tips for coffee crop with Cerrar text button and closes on Entendido', () => {
       const onCloseMock = jest.fn();
       renderWithTheme(<PhotoTipsSheet visible={true} crop="coffee" onClose={onCloseMock} />);
 
       expect(screen.getByTestId('photo-tips-sheet-title')).toHaveTextContent('Consejos para Café');
+      expect(screen.getByTestId('photo-tips-sheet-close')).toHaveTextContent('Cerrar');
       expect(screen.getByTestId('photo-tips-sheet-tip-1')).toHaveTextContent(
         /enfoca el envés de la hoja/i,
       );
 
       const confirmBtn = screen.getByTestId('photo-tips-sheet-confirm-btn');
+      expect(confirmBtn).toHaveTextContent('Entendido');
       fireEvent.press(confirmBtn);
       expect(onCloseMock).toHaveBeenCalledTimes(1);
     });
@@ -48,19 +81,79 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
   });
 
   describe('AnalyzingOverlay', () => {
-    it('renders analyzing overlay with scan line and offline indicator', () => {
-      renderWithTheme(<AnalyzingOverlay imageUri="file:///test/leaf.jpg" />);
+    it('renders full-bleed photo, light wash, frosted pill with 3-piece mark, and Cancelar without percentages or offline badges', () => {
+      const onCancel = jest.fn();
+      renderWithTheme(
+        <AnalyzingOverlay imageUri="file:///test/leaf.jpg" crop="coffee" onCancel={onCancel} />,
+      );
 
       expect(screen.getByTestId('analyzing-overlay')).toBeTruthy();
-      expect(screen.getByTestId('analyzing-overlay-title')).toHaveTextContent(
-        'Analizando cultivo...',
+      expect(screen.getByTestId('analyzing-overlay-image')).toBeTruthy();
+      expect(screen.getByTestId('analyzing-overlay-light-wash')).toBeTruthy();
+      expect(screen.getByTestId('analyzing-overlay-pill')).toBeTruthy();
+      expect(
+        screen.getByTestId('analyzing-overlay-mark-pillar', { includeHiddenElements: true }),
+      ).toBeTruthy();
+      expect(
+        screen.getByTestId('analyzing-overlay-mark-seed', { includeHiddenElements: true }),
+      ).toBeTruthy();
+      expect(
+        screen.getByTestId('analyzing-overlay-mark-leaf', { includeHiddenElements: true }),
+      ).toBeTruthy();
+
+      expect(screen.getByTestId('analyzing-overlay-title')).toHaveTextContent('Revisando tu hoja…');
+      expect(screen.queryByTestId('analyzing-overlay-scan-line')).toBeNull();
+      expect(screen.queryByText(/%/)).toBeNull();
+      expect(screen.queryByText(/En el teléfono/i)).toBeNull();
+      expect(screen.queryByText(/Sin conexión/i)).toBeNull();
+      expect(screen.queryByText(/Local/i)).toBeNull();
+
+      const cancelBtn = screen.getByTestId('analyzing-overlay-cancel-btn');
+      expect(cancelBtn).toHaveTextContent('Cancelar');
+      fireEvent.press(cancelBtn);
+      expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses pod copy for cacao in es and en', async () => {
+      const { rerender } = renderWithTheme(
+        <AnalyzingOverlay imageUri="file:///test/pod.jpg" crop="cacao" />,
       );
-      expect(screen.getByTestId('analyzing-overlay-scan-line')).toBeTruthy();
+      expect(screen.getByTestId('analyzing-overlay-title')).toHaveTextContent(
+        'Revisando tu mazorca…',
+      );
+
+      await act(async () => {
+        await i18n.changeLanguage('en');
+      });
+      rerender(
+        <ThemeProvider>
+          <AnalyzingOverlay imageUri="file:///test/pod.jpg" crop="cacao" />
+        </ThemeProvider>,
+      );
+      expect(screen.getByTestId('analyzing-overlay-title')).toHaveTextContent('Checking your pod…');
+    });
+
+    it('stays static and visible without loops under reduced motion', () => {
+      mockedUseReducedMotion.mockReturnValue(true);
+      (Reanimated.withRepeat as jest.Mock).mockClear();
+
+      renderWithTheme(<AnalyzingOverlay imageUri="file:///test/leaf.jpg" crop="coffee" />);
+
+      expect(Reanimated.withRepeat).not.toHaveBeenCalled();
+
+      for (const piece of ['pillar', 'seed', 'leaf']) {
+        const node = screen.getByTestId(`analyzing-overlay-mark-${piece}`, {
+          includeHiddenElements: true,
+        });
+        const style = StyleSheet.flatten(node.props.style) as ViewStyle;
+        expect(style.opacity).toBe(1);
+        expect(style.transform).toEqual([{ scale: 1 }]);
+      }
     });
   });
 
   describe('CameraScreen', () => {
-    it('renders camera viewfinder, crop badge, framing guide, and controls', () => {
+    it('renders crop/part badge, viewfinder, framing hint, >= 48 dp tips trigger, torch toggle, and controls', () => {
       const onPhotoCaptured = jest.fn();
       const onClose = jest.fn();
 
@@ -68,11 +161,19 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
         <CameraScreen crop="coffee" onPhotoCaptured={onPhotoCaptured} onClose={onClose} />,
       );
 
-      expect(screen.getByTestId('camera-crop-badge')).toHaveTextContent('Café');
+      expect(screen.getByTestId('camera-crop-badge')).toHaveTextContent('Café · Hoja');
       expect(screen.getByTestId('camera-framing-guide')).toBeTruthy();
+      expect(screen.getByTestId('camera-framing-hint')).toHaveTextContent(
+        'Centra una sola hoja a 15–20 cm',
+      );
+      expect(screen.getByTestId('camera-shutter-label')).toHaveTextContent('Tomar foto');
 
-      // Trigger Tips
+      // Tips trigger exists in lower thumb zone with >= 48 dp hit target
       const tipsBtn = screen.getByTestId('camera-tips-btn');
+      expect(tipsBtn).toHaveTextContent('Ver consejos de foto');
+      const tipsStyle = StyleSheet.flatten(tipsBtn.props.style) as ViewStyle;
+      expect(tipsStyle.minHeight).toBeGreaterThanOrEqual(48);
+
       fireEvent.press(tipsBtn);
       expect(screen.getByTestId('camera-photo-tips-sheet-title')).toHaveTextContent(
         'Consejos para Café',
@@ -82,10 +183,38 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       const tipsConfirmBtn = screen.getByTestId('camera-photo-tips-sheet-confirm-btn');
       fireEvent.press(tipsConfirmBtn);
 
+      // Toggle Torch
+      const torchBtn = screen.getByTestId('camera-torch-btn');
+      expect(torchBtn).toHaveTextContent('Luz: Off');
+      expect(screen.getByTestId('camera-view').props.enableTorch).toBe(false);
+      fireEvent.press(torchBtn);
+      expect(torchBtn).toHaveTextContent('Luz: On');
+      expect(screen.getByTestId('camera-view').props.enableTorch).toBe(true);
+
       // Close button
       const closeBtn = screen.getByTestId('camera-close-btn');
       fireEvent.press(closeBtn);
       expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('renders cacao and banana crop badges and framing hints', () => {
+      const { rerender } = renderWithTheme(
+        <CameraScreen crop="cacao" onPhotoCaptured={jest.fn()} onClose={jest.fn()} />,
+      );
+      expect(screen.getByTestId('camera-crop-badge')).toHaveTextContent('Cacao · Mazorca');
+      expect(screen.getByTestId('camera-framing-hint')).toHaveTextContent(
+        'Encuadra la mazorca completa',
+      );
+
+      rerender(
+        <ThemeProvider>
+          <CameraScreen crop="banana" onPhotoCaptured={jest.fn()} onClose={jest.fn()} />
+        </ThemeProvider>,
+      );
+      expect(screen.getByTestId('camera-crop-badge')).toHaveTextContent('Banano · Hoja');
+      expect(screen.getByTestId('camera-framing-hint')).toHaveTextContent(
+        'Encuadra las manchas de la hoja',
+      );
     });
 
     it('captures photo when shutter button is pressed', async () => {
@@ -109,6 +238,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       );
 
       const galleryBtn = screen.getByTestId('camera-gallery-btn');
+      expect(galleryBtn).toHaveTextContent('Galería');
       await act(async () => {
         fireEvent.press(galleryBtn);
       });
@@ -156,7 +286,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       inferenceTimeMs: 48,
     };
 
-    it('renders confident prediction with disease name, progress meter, advice, and probabilities', () => {
+    it('renders confident prediction without Local/Sin conexion pills, with collapsible possibilities, disclaimer, and footer callbacks', () => {
       const onRetake = jest.fn();
       const onDone = jest.fn();
 
@@ -169,32 +299,111 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
         />,
       );
 
-      expect(screen.getByTestId('result-disease-name')).toHaveTextContent(
-        'Roya del café (Hemileia vastatrix)',
-      );
+      expect(screen.getByTestId('result-header-title')).toHaveTextContent('Diagnóstico');
+      expect(screen.getByTestId('result-crop-label')).toHaveTextContent('Café');
+      expect(screen.queryByText(/· Local/i)).toBeNull();
+      expect(screen.queryByText(/Sin conexión/i)).toBeNull();
+      expect(screen.queryByText(/100% Fuera de línea/i)).toBeNull();
+
+      expect(screen.getByTestId('result-disease-name')).toHaveTextContent('Roya del café');
+      expect(screen.getByTestId('result-scientific-name')).toHaveTextContent('Hemileia vastatrix');
       expect(screen.getByTestId('result-status-badge')).toHaveTextContent(
         'Acción fitosanitaria requerida',
       );
       expect(screen.getByTestId('result-confidence-meter')).toBeTruthy();
+      expect(screen.getByTestId('result-confidence-meter-label')).toHaveTextContent(
+        'Seguridad alta',
+      );
+      const pctNode = screen.getByTestId('result-confidence-meter-percentage');
+      expect(pctNode).toHaveTextContent('94%');
+      expect(StyleSheet.flatten(pctNode.props.style)).toMatchObject({
+        color: lightColors.status.act.main,
+        fontVariant: ['tabular-nums'],
+      });
+
       expect(screen.getByTestId('result-advice-text')).toHaveTextContent(
         /consulte inmediatamente las recomendaciones oficiales/i,
       );
+
+      // Collapsible other possibilities hidden initially, expands on press
+      expect(screen.queryByTestId('result-possibilities-list')).toBeNull();
+      fireEvent.press(screen.getByTestId('result-possibilities-toggle'));
+      const possibilities = screen.getByTestId('result-possibilities-list');
+      expect(possibilities).toHaveTextContent(/Roya del café/);
+      expect(possibilities).toHaveTextContent(/94%/);
+      expect(possibilities).toHaveTextContent(/Minador de la hoja/);
+
       expect(screen.getByTestId('result-disclaimer-box')).toHaveTextContent(
         /no reemplaza el criterio de un agrónomo/i,
       );
 
-      // Tap Retake
+      // Fixed footer callbacks
       const retakeBtn = screen.getByTestId('result-retake-btn');
+      expect(retakeBtn).toHaveTextContent('Repetir');
       fireEvent.press(retakeBtn);
       expect(onRetake).toHaveBeenCalledTimes(1);
 
-      // Tap Done
       const doneBtn = screen.getByTestId('result-done-btn');
+      expect(doneBtn).toHaveTextContent('Finalizar');
       fireEvent.press(doneBtn);
       expect(onDone).toHaveBeenCalledTimes(1);
     });
 
-    it('renders low-confidence warning card with retake action when confidence is below threshold', () => {
+    it('renders Gemini RAG explanation with interactive citations and disclaimer', async () => {
+      explanationsRepository.save(
+        {
+          crop: 'coffee',
+          disease_class: 'leaf_rust',
+          severity: 'actNow',
+          language: 'es',
+        },
+        JSON.stringify({
+          crop: 'coffee',
+          disease_class: 'leaf_rust',
+          severity: 'actNow',
+          language: 'es',
+          covered: true,
+          summary: 'La roya del café requiere monitoreo inmediato.',
+          next_steps: ['Confirme polvo naranja en el envés de hojas maduras.'],
+          citations: [
+            {
+              source_title: 'Guía técnica de caficultura',
+              publisher: 'ICAFE',
+              year: 2020,
+              section: 'Roya',
+              first_page: 40,
+              last_page: 42,
+              url: 'https://example.org/icafe.pdf',
+            },
+          ],
+          declined_reason: null,
+        }),
+      );
+
+      renderWithTheme(
+        <ResultScreen
+          imageUri="file:///mock/captured_photo.jpg"
+          prediction={mockConfidentPrediction}
+          onRetake={jest.fn()}
+          onDone={jest.fn()}
+        />,
+      );
+
+      expect(await screen.findByTestId('result-explanation-summary')).toHaveTextContent(
+        'La roya del café requiere monitoreo inmediato.',
+      );
+      const citation = screen.getByTestId('result-explanation-citation-0');
+      expect(citation).toHaveTextContent('ICAFE · Roya');
+      fireEvent.press(citation);
+      expect(screen.getByTestId('result-explanation-citation-0-details')).toHaveTextContent(
+        /Guía técnica de caficultura/,
+      );
+      expect(screen.getByTestId('result-disclaimer-box')).toHaveTextContent(
+        /no reemplaza el criterio de un agrónomo/i,
+      );
+    });
+
+    it('renders low-confidence visual comparison, 3 unboxed steps, and footer callbacks', () => {
       const onRetake = jest.fn();
       const onDone = jest.fn();
 
@@ -207,20 +416,47 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
         />,
       );
 
+      expect(screen.getByTestId('result-header-title')).toHaveTextContent('Resultado');
+      expect(screen.getByTestId('result-crop-label')).toHaveTextContent('Café');
       expect(screen.getByTestId('result-low-confidence-title')).toHaveTextContent(
         'La foto salió poco clara',
       );
-      expect(screen.getByTestId('result-low-conf-badge')).toHaveTextContent('Observación');
+      expect(screen.getByTestId('result-low-confidence-subtitle')).toHaveTextContent(
+        'No pudimos distinguir los síntomas con seguridad. Comparemos:',
+      );
+
+      expect(screen.getByTestId('result-comparison-bad-caption')).toHaveTextContent(
+        'Muy lejos o movida',
+      );
+      expect(screen.getByTestId('result-comparison-good-caption')).toHaveTextContent(
+        'Cerca y enfocada',
+      );
+
+      expect(screen.getByTestId('result-low-confidence-step-1')).toHaveTextContent(
+        /01.*Acércate a 15–20 cm/,
+      );
+      expect(screen.getByTestId('result-low-confidence-step-2')).toHaveTextContent(
+        /02.*Busca luz natural pareja/,
+      );
+      expect(screen.getByTestId('result-low-confidence-step-3')).toHaveTextContent(
+        /03.*Mantén firme un segundo/,
+      );
 
       const retakeBtn = screen.getByTestId('result-low-confidence-retake-btn');
+      expect(retakeBtn).toHaveTextContent('Tomar otra foto');
       fireEvent.press(retakeBtn);
       expect(onRetake).toHaveBeenCalledTimes(1);
+
+      const homeBtn = screen.getByTestId('result-low-confidence-home-btn');
+      expect(homeBtn).toHaveTextContent('Volver al inicio');
+      fireEvent.press(homeBtn);
+      expect(onDone).toHaveBeenCalledTimes(1);
     });
 
     it('renders English text properly when locale is changed to en', async () => {
       await i18n.changeLanguage('en');
 
-      renderWithTheme(
+      const { rerender } = renderWithTheme(
         <ResultScreen
           imageUri="file:///mock/captured_photo.jpg"
           prediction={mockConfidentPrediction}
@@ -229,11 +465,32 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
         />,
       );
 
-      expect(screen.getByTestId('result-disease-name')).toHaveTextContent(
-        'Coffee leaf rust (Hemileia vastatrix)',
-      );
+      expect(screen.getByTestId('result-header-title')).toHaveTextContent('Diagnosis');
+      expect(screen.getByTestId('result-disease-name')).toHaveTextContent('Coffee leaf rust');
+      expect(screen.getByTestId('result-scientific-name')).toHaveTextContent('Hemileia vastatrix');
       expect(screen.getByTestId('result-status-badge')).toHaveTextContent(
         'Phytosanitary action required',
+      );
+
+      rerender(
+        <ThemeProvider>
+          <ResultScreen
+            imageUri="file:///mock/captured_photo.jpg"
+            prediction={mockLowConfidencePrediction}
+            onRetake={jest.fn()}
+            onDone={jest.fn()}
+          />
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByTestId('result-low-confidence-title')).toHaveTextContent(
+        'The photo came out unclear',
+      );
+      expect(screen.getByTestId('result-comparison-bad-caption')).toHaveTextContent(
+        'Too far or blurry',
+      );
+      expect(screen.getByTestId('result-comparison-good-caption')).toHaveTextContent(
+        'Close and focused',
       );
     });
 
