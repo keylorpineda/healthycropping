@@ -208,7 +208,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       );
 
       expect(screen.getByTestId('result-low-confidence-title')).toHaveTextContent(
-        'Confianza baja — repita la captura',
+        'La foto salió poco clara',
       );
       expect(screen.getByTestId('result-low-conf-badge')).toHaveTextContent('Observación');
 

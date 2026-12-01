@@ -90,7 +90,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       expect(screen.getByTestId('home-tagline')).toHaveTextContent(
         'Diagnóstico de cultivos fuera de línea',
       );
-      expect(screen.getByTestId('home-offline-badge')).toHaveTextContent('100% Fuera de línea');
+      expect(screen.queryByTestId('home-offline-badge')).toBeNull();
 
       // Settings button
       const settingsBtn = screen.getByTestId('home-settings-btn');
@@ -151,7 +151,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       await i18n.changeLanguage('en');
       renderWithTheme(<HomeScreen />);
 
-      expect(screen.getByTestId('home-offline-badge')).toHaveTextContent('100% Offline');
+      expect(screen.queryByTestId('home-offline-badge')).toBeNull();
       expect(screen.getByTestId('home-disclaimer-box')).toHaveTextContent(
         /does not replace the judgment/i,
       );
