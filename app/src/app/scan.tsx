@@ -10,6 +10,7 @@ import { getModelVersion, runInference } from '@/ml';
 import { type InferencePrediction } from '@/ml/types';
 import { CameraScreen, ResultScreen } from '@/screens';
 import { captureScanLocation, plotContaining } from '@/services/scanLocation';
+import { overlay } from '@/theme';
 import { type SupportedCrop } from '@/version';
 
 export default function ScanScreen(): React.JSX.Element {
@@ -34,6 +35,8 @@ export default function ScanScreen(): React.JSX.Element {
 
     try {
       const result = await runInference(uri, crop);
+      // The user cancelled or retook while inference was running.
+      if (version !== captureVersion.current) return;
       setPrediction(result);
       setStatus('result');
 
@@ -115,7 +118,12 @@ export default function ScanScreen(): React.JSX.Element {
       )}
 
       {status === 'analyzing' && (
-        <AnalyzingOverlay imageUri={imageUri ?? undefined} testID="scan-analyzing-overlay" />
+        <AnalyzingOverlay
+          imageUri={imageUri ?? undefined}
+          crop={crop}
+          onCancel={handleRetake}
+          testID="scan-analyzing-overlay"
+        />
       )}
 
       {status === 'result' && prediction && imageUri && (
@@ -135,6 +143,6 @@ export default function ScanScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: overlay.cameraBackground,
   },
 });
