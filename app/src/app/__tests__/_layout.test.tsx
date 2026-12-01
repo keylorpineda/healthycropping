@@ -1,9 +1,10 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 
-import { fontAssets } from '@/theme';
+import { usePreferencesStore } from '@/stores/preferences';
+import { duration, fontAssets } from '@/theme';
 import RootLayout from '../_layout';
 
 jest.mock('expo-router', () => {
@@ -75,5 +76,24 @@ describe('RootLayout font loading', () => {
     await waitFor(() => {
       expect(SplashScreen.hideAsync).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('mounts KineticSplash overlay on cold start and removes it once finished', () => {
+    jest.useFakeTimers();
+    usePreferencesStore.setState({ hydrated: true });
+    try {
+      const { getByTestId, queryByTestId } = render(<RootLayout />);
+
+      expect(getByTestId('root-stack')).toBeTruthy();
+      expect(getByTestId('kinetic-splash')).toBeTruthy();
+
+      act(() => {
+        jest.advanceTimersByTime(duration.splashTotal);
+      });
+
+      expect(queryByTestId('kinetic-splash')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
