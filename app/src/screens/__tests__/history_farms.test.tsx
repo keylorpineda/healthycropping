@@ -29,7 +29,7 @@ describe('History, ScanDetail, and Farms Screens', () => {
       const onScanNew = jest.fn();
       renderWithTheme(<HistoryScreen onScanNew={onScanNew} />);
 
-      expect(screen.getByTestId('history-title')).toHaveTextContent('Historial de diagnósticos');
+      expect(screen.getByTestId('history-title')).toHaveTextContent('Historial');
       expect(screen.getByTestId('history-empty-state')).toBeTruthy();
       expect(screen.getByTestId('history-count-badge')).toHaveTextContent('0');
 
@@ -177,7 +177,7 @@ describe('History, ScanDetail, and Farms Screens', () => {
       const onBack = jest.fn();
       renderWithTheme(<FarmsScreen onBack={onBack} />);
 
-      expect(screen.getByTestId('farms-title')).toHaveTextContent('Fincas y Lotes');
+      expect(screen.getByTestId('farms-title')).toHaveTextContent('Fincas');
       expect(screen.getByTestId('farms-empty-state')).toBeTruthy();
 
       // Tap Add Farm
