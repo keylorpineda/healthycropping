@@ -1,25 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CropPicker } from '@/components/crops';
 import { SyncStatusPill } from '@/components/sync';
-import { WeatherAlertBanner } from '@/components/weather';
 import {
-  Badge,
   BrandMark,
   Button,
-  CropGlyph,
+  CROP_IMAGE_SOURCES,
+  Card,
   EmptyState,
   Icon,
-  IconButton,
-  type IconName,
+  StatusDot,
   Toast,
 } from '@/components/ui';
+import { WeatherAlertBanner } from '@/components/weather';
 import { type Scan, scansRepository } from '@/db';
-import { fontScaleLimits, useTheme } from '@/theme';
+import { fontScaleLimits, fontWeights, layoutSpacing, useTheme, withFontFamily } from '@/theme';
 import { type SupportedCrop } from '@/version';
+
+import { MainTabBar, type MainTabKey } from './MainTabBar';
 
 export interface HomeScreenProps {
   onOpenSettings?: () => void;
@@ -29,10 +31,42 @@ export interface HomeScreenProps {
   onOpenScanDetail?: (scanId: string) => void;
   /** Opens Plot Detail from the weather alert banner. */
   onOpenPlot?: (plotId: string) => void;
+  /** Bottom tab bar selection handler (uses router.replace in route wrappers). */
+  onSelectTab?: (tab: MainTabKey) => void;
   testID?: string;
 }
 
 const RECENT_LIMIT = 3;
+const LOGO_BOX_SIZE = 34;
+const LOGO_MARK_SIZE = 19;
+const THUMB_SIZE = 60;
+
+function formatRelativeDate(
+  isoString: string,
+  t: (key: string) => string,
+  language: string,
+): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfTarget = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diffDays = Math.round((startOfToday - startOfTarget) / (24 * 60 * 60 * 1000));
+
+  if (diffDays === 0) {
+    return t('home.dateToday');
+  }
+  if (diffDays === 1) {
+    return t('home.dateYesterday');
+  }
+  return date.toLocaleDateString(language === 'en' ? 'en-US' : 'es-CR', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
 
 export function HomeScreen({
   onOpenSettings,
@@ -41,9 +75,10 @@ export function HomeScreen({
   onOpenFarms,
   onOpenScanDetail,
   onOpenPlot,
+  onSelectTab,
   testID = 'home-screen',
 }: HomeScreenProps): React.JSX.Element {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
 
   const [selectedCrop, setSelectedCrop] = useState<SupportedCrop>('coffee');
@@ -68,7 +103,25 @@ export function HomeScreen({
     }
   };
 
-  const cropLabel = t(`crops.${selectedCrop}`);
+  const handleSelectTab = (tab: MainTabKey) => {
+    if (onSelectTab) {
+      onSelectTab(tab);
+      return;
+    }
+    if (tab === 'farms') onOpenFarms?.();
+    if (tab === 'history') onOpenHistory?.();
+    if (tab === 'settings') onOpenSettings?.();
+  };
+
+  const handleSeeAllPress = () => {
+    if (onOpenHistory) {
+      onOpenHistory();
+    } else {
+      onSelectTab?.('history');
+    }
+  };
+
+  const scanCtaLabel = t(`home.scanCta.${selectedCrop}`);
 
   return (
     <SafeAreaView
@@ -85,209 +138,136 @@ export function HomeScreen({
         testID="home-toast"
       />
 
-      {/* Top bar: brand on the left, settings on the right; nothing else competes for the row. */}
-      <View style={styles.topBar}>
-        <BrandMark size={40} />
-        <View style={styles.brandCol}>
-          <Text
-            numberOfLines={1}
-            maxFontSizeMultiplier={fontScaleLimits.heading}
-            accessibilityRole="header"
-            style={[theme.typography.title3, styles.brandName, { color: theme.colors.textPrimary }]}
-            testID="home-title"
-          >
-            {t('common.appName')}
-          </Text>
-          <Text
-            numberOfLines={1}
-            maxFontSizeMultiplier={fontScaleLimits.heading}
-            style={[theme.typography.subhead, { color: theme.colors.textSecondary }]}
-            testID="home-tagline"
-          >
-            {t('common.tagline')}
-          </Text>
-        </View>
-        <IconButton
-          icon="cog-outline"
-          accessibilityLabel={t('settings.title')}
-          onPress={onOpenSettings}
-          testID="home-settings-btn"
-        />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.statusRow}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+            paddingTop: layoutSpacing.scrollTop,
+            paddingBottom: layoutSpacing.scrollBottom,
+            gap: layoutSpacing.scrollGap,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Brand-only app bar (Spec 2.2); SyncStatusPill renders only actionable states */}
+        <View style={styles.brandBar}>
+          <View style={[styles.brandLockup, { gap: layoutSpacing.buttonGap }]}>
+            <View
+              style={[
+                styles.logoBox,
+                {
+                  backgroundColor: theme.colors.primary,
+                  borderRadius: theme.radii.logo,
+                },
+              ]}
+              testID="home-brand-badge"
+            >
+              <BrandMark
+                size={LOGO_MARK_SIZE}
+                variant="mono"
+                color={theme.colors.onPrimary}
+                testID="home-brand-mark"
+              />
+            </View>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={fontScaleLimits.heading}
+              accessibilityRole="header"
+              style={[theme.typography.appBarTitle, { color: theme.colors.textPrimary }]}
+              testID="home-title"
+            >
+              {t('common.appName')}
+            </Text>
+          </View>
           <SyncStatusPill testID="home-sync-pill" />
         </View>
 
         <WeatherAlertBanner onOpenPlot={onOpenPlot} />
 
         {/* Crop selection */}
-        <Text
-          maxFontSizeMultiplier={fontScaleLimits.heading}
-          style={[
-            theme.typography.headline,
-            styles.sectionTitle,
-            { color: theme.colors.textPrimary },
-          ]}
-          testID="home-crop-selector-title"
-        >
-          {t('home.selectCrop')}
-        </Text>
-        <CropPicker value={selectedCrop} onChange={setSelectedCrop} />
-
-        {/* Primary action */}
-        <View
-          style={[
-            styles.hero,
-            { backgroundColor: theme.colors.primary, borderRadius: theme.radii.xl },
-            theme.elevation.md,
-          ]}
-          testID="home-scan-card"
-        >
-          <View style={styles.heroDecor} pointerEvents="none">
-            <CropGlyph crop={selectedCrop} size={132} color="rgba(255,255,255,0.07)" />
-          </View>
-          <View style={styles.heroHeader}>
-            <View style={styles.heroIcon}>
-              <Icon name="camera-iris" size={26} color={theme.colors.onPrimary} />
-            </View>
-            <View style={styles.heroTextCol}>
-              <Text
-                maxFontSizeMultiplier={fontScaleLimits.heading}
-                style={[theme.typography.title2, { color: theme.colors.onPrimary }]}
-              >
-                {t('home.scanTitle', { crop: cropLabel })}
-              </Text>
-              <Text
-                maxFontSizeMultiplier={fontScaleLimits.body}
-                style={[theme.typography.callout, styles.heroHint]}
-              >
-                {t('home.scanHint')}
-              </Text>
-            </View>
-          </View>
-          <Button
-            title={t('home.takePhoto')}
-            accessibilityLabel={t('home.scanTitle', { crop: cropLabel })}
-            onPress={handleScanPress}
-            size="lg"
-            fullWidth
-            icon={<Icon name="camera-outline" size={22} color={theme.colors.primary} />}
-            style={{ backgroundColor: theme.colors.surface }}
-            textStyle={{ color: theme.colors.primary }}
-            testID="home-scan-cta-btn"
-          />
-        </View>
-
-        {/* Shortcuts */}
-        {onOpenFarms || onOpenHistory ? (
-          <View style={styles.shortcutsRow}>
-            {onOpenFarms ? (
-              <Shortcut
-                icon="barn"
-                title={t('farms.title')}
-                onPress={onOpenFarms}
-                testID="home-farms-btn"
-              />
-            ) : null}
-            {onOpenFarms && onOpenHistory ? <View style={{ width: theme.spacing.md }} /> : null}
-            {onOpenHistory ? (
-              <Shortcut
-                icon="history"
-                title={t('history.title')}
-                onPress={onOpenHistory}
-                testID="home-history-btn"
-              />
-            ) : null}
-          </View>
-        ) : null}
-
-        {/* Recent scans */}
-        <View style={styles.sectionHeader}>
+        <View style={styles.cropSection}>
           <Text
             maxFontSizeMultiplier={fontScaleLimits.heading}
             style={[
-              theme.typography.headline,
-              styles.flexText,
+              theme.typography.sectionPrompt,
+              styles.cropPrompt,
               { color: theme.colors.textPrimary },
             ]}
-            testID="home-recent-scans-title"
+            testID="home-crop-selector-title"
           >
-            {t('home.recentScans')}
+            {t('home.selectCrop')}
           </Text>
-          <Badge
-            label={`${recentScans.length}`}
-            variant="neutral"
-            size="sm"
-            testID="home-recent-scans-count"
-          />
+          <CropPicker value={selectedCrop} onChange={setSelectedCrop} />
         </View>
 
-        {recentScans.length === 0 ? (
-          <View
-            style={[
-              styles.emptyBox,
-              {
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                backgroundColor: theme.colors.surface,
-              },
-            ]}
-          >
-            <EmptyState
-              title={t('home.noScansTitle')}
-              description={t('home.noScansDescription')}
-              actionLabel={t('home.scanAction')}
-              onAction={handleScanPress}
-              testID="home-empty-state"
-            />
-          </View>
-        ) : (
-          <View
-            style={[
-              styles.list,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-              },
-            ]}
-          >
-            {recentScans.map((scan, index) => (
-              <RecentScanRow
-                key={scan.id}
-                scan={scan}
-                divider={index > 0}
-                onPress={() => onOpenScanDetail?.(scan.id)}
-              />
-            ))}
-            {onOpenHistory ? (
+        {/* Recent scans */}
+        <View style={styles.recentSection}>
+          <View style={styles.sectionHeader}>
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.heading}
+              style={[
+                theme.typography.sectionTitle,
+                styles.flexText,
+                { color: theme.colors.textPrimary },
+              ]}
+              testID="home-recent-scans-title"
+            >
+              {t('home.recentScans')}
+            </Text>
+            {onOpenHistory || onSelectTab ? (
               <Pressable
-                onPress={onOpenHistory}
+                onPress={handleSeeAllPress}
                 accessibilityRole="button"
                 accessibilityLabel={t('home.seeAllScans')}
-                android_ripple={{ color: theme.colors.border }}
-                style={[styles.seeAll, { borderTopColor: theme.colors.borderSubtle }]}
+                style={[styles.seeAllBtn, { minHeight: theme.spacing.massive }]}
                 testID="home-view-history-btn"
               >
                 <Text
                   maxFontSizeMultiplier={fontScaleLimits.control}
-                  style={[theme.typography.subheadMedium, { color: theme.colors.primaryLight }]}
+                  style={[theme.typography.chipLabel, { color: theme.colors.primary }]}
                 >
                   {t('home.seeAllScans')}
                 </Text>
-                <Icon name="chevron-right" size={18} color={theme.colors.primaryLight} />
               </Pressable>
             ) : null}
           </View>
-        )}
+
+          {recentScans.length === 0 ? (
+            <Card variant="tonal">
+              <EmptyState
+                title={t('home.noScansTitle')}
+                description={t('home.noScansDescription')}
+                actionLabel={t('home.scanAction')}
+                onAction={handleScanPress}
+                testID="home-empty-state"
+              />
+            </Card>
+          ) : (
+            <View testID="home-recent-list">
+              {recentScans.map((scan) => (
+                <RecentScanRow
+                  key={scan.id}
+                  scan={scan}
+                  language={i18n.language}
+                  onPress={() => onOpenScanDetail?.(scan.id)}
+                />
+              ))}
+            </View>
+          )}
+        </View>
 
         {/* Non-replacement agronomic disclaimer */}
         <View
           style={[
             styles.disclaimer,
-            { backgroundColor: theme.colors.surfaceSubtle, borderRadius: theme.radii.lg },
+            {
+              backgroundColor: theme.colors.tonal,
+              borderRadius: theme.radii.tonalBox,
+              paddingVertical: layoutSpacing.tonalBoxVertical,
+              paddingHorizontal: layoutSpacing.tonalBoxHorizontal,
+            },
           ]}
           testID="home-disclaimer-box"
         >
@@ -295,7 +275,7 @@ export function HomeScreen({
           <Text
             maxFontSizeMultiplier={fontScaleLimits.body}
             style={[
-              theme.typography.subhead,
+              theme.typography.cardBody,
               styles.disclaimerText,
               { color: theme.colors.textSecondary },
             ]}
@@ -304,62 +284,49 @@ export function HomeScreen({
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
-  );
-}
 
-interface ShortcutProps {
-  icon: IconName;
-  title: string;
-  onPress: () => void;
-  testID: string;
-}
-
-function Shortcut({ icon, title, onPress, testID }: ShortcutProps): React.JSX.Element {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      android_ripple={{ color: theme.colors.border }}
-      style={({ pressed }) => [
-        styles.shortcut,
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radii.lg,
-          opacity: pressed ? 0.85 : 1,
-        },
-      ]}
-      testID={testID}
-    >
-      <View style={styles.shortcutTop}>
-        <View style={[styles.shortcutIcon, { backgroundColor: theme.colors.surfaceSubtle }]}>
-          <Icon name={icon} size={22} color={theme.colors.primaryLight} />
-        </View>
-        <Icon name="chevron-right" size={20} color={theme.colors.textTertiary} />
-      </View>
-      <Text
-        numberOfLines={2}
-        maxFontSizeMultiplier={fontScaleLimits.control}
-        style={[theme.typography.bodyMedium, { color: theme.colors.textPrimary }]}
+      {/* Primary CTA fixed in the lower thumb zone directly above the bottom tab bar */}
+      <View
+        style={[
+          styles.ctaFooter,
+          {
+            borderTopWidth: layoutSpacing.hairlineWidth,
+            borderTopColor: theme.colors.hairline,
+            backgroundColor: theme.colors.background,
+            paddingTop: layoutSpacing.homeFooterTop,
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+            paddingBottom: layoutSpacing.homeFooterBottom,
+          },
+        ]}
+        testID="home-cta-footer"
       >
-        {title}
-      </Text>
-    </Pressable>
+        <Button
+          title={scanCtaLabel}
+          accessibilityLabel={scanCtaLabel}
+          onPress={handleScanPress}
+          variant="primary"
+          size="footer"
+          fullWidth
+          icon={<Icon name="camera-outline" size={20} color={theme.colors.onPrimary} />}
+          testID="home-scan-cta-btn"
+        />
+      </View>
+
+      <MainTabBar activeTab="home" onSelectTab={handleSelectTab} />
+    </SafeAreaView>
   );
 }
 
 interface RecentScanRowProps {
   scan: Scan;
-  divider: boolean;
+  language: string;
   onPress: () => void;
 }
 
-function RecentScanRow({ scan, divider, onPress }: RecentScanRowProps): React.JSX.Element {
+function RecentScanRow({ scan, language, onPress }: RecentScanRowProps): React.JSX.Element {
   const { t } = useTranslation();
   const theme = useTheme();
+  const [photoFailed, setPhotoFailed] = useState(false);
 
   const diseaseKey = `diseases.${scan.crop}.${scan.predicted_class}`;
   const translated = t(diseaseKey);
@@ -367,11 +334,24 @@ function RecentScanRow({ scan, divider, onPress }: RecentScanRowProps): React.JS
   const cropLabel = t(`crops.${scan.crop}`);
   const statusLabel =
     scan.severity === 'healthy'
-      ? t('result.statusHealthy')
+      ? t('status.healthy')
       : scan.severity === 'actNow'
-        ? t('result.statusActNow')
-        : t('result.statusWatch');
+        ? t('status.actNow')
+        : t('status.watch');
+  const urgencyColor =
+    scan.severity === 'healthy'
+      ? theme.colors.status.healthy.main
+      : scan.severity === 'actNow'
+        ? theme.colors.status.act.main
+        : theme.colors.status.watch.main;
   const confidencePct = Math.round(scan.confidence * 100);
+  const relDate = formatRelativeDate(scan.scanned_at, t, language);
+  const metaTail = relDate
+    ? `${statusLabel} · ${cropLabel} · ${relDate}`
+    : `${statusLabel} · ${cropLabel}`;
+
+  const hasPhoto = Boolean(scan.local_photo_uri) && !photoFailed;
+  const imageSource = hasPhoto ? { uri: scan.local_photo_uri } : CROP_IMAGE_SOURCES[scan.crop];
 
   return (
     <Pressable
@@ -383,35 +363,76 @@ function RecentScanRow({ scan, divider, onPress }: RecentScanRowProps): React.JS
         status: statusLabel,
         confidence: confidencePct,
       })}
-      android_ripple={{ color: theme.colors.border }}
+      android_ripple={{ color: theme.colors.hairline }}
       style={[
         styles.scanRow,
-        divider
-          ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.border }
-          : null,
+        {
+          borderTopWidth: layoutSpacing.hairlineWidth,
+          borderTopColor: theme.colors.hairline,
+        },
       ]}
       testID={`home-scan-card-${scan.id}`}
     >
-      <CropGlyph crop={scan.crop} size={22} badge />
+      <View
+        style={[
+          styles.thumbWrap,
+          {
+            borderRadius: theme.radii.button,
+            backgroundColor: theme.colors.tonal,
+          },
+        ]}
+      >
+        <Image
+          source={imageSource}
+          placeholder={CROP_IMAGE_SOURCES[scan.crop]}
+          contentFit="cover"
+          style={styles.thumbImage}
+          onError={() => setPhotoFailed(true)}
+          accessible={false}
+          testID={`home-scan-thumb-${scan.id}`}
+        />
+      </View>
+
       <View style={styles.scanText}>
         <Text
-          numberOfLines={2}
+          numberOfLines={1}
           maxFontSizeMultiplier={fontScaleLimits.body}
-          style={[theme.typography.bodyMedium, { color: theme.colors.textPrimary }]}
+          style={[theme.typography.bodyBold, { color: theme.colors.textPrimary }]}
         >
           {title}
         </Text>
         <View style={styles.scanMeta}>
-          <Badge label={statusLabel} variant={scan.severity} size="sm" />
+          <StatusDot tone={scan.severity} size="sm" testID={`home-scan-dot-${scan.id}`} />
           <Text
+            numberOfLines={1}
             maxFontSizeMultiplier={fontScaleLimits.control}
-            style={[theme.typography.subheadMedium, { color: theme.colors.textSecondary }]}
+            style={[
+              theme.typography.chipLabel,
+              withFontFamily('body', fontWeights.regular),
+              styles.metaText,
+              { color: theme.colors.textSecondary },
+            ]}
           >
-            {`${confidencePct} %`}
+            {metaTail}
           </Text>
         </View>
       </View>
-      <Icon name="chevron-right" size={20} color={theme.colors.textTertiary} />
+
+      <View style={styles.scanTrailing}>
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.control}
+          style={[
+            theme.typography.compactAction,
+            withFontFamily('body', fontWeights.bold),
+            styles.tabularPct,
+            { color: urgencyColor },
+          ]}
+          testID={`home-scan-pct-${scan.id}`}
+        >
+          {`${confidencePct}%`}
+        </Text>
+        <Icon name="chevron-right" size={18} color={theme.colors.textTertiary} />
+      </View>
     </Pressable>
   );
 }
@@ -420,143 +441,101 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 64,
-    paddingLeft: 20,
-    paddingRight: 8,
-  },
-  brandCol: {
+  scroll: {
     flex: 1,
-    minWidth: 0,
-    marginLeft: 12,
-  },
-  brandName: {
-    fontWeight: '700',
   },
   scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 40,
+    flexGrow: 1,
   },
-  statusRow: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  hero: {
-    marginTop: 20,
-    padding: 20,
-    overflow: 'hidden',
-  },
-  heroDecor: {
-    position: 'absolute',
-    right: -24,
-    top: -18,
-    transform: [{ rotate: '-12deg' }],
-  },
-  heroHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 20,
-  },
-  heroIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-  },
-  heroTextCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  heroHint: {
-    color: 'rgba(255,255,255,0.82)',
-    marginTop: 4,
-  },
-  shortcutsRow: {
-    flexDirection: 'row',
-    marginTop: 16,
-  },
-  shortcut: {
-    flex: 1,
-    minHeight: 104,
-    padding: 14,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  shortcutTop: {
+  brandBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    minHeight: 40,
   },
-  shortcutIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  brandLockup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+  },
+  logoBox: {
+    width: LOGO_BOX_SIZE,
+    height: LOGO_BOX_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  cropSection: {
+    gap: 10,
+  },
+  cropPrompt: {
+    marginBottom: 0,
+  },
+  recentSection: {
+    marginTop: 2,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
   },
   flexText: {
     flex: 1,
     minWidth: 0,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 28,
-    marginBottom: 12,
-  },
-  emptyBox: {
-    borderWidth: 1,
-    padding: 12,
-  },
-  list: {
-    borderWidth: 1,
-    overflow: 'hidden',
+  seeAllBtn: {
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
   scanRow: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 72,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 0,
+    gap: 12,
+  },
+  thumbWrap: {
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    overflow: 'hidden',
+  },
+  thumbImage: {
+    width: '100%',
+    height: '100%',
   },
   scanText: {
     flex: 1,
     minWidth: 0,
-    marginHorizontal: 12,
   },
   scanMeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 6,
+    gap: 6,
+    marginTop: 3,
   },
-  seeAll: {
-    minHeight: 52,
+  metaText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  scanTrailing: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 4,
+  },
+  tabularPct: {
+    fontVariant: ['tabular-nums'],
   },
   disclaimer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginTop: 28,
-    padding: 14,
+    marginTop: 4,
   },
   disclaimerText: {
     flex: 1,
     marginLeft: 10,
+  },
+  ctaFooter: {
+    width: '100%',
   },
 });
