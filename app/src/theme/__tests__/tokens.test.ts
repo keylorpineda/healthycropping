@@ -96,6 +96,10 @@ describe('Design tokens integrity', () => {
     it('defines camera, analyzing, crop tile, and bottom sheet overlay tokens from Spec 1.2', () => {
       expect(overlay.cameraBackground).toBe('#0B120E');
       expect(overlay.cropTileFallback).toBe('#1D2B22');
+      expect(overlay.cropScrimTop).toBe('rgba(14, 24, 18, 0.16)');
+      expect(overlay.cropUnselectedDim).toBe('rgba(14, 24, 18, 0.18)');
+      expect(overlay.onPrimarySurface).toBe('rgba(255, 255, 255, 0.14)');
+      expect(overlay.onPrimaryRipple).toBe('rgba(255, 255, 255, 0.24)');
       expect(overlay.sheetBackdrop).toBe('rgba(0, 0, 0, 0.62)');
       expect(overlay.cameraScrimTop).toBe('rgba(0, 0, 0, 0.44)');
       expect(overlay.cameraScrimBottom).toBe('rgba(0, 0, 0, 0.64)');
