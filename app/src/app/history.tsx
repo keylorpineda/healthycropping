@@ -1,16 +1,20 @@
 import React from 'react';
 import { useRouter } from 'expo-router';
 
-import { HistoryScreen } from '@/screens';
+import { HistoryScreen, MAIN_TAB_ROUTES } from '@/screens';
 
 export default function HistoryRoute(): React.JSX.Element {
   const router = useRouter();
 
   return (
     <HistoryScreen
-      onBack={() => router.back()}
       onOpenScanDetail={(id) => router.push({ pathname: '/scan-detail', params: { id } })}
       onScanNew={(crop) => router.push({ pathname: '/scan', params: { crop } })}
+      onSelectTab={(tab) => {
+        if (tab !== 'history') {
+          router.replace(MAIN_TAB_ROUTES[tab]);
+        }
+      }}
     />
   );
 }

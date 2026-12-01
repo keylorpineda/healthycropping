@@ -1,17 +1,21 @@
 import React from 'react';
 import { useRouter } from 'expo-router';
 
-import { SettingsScreen } from '@/screens';
+import { MAIN_TAB_ROUTES, SettingsScreen } from '@/screens';
 
 export default function SettingsRoute(): React.JSX.Element {
   const router = useRouter();
 
   return (
     <SettingsScreen
-      onBack={() => router.back()}
       onReplayOnboarding={() => router.push('/onboarding')}
       onSignIn={() => router.push('/sign-in')}
       onManageAccount={() => router.push('/account')}
+      onSelectTab={(tab) => {
+        if (tab !== 'settings') {
+          router.replace(MAIN_TAB_ROUTES[tab]);
+        }
+      }}
     />
   );
 }
