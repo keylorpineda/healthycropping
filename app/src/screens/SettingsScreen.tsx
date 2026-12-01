@@ -14,12 +14,15 @@ import { useTheme } from '@/theme';
 import { APP_VERSION } from '@/version';
 
 import { confirmSignOut } from './confirmSignOut';
+import { MainTabBar, type MainTabKey } from './MainTabBar';
 
 export interface SettingsScreenProps {
   onBack?: () => void;
   onReplayOnboarding?: () => void;
   onSignIn?: () => void;
   onManageAccount?: () => void;
+  /** Bottom tab bar selection handler. */
+  onSelectTab?: (tab: MainTabKey) => void;
   testID?: string;
 }
 
@@ -28,6 +31,7 @@ export function SettingsScreen({
   onReplayOnboarding,
   onSignIn,
   onManageAccount,
+  onSelectTab,
   testID = 'settings-screen',
 }: SettingsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -104,6 +108,7 @@ export function SettingsScreen({
 
   return (
     <SafeAreaView
+      edges={['top', 'left', 'right']}
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
@@ -405,6 +410,8 @@ export function SettingsScreen({
           </Text>
         </View>
       </ScrollView>
+
+      <MainTabBar activeTab="settings" onSelectTab={onSelectTab} />
     </SafeAreaView>
   );
 }

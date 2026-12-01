@@ -15,16 +15,21 @@ import {
 import { useTheme } from '@/theme';
 import { type SupportedCrop } from '@/version';
 
+import { MainTabBar, type MainTabKey } from './MainTabBar';
+
 export interface FarmsScreenProps {
   onBack?: () => void;
   /** Opens Plot Detail (location and weather risk). */
   onOpenPlot?: (plotId: string) => void;
+  /** Bottom tab bar selection handler. */
+  onSelectTab?: (tab: MainTabKey) => void;
   testID?: string;
 }
 
 export function FarmsScreen({
   onBack,
   onOpenPlot,
+  onSelectTab,
   testID = 'farms-screen',
 }: FarmsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -250,6 +255,7 @@ export function FarmsScreen({
 
   return (
     <SafeAreaView
+      edges={['top', 'left', 'right']}
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
@@ -568,6 +574,8 @@ export function FarmsScreen({
           </Card>
         }
       />
+
+      <MainTabBar activeTab="farms" onSelectTab={onSelectTab} />
     </SafeAreaView>
   );
 }

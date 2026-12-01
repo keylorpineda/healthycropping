@@ -23,10 +23,14 @@ import {
 import { useTheme } from '@/theme';
 import { type SupportedCrop } from '@/version';
 
+import { MainTabBar, type MainTabKey } from './MainTabBar';
+
 export interface HistoryScreenProps {
   onBack?: () => void;
   onOpenScanDetail?: (scanId: string) => void;
   onScanNew?: (crop: SupportedCrop) => void;
+  /** Bottom tab bar selection handler. */
+  onSelectTab?: (tab: MainTabKey) => void;
   testID?: string;
 }
 
@@ -34,6 +38,7 @@ export function HistoryScreen({
   onBack,
   onOpenScanDetail,
   onScanNew,
+  onSelectTab,
   testID = 'history-screen',
 }: HistoryScreenProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -202,6 +207,7 @@ export function HistoryScreen({
 
   return (
     <SafeAreaView
+      edges={['top', 'left', 'right']}
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
@@ -367,6 +373,8 @@ export function HistoryScreen({
           </Card>
         }
       />
+
+      <MainTabBar activeTab="history" onSelectTab={onSelectTab} />
     </SafeAreaView>
   );
 }

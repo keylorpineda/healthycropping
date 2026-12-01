@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { HomeScreen, OnboardingScreen } from '@/screens';
+import { HomeScreen, MAIN_TAB_ROUTES, OnboardingScreen } from '@/screens';
 import { usePreferencesStore } from '@/stores/preferences';
 
 export default function IndexScreen(): React.JSX.Element {
@@ -21,12 +21,17 @@ export default function IndexScreen(): React.JSX.Element {
 
   return (
     <HomeScreen
-      onOpenSettings={() => router.push('/settings')}
+      onOpenSettings={() => router.replace('/settings')}
       onScan={(crop) => router.push({ pathname: '/scan', params: { crop } })}
-      onOpenHistory={() => router.push('/history')}
-      onOpenFarms={() => router.push('/farms')}
+      onOpenHistory={() => router.replace('/history')}
+      onOpenFarms={() => router.replace('/farms')}
       onOpenScanDetail={(id) => router.push({ pathname: '/scan-detail', params: { id } })}
       onOpenPlot={(id) => router.push({ pathname: '/plot-detail', params: { id } })}
+      onSelectTab={(tab) => {
+        if (tab !== 'home') {
+          router.replace(MAIN_TAB_ROUTES[tab]);
+        }
+      }}
     />
   );
 }
