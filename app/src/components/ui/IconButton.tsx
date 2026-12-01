@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { palette, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 
@@ -38,11 +38,12 @@ export function IconButton({
     variant === 'tonal'
       ? theme.colors.surfaceSubtle
       : variant === 'onPrimary'
-        ? 'rgba(255,255,255,0.14)'
-        : 'transparent';
+        ? theme.colors.overlay.onPrimarySurface
+        : palette.transparent;
   const glyph =
     color ?? (variant === 'onPrimary' ? theme.colors.onPrimary : theme.colors.textPrimary);
-  const ripple = variant === 'onPrimary' ? 'rgba(255,255,255,0.24)' : theme.colors.border;
+  const ripple =
+    variant === 'onPrimary' ? theme.colors.overlay.onPrimaryRipple : theme.colors.border;
 
   return (
     <Pressable

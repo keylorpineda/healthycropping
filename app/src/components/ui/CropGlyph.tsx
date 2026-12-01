@@ -6,7 +6,7 @@ import { useTheme } from '@/theme';
 import type { SupportedCrop } from '@/version';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- static assets for Metro */
-const GLYPHS: Record<SupportedCrop, number> = {
+export const CROP_IMAGE_SOURCES: Record<SupportedCrop, number> = {
   coffee: require('../../../assets/crops/coffee.png') as number,
   cacao: require('../../../assets/crops/cacao.png') as number,
   banana: require('../../../assets/crops/banana.png') as number,
@@ -38,7 +38,7 @@ export function CropGlyph({
   const tint = color ?? theme.colors.crops[crop].accent;
   const image = (
     <Image
-      source={GLYPHS[crop]}
+      source={CROP_IMAGE_SOURCES[crop]}
       style={{ width: size, height: size }}
       tintColor={tint}
       contentFit="contain"
