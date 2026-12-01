@@ -24,6 +24,54 @@ export const duration = {
   miniPulse: 1500,
   miniPulseStepDelay: 220,
   splashTotal: 2070,
+  splashReducedHold: 600,
+} as const;
+
+/** Kinetic splash choreography timings & bezier curves (v7 Spec 1.5). */
+export const splashMotion = {
+  seed: {
+    delay: 60,
+    duration: 820,
+    bezier: [0.25, 1, 0.35, 1] as const,
+  },
+  ripple: {
+    delay: 160,
+    duration: 680,
+    bezier: [0.16, 1, 0.3, 1] as const,
+  },
+  pillar: {
+    delay: 380,
+    duration: 520,
+    bezier: [0.22, 1.24, 0.36, 1] as const,
+  },
+  leaf: {
+    delay: 480,
+    duration: 540,
+    bezier: [0.22, 1.26, 0.36, 1] as const,
+  },
+  aura: {
+    delay: 550,
+    duration: 750,
+  },
+  stageLift: {
+    delay: 900,
+    duration: 620,
+    bezier: [0.22, 1, 0.36, 1] as const,
+  },
+  wordmark: {
+    delay: 1000,
+    duration: 620,
+    bezier: [0.16, 1, 0.3, 1] as const,
+  },
+  rule: {
+    delay: 1260,
+    duration: 420,
+    bezier: [0.16, 1, 0.3, 1] as const,
+  },
+  subtitle: {
+    delay: 1380,
+    duration: 480,
+  },
 } as const;
 
 export const spring = {

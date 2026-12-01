@@ -49,6 +49,19 @@ export const layoutSpacing = {
   splashHorizontal: 24,
   splashActionsBottom: 34,
   splashActionsGap: 10,
+  buttonMinHeight: 50,
+  buttonFooterMinHeight: 52,
+  buttonLargeMinHeight: 54,
+  buttonGap: 9,
+  chipPaddingHorizontal: 14,
+  chipMinHeight: 34,
+  chipVerticalHitSlop: 7,
+  statusDotSm: 6,
+  statusDotMd: 8,
+  tabItemGap: 3,
+  tabIconSize: 20,
+  bannerGap: 11,
+  hairlineWidth: 1,
 } as const;
 
 export type SpacingToken = keyof typeof spacing;

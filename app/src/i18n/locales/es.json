@@ -27,6 +27,15 @@
     "cacao": "Cacao",
     "banana": "Banano"
   },
+  "cropParts": {
+    "coffee": "Hoja",
+    "cacao": "Mazorca",
+    "banana": "Hoja"
+  },
+  "splash": {
+    "subtitle": "Salud del cultivo",
+    "accessibilityLabel": "HealthyCropping — Salud del cultivo"
+  },
   "status": {
     "healthy": "Sano",
     "watch": "Observación",
@@ -71,10 +80,10 @@
     "calibratedConfidence": "Confianza calibrada"
   },
   "home": {
-    "selectCrop": "Cultivo a diagnosticar",
+    "selectCrop": "¿Qué cultivo vas a revisar?",
     "scanAction": "Escanear cultivo",
     "scanHint": "Tome una foto clara y enfocada de la hoja",
-    "recentScans": "Diagnósticos recientes",
+    "recentScans": "Recientes",
     "noScansTitle": "Sin diagnósticos registrados",
     "noScansDescription": "Presione el botón de escaneo para evaluar el estado fitosanitario de su cultivo.",
     "offlinePill": "100% Fuera de línea",
@@ -82,18 +91,37 @@
     "cropComingSoon": "Próximamente",
     "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, confianza {{confidence}} %",
     "scanTitle": "Escanear {{crop}}",
-    "seeAllScans": "Ver todos los diagnósticos",
-    "takePhoto": "Tomar foto"
+    "scanCta": {
+      "coffee": "Escanear hoja de café",
+      "cacao": "Escanear mazorca de cacao",
+      "banana": "Escanear hoja de banano"
+    },
+    "seeAllScans": "Ver todos",
+    "takePhoto": "Tomar foto",
+    "dateToday": "Hoy",
+    "dateYesterday": "Ayer"
   },
   "camera": {
     "tipsTitle": "Consejos de captura",
-    "tipsUnderstood": "Entendido, tomar foto",
+    "viewTips": "Ver consejos de foto",
+    "tipsUnderstood": "Entendido",
     "shutter": "Capturar foto",
+    "takePhoto": "Tomar foto",
     "gallery": "Elegir de galería",
+    "galleryShort": "Galería",
+    "torchOn": "Luz: On",
+    "torchOff": "Luz: Off",
+    "torchEnableLabel": "Encender linterna",
+    "torchDisableLabel": "Apagar linterna",
     "permissionTitle": "Permiso de cámara requerido",
     "permissionMessage": "HealthyCropping necesita acceso a la cámara para diagnosticar sus plantas directamente en campo.",
     "grantPermission": "Conceder permiso",
     "framingHint": "Encuadre la hoja dentro del marco guía",
+    "framingHints": {
+      "coffee": "Centra una sola hoja a 15–20 cm",
+      "cacao": "Encuadra la mazorca completa",
+      "banana": "Encuadra las manchas de la hoja"
+    },
     "analysisFailed": "No se pudo analizar la foto. Intente de nuevo."
   },
   "photoTips": {
@@ -119,20 +147,42 @@
   "analyzing": {
     "title": "Analizando cultivo...",
     "subtitle": "Ejecutando modelo de red neuronal en el dispositivo...",
-    "offline": "Procesamiento 100% local sin internet"
+    "offline": "Procesamiento 100% local sin internet",
+    "checkingLeaf": "Revisando tu hoja…",
+    "checkingPod": "Revisando tu mazorca…"
   },
   "result": {
     "title": "Resultado del diagnóstico",
+    "headerDiagnosis": "Diagnóstico",
+    "lowConfidenceHeader": "Resultado",
     "confidence": "Nivel de confianza",
+    "confidenceHigh": "Seguridad alta",
+    "confidenceMedium": "Seguridad media",
+    "confidenceLow": "Seguridad baja",
     "statusHealthy": "Cultivo sano",
     "statusWatch": "En observación",
     "statusActNow": "Acción fitosanitaria requerida",
-    "lowConfidenceTitle": "Confianza baja — repita la captura",
+    "lowConfidenceTitle": "La foto salió poco clara",
+    "lowConfidenceSubtitle": "No pudimos distinguir los síntomas con seguridad. Comparemos:",
     "lowConfidenceAdvice": "La imagen no tiene suficiente nitidez o el encuadre no permite una clasificación confiable. Tome otra foto más cerca de la hoja y con buena iluminación.",
+    "comparisonBad": "Muy lejos o movida",
+    "comparisonGood": "Cerca y enfocada",
+    "lowConfidenceSteps": {
+      "step1Title": "Acércate a 15–20 cm",
+      "step1Subtitle": "Que la hoja ocupe casi todo el cuadro",
+      "step2Title": "Busca luz natural pareja",
+      "step2Subtitle": "Haz sombra con tu cuerpo si hay sol fuerte",
+      "step3Title": "Mantén firme un segundo",
+      "step3Subtitle": "Evita mover el teléfono al disparar"
+    },
     "retake": "Tomar otra foto",
+    "retakeShort": "Repetir",
+    "backToHome": "Volver al inicio",
     "save": "Guardar en historial",
     "done": "Finalizar",
     "nextSteps": "Próximos pasos recomendados",
+    "whatToDoToday": "Qué hacer hoy",
+    "otherPossibilities": "Ver otras posibilidades",
     "probabilities": "Distribución de probabilidades",
     "adviceHealthy": "Mantenga las prácticas culturales habituales y continúe el monitoreo periódico del lote.",
     "adviceWatch": "Aumente la frecuencia de inspección y evalúe la dispersión de síntomas en plantas vecinas.",
@@ -141,14 +191,19 @@
   },
   "settings": {
     "title": "Ajustes",
+    "appearance": "Apariencia",
     "language": "Idioma",
     "theme": "Tema de visualización",
     "themeSystem": "Sistema",
     "themeLight": "Claro",
     "themeDark": "Oscuro",
+    "storageTitle": "Almacenamiento",
+    "storageWithSize": "Modelos instalados ({{size}}) y diagnósticos guardados en tu dispositivo.",
+    "storageWithoutSize": "Modelos instalados y diagnósticos guardados en tu dispositivo.",
     "accountSection": "Cuenta y sincronización",
     "accountPlaceholder": "Modo local activo (no requiere cuenta)",
     "about": "Acerca de HealthyCropping",
+    "aboutTitle": "Acerca de",
     "version": "Versión",
     "credits": "Créditos y licencias de datos",
     "author": "Autor",
@@ -156,6 +211,9 @@
     "modelDetails": "MobileNetV3-Large Float16 (Café v0.1.0)",
     "datasetsTitle": "Conjuntos de datos",
     "datasetsDetails": "RoCoLe (CC BY 4.0) y BRACOL (CC BY-NC 4.0)",
+    "assetsTitle": "Tipografías y recursos",
+    "assetsDetails": "Tipografías OFL: Fraunces, Bricolage Grotesque y Figtree. Imágenes de cultivos: ilustraciones del proyecto. Datos del clima: Open-Meteo (CC BY 4.0).",
+    "replayOnboarding": "Ver introducción",
     "accountSignIn": "Iniciar sesión para sincronizar",
     "accountSignedIn": "Sesión iniciada como {{email}}",
     "accountManage": "Administrar cuenta",
@@ -170,7 +228,9 @@
     "scanLocationDenied": "Sin permiso de ubicación. Puede darlo en los ajustes de Android."
   },
   "history": {
-    "title": "Historial de diagnósticos",
+    "title": "Historial",
+    "records_one": "{{count}} registro",
+    "records_other": "{{count}} registros",
     "filterAll": "Todos",
     "filterCrops": "Cultivos",
     "filterSeverity": "Severidad",
@@ -199,7 +259,16 @@
     "inferenceTimeSplit": "Tiempo en el teléfono: {{ms}} ms (modelo: {{model}} ms)"
   },
   "farms": {
-    "title": "Fincas y Lotes",
+    "title": "Fincas",
+    "farmsTotal_one": "{{count}} finca",
+    "farmsTotal_other": "{{count}} fincas",
+    "plotsTotal_one": "{{count}} lote",
+    "plotsTotal_other": "{{count}} lotes",
+    "riskLevels": {
+      "low": "Riesgo bajo",
+      "moderate": "Riesgo moderado",
+      "high": "Riesgo alto"
+    },
     "addFarm": "Nueva finca",
     "editFarm": "Editar finca",
     "deleteFarm": "Eliminar finca",
@@ -388,7 +457,7 @@
     }
   },
   "ndvi": {
-    "title": "Vigor del cultivo por satélite (NDVI)",
+    "title": "Vigor satelital (NDVI)",
     "loading": "Cargando el NDVI del lote",
     "latest": "{{month}}: NDVI {{value}}",
     "levels": {

@@ -27,6 +27,15 @@
     "cacao": "Cacao",
     "banana": "Banana"
   },
+  "cropParts": {
+    "coffee": "Leaf",
+    "cacao": "Pod",
+    "banana": "Leaf"
+  },
+  "splash": {
+    "subtitle": "Crop health",
+    "accessibilityLabel": "HealthyCropping — Crop health"
+  },
   "status": {
     "healthy": "Healthy",
     "watch": "Watch",
@@ -71,10 +80,10 @@
     "calibratedConfidence": "Calibrated confidence"
   },
   "home": {
-    "selectCrop": "Select Crop to Diagnose",
+    "selectCrop": "Which crop are you checking?",
     "scanAction": "Scan Crop",
     "scanHint": "Take a clear, focused photo of the leaf",
-    "recentScans": "Recent Scans",
+    "recentScans": "Recent",
     "noScansTitle": "No scans recorded yet",
     "noScansDescription": "Tap the scan button to assess the phytosanitary condition of your crop.",
     "offlinePill": "100% Offline",
@@ -82,18 +91,37 @@
     "cropComingSoon": "Coming soon",
     "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, {{confidence}}% confidence",
     "scanTitle": "Scan {{crop}}",
-    "seeAllScans": "See all scans",
-    "takePhoto": "Take photo"
+    "scanCta": {
+      "coffee": "Scan coffee leaf",
+      "cacao": "Scan cacao pod",
+      "banana": "Scan banana leaf"
+    },
+    "seeAllScans": "See all",
+    "takePhoto": "Take photo",
+    "dateToday": "Today",
+    "dateYesterday": "Yesterday"
   },
   "camera": {
     "tipsTitle": "Photo Tips",
-    "tipsUnderstood": "Got it, take photo",
+    "viewTips": "View photo tips",
+    "tipsUnderstood": "Got it",
     "shutter": "Capture photo",
+    "takePhoto": "Take photo",
     "gallery": "Pick from gallery",
+    "galleryShort": "Gallery",
+    "torchOn": "Light: On",
+    "torchOff": "Light: Off",
+    "torchEnableLabel": "Turn on flashlight",
+    "torchDisableLabel": "Turn off flashlight",
     "permissionTitle": "Camera Permission Required",
     "permissionMessage": "HealthyCropping needs camera access to diagnose your crops directly in the field.",
     "grantPermission": "Grant Permission",
     "framingHint": "Frame the leaf inside the guide box",
+    "framingHints": {
+      "coffee": "Center a single leaf at 15–20 cm",
+      "cacao": "Frame the entire pod",
+      "banana": "Frame the spots on the leaf"
+    },
     "analysisFailed": "Analysis failed. Please try again."
   },
   "photoTips": {
@@ -119,20 +147,42 @@
   "analyzing": {
     "title": "Analyzing crop...",
     "subtitle": "Running neural network model on-device...",
-    "offline": "100% local on-device processing"
+    "offline": "100% local on-device processing",
+    "checkingLeaf": "Checking your leaf…",
+    "checkingPod": "Checking your pod…"
   },
   "result": {
     "title": "Diagnosis Result",
+    "headerDiagnosis": "Diagnosis",
+    "lowConfidenceHeader": "Result",
     "confidence": "Confidence level",
+    "confidenceHigh": "High confidence",
+    "confidenceMedium": "Moderate confidence",
+    "confidenceLow": "Low confidence",
     "statusHealthy": "Healthy crop",
     "statusWatch": "Under observation",
     "statusActNow": "Phytosanitary action required",
-    "lowConfidenceTitle": "Low confidence — retake the photo",
+    "lowConfidenceTitle": "The photo came out unclear",
+    "lowConfidenceSubtitle": "We couldn't distinguish the symptoms reliably. Let's compare:",
     "lowConfidenceAdvice": "The image lacks sharpness or framing for reliable classification. Please retake closer to the leaf with good lighting.",
+    "comparisonBad": "Too far or blurry",
+    "comparisonGood": "Close and focused",
+    "lowConfidenceSteps": {
+      "step1Title": "Move within 15–20 cm",
+      "step1Subtitle": "Let the leaf fill most of the frame",
+      "step2Title": "Find even natural light",
+      "step2Subtitle": "Shade the plant with your body in harsh sun",
+      "step3Title": "Hold steady for one second",
+      "step3Subtitle": "Avoid moving the phone as you shoot"
+    },
     "retake": "Retake photo",
+    "retakeShort": "Retake",
+    "backToHome": "Back to home",
     "save": "Save to history",
     "done": "Done",
     "nextSteps": "Recommended Next Steps",
+    "whatToDoToday": "What to do today",
+    "otherPossibilities": "See other possibilities",
     "probabilities": "Probability distribution",
     "adviceHealthy": "Maintain standard agronomic practices and continue periodic plot monitoring.",
     "adviceWatch": "Increase inspection frequency and evaluate symptom dispersion on neighboring plants.",
@@ -141,14 +191,19 @@
   },
   "settings": {
     "title": "Settings",
+    "appearance": "Appearance",
     "language": "Language",
     "theme": "Theme",
     "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark",
+    "storageTitle": "Storage",
+    "storageWithSize": "Installed models ({{size}}) and diagnoses saved on your device.",
+    "storageWithoutSize": "Installed models and diagnoses saved on your device.",
     "accountSection": "Account & Sync",
     "accountPlaceholder": "Local mode active (no account required)",
     "about": "About HealthyCropping",
+    "aboutTitle": "About",
     "version": "Version",
     "credits": "Data credits and licenses",
     "author": "Author",
@@ -156,6 +211,9 @@
     "modelDetails": "MobileNetV3-Large Float16 (Coffee v0.1.0)",
     "datasetsTitle": "Datasets & Training",
     "datasetsDetails": "RoCoLe (CC BY 4.0) and BRACOL (CC BY-NC 4.0)",
+    "assetsTitle": "Fonts & assets",
+    "assetsDetails": "OFL fonts: Fraunces, Bricolage Grotesque, and Figtree. Crop images: project artwork. Weather data: Open-Meteo (CC BY 4.0).",
+    "replayOnboarding": "View introduction",
     "accountSignIn": "Sign in to sync",
     "accountSignedIn": "Signed in as {{email}}",
     "accountManage": "Manage account",
@@ -170,7 +228,9 @@
     "scanLocationDenied": "Location permission denied. You can grant it in Android settings."
   },
   "history": {
-    "title": "Diagnosis History",
+    "title": "History",
+    "records_one": "{{count}} record",
+    "records_other": "{{count}} records",
     "filterAll": "All",
     "filterCrops": "Crops",
     "filterSeverity": "Severity",
@@ -199,7 +259,16 @@
     "inferenceTimeSplit": "On-device time: {{ms}} ms (model: {{model}} ms)"
   },
   "farms": {
-    "title": "Farms & Plots",
+    "title": "Farms",
+    "farmsTotal_one": "{{count}} farm",
+    "farmsTotal_other": "{{count}} farms",
+    "plotsTotal_one": "{{count}} plot",
+    "plotsTotal_other": "{{count}} plots",
+    "riskLevels": {
+      "low": "Low risk",
+      "moderate": "Moderate risk",
+      "high": "High risk"
+    },
     "addFarm": "New farm",
     "editFarm": "Edit farm",
     "deleteFarm": "Delete farm",
@@ -388,7 +457,7 @@
     }
   },
   "ndvi": {
-    "title": "Satellite crop vigor (NDVI)",
+    "title": "Satellite vigor (NDVI)",
     "loading": "Loading the plot's NDVI",
     "latest": "{{month}}: NDVI {{value}}",
     "levels": {

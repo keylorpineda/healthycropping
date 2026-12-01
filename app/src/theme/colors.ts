@@ -119,12 +119,16 @@ export interface OverlayColors {
   analyzingPillText: string;
   analyzingCancelText: string;
   cropTileFallback: string;
+  cropScrimTop: string;
   cropScrimMid: string;
   cropScrimBottom: string;
+  cropUnselectedDim: string;
   cropTileText: string;
   cropTileSubtitle: string;
   sheetBackdrop: string;
   badgeIcon: string;
+  onPrimarySurface: string;
+  onPrimaryRipple: string;
 }
 
 const sharedOverlay = {
@@ -144,12 +148,16 @@ const sharedOverlay = {
   analyzingDewMint: 'rgba(194, 243, 214, 0.16)',
   analyzingCancelText: 'rgba(250, 249, 246, 0.92)',
   cropTileFallback: palette.cropTileFallback,
+  cropScrimTop: 'rgba(14, 24, 18, 0.16)',
   cropScrimMid: 'rgba(14, 24, 18, 0.52)',
   cropScrimBottom: 'rgba(14, 24, 18, 0.9)',
+  cropUnselectedDim: 'rgba(14, 24, 18, 0.18)',
   cropTileText: palette.white,
   cropTileSubtitle: 'rgba(255, 255, 255, 0.8)',
   sheetBackdrop: 'rgba(0, 0, 0, 0.62)',
   badgeIcon: palette.white,
+  onPrimarySurface: 'rgba(255, 255, 255, 0.14)',
+  onPrimaryRipple: 'rgba(255, 255, 255, 0.24)',
 } as const;
 
 export const lightOverlay: OverlayColors = {
