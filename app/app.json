@@ -11,17 +11,27 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#143823"
+      "backgroundColor": "#FAF9F6"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.keylorpineda.healthycropping"
     },
     "android": {
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#FAF9F6",
+        "dark": {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#121513"
+        }
+      },
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",
-        "backgroundColor": "#143823"
+        "backgroundColor": "#125B41"
       },
       "package": "com.keylorpineda.healthycropping",
       "permissions": [
