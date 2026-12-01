@@ -1,21 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PhotoTipsSheet } from '@/components/camera/PhotoTipsSheet';
-import { Badge, Button, Icon } from '@/components/ui';
-import { useReducedMotion, useTheme } from '@/theme';
+import { Button, Icon } from '@/components/ui';
+import {
+  fontScaleLimits,
+  fontSizes,
+  fontWeights,
+  layoutSpacing,
+  lineHeights,
+  useReducedMotion,
+  useTheme,
+  withFontFamily,
+} from '@/theme';
 import { type SupportedCrop } from '@/version';
 
 export interface CameraScreenProps {
@@ -24,6 +32,17 @@ export interface CameraScreenProps {
   onClose: () => void;
   testID?: string;
 }
+
+const VIEWFINDER_SIZE = 232;
+const BRACKET_SIZE = 28;
+const BRACKET_THICKNESS = 2.5;
+const BRACKET_RADIUS = 16;
+const CLOSE_BTN_SIZE = 44;
+const SHUTTER_RING_SIZE = 74;
+const SHUTTER_RING_WIDTH = 3.5;
+const SHUTTER_DISC_SIZE = 58;
+const TIPS_PILL_HEIGHT = 38;
+const CONTROL_PILL_HEIGHT = 46;
 
 export function CameraScreen({
   crop = 'coffee',
@@ -38,29 +57,12 @@ export function CameraScreen({
   const [permission, requestPermission] = useCameraPermissions();
   const [showTips, setShowTips] = useState<boolean>(false);
   const [isCapturing, setIsCapturing] = useState<boolean>(false);
+  const [torchOn, setTorchOn] = useState<boolean>(false);
 
   const cameraRef = useRef<CameraView>(null);
 
-  // Framing guide pulse
-  const guidePulse = useSharedValue(0.7);
-  // Shutter flash effect
+  // Shutter flash effect (Spec 1.5: 0.85 -> 0 over 220 ms, skipped under reduced motion)
   const flashOpacity = useSharedValue(0);
-
-  useEffect(() => {
-    if (reduceMotion) {
-      guidePulse.value = 0.85;
-    } else {
-      guidePulse.value = withRepeat(
-        withSequence(withTiming(1.0, { duration: 1000 }), withTiming(0.65, { duration: 1000 })),
-        -1,
-        true,
-      );
-    }
-  }, [reduceMotion, guidePulse]);
-
-  const animatedGuideStyle = useAnimatedStyle(() => ({
-    opacity: guidePulse.value,
-  }));
 
   const animatedFlashStyle = useAnimatedStyle(() => ({
     opacity: flashOpacity.value,
@@ -73,10 +75,11 @@ export function CameraScreen({
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     if (!reduceMotion) {
-      flashOpacity.value = withSequence(
-        withTiming(0.8, { duration: 50 }),
-        withTiming(0, { duration: 150 }),
-      );
+      flashOpacity.value = 0.85;
+      flashOpacity.value = withTiming(0, {
+        duration: theme.motion.duration.shutterFlash,
+        easing: Easing.out(Easing.ease),
+      });
     }
 
     try {
@@ -118,6 +121,11 @@ export function CameraScreen({
     }
   };
 
+  const handleToggleTorch = () => {
+    void Haptics.selectionAsync();
+    setTorchOn((prev) => !prev);
+  };
+
   if (!permission || !permission.granted) {
     return (
       <SafeAreaView
@@ -126,8 +134,9 @@ export function CameraScreen({
       >
         <Text
           style={[
-            theme.typography.title2,
-            { color: theme.colors.textPrimary, textAlign: 'center', marginBottom: 12 },
+            theme.typography.screenTitle,
+            styles.permissionTitle,
+            { color: theme.colors.textPrimary },
           ]}
         >
           {t('camera.permissionTitle')}
@@ -135,7 +144,8 @@ export function CameraScreen({
         <Text
           style={[
             theme.typography.body,
-            { color: theme.colors.textSecondary, textAlign: 'center', marginBottom: 24 },
+            styles.permissionMessage,
+            { color: theme.colors.textSecondary },
           ]}
         >
           {t('camera.permissionMessage')}
@@ -144,14 +154,15 @@ export function CameraScreen({
           title={t('camera.grantPermission')}
           onPress={() => void requestPermission()}
           variant="primary"
-          size="lg"
+          size="footer"
+          fullWidth
           testID="camera-grant-permission-btn"
         />
-        <View style={{ marginTop: 12 }}>
+        <View style={styles.permissionCancel}>
           <Button
             title={t('common.cancel')}
             onPress={onClose}
-            variant="ghost"
+            variant="text"
             size="md"
             testID="camera-cancel-permission-btn"
           />
@@ -160,8 +171,12 @@ export function CameraScreen({
     );
   }
 
+  const cropBadgeLabel = `${t(`crops.${crop}`)} · ${t(`cropParts.${crop}`)}`;
+  const framingHint = t(`camera.framingHints.${crop}`);
+  const { overlay } = theme.colors;
+
   return (
-    <View style={styles.root} testID={testID}>
+    <View style={[styles.root, { backgroundColor: overlay.cameraBackground }]} testID={testID}>
       {/* Photo Tips Sheet */}
       <PhotoTipsSheet
         visible={showTips}
@@ -170,92 +185,229 @@ export function CameraScreen({
         testID="camera-photo-tips-sheet"
       />
 
-      {/* Camera Viewfinder */}
+      {/* Full-bleed Camera Viewfinder */}
       <CameraView
         ref={cameraRef}
         style={StyleSheet.absoluteFill}
         facing="back"
+        enableTorch={torchOn}
         testID="camera-view"
       />
 
-      {/* Shutter Flash Animation */}
-      <Animated.View style={[styles.flashOverlay, animatedFlashStyle]} pointerEvents="none" />
+      {/* Top & bottom scrim layers using overlay tokens (Spec 1.2 & 2.3) */}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <View
+          style={[styles.scrimTopOuter, { backgroundColor: overlay.cameraScrimTop, opacity: 0.45 }]}
+        />
+        <View style={[styles.scrimTopInner, { backgroundColor: overlay.cameraScrimTop }]} />
+        <View
+          style={[
+            styles.scrimBottomOuter,
+            { backgroundColor: overlay.cameraScrimBottom, opacity: 0.45 },
+          ]}
+        />
+        <View style={[styles.scrimBottomInner, { backgroundColor: overlay.cameraScrimBottom }]} />
+      </View>
+
+      {/* Shutter Flash Overlay */}
+      <Animated.View
+        style={[styles.flashOverlay, { backgroundColor: overlay.cameraFlash }, animatedFlashStyle]}
+        pointerEvents="none"
+        testID="camera-shutter-flash"
+      />
 
       {/* Viewfinder Overlays & Controls */}
-      <SafeAreaView style={styles.uiOverlay}>
-        {/* Top Bar */}
+      <SafeAreaView
+        style={[
+          styles.uiOverlay,
+          {
+            paddingTop: layoutSpacing.cameraOverlayTop,
+            paddingHorizontal: layoutSpacing.cameraOverlayHorizontal,
+            paddingBottom: layoutSpacing.cameraOverlayBottom,
+          },
+        ]}
+      >
+        {/* Top Bar: 44 dp round close + centred crop/part pill + right spacer */}
         <View style={styles.topBar}>
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t('common.close')}
-            style={styles.iconButton}
+            hitSlop={4}
+            style={[
+              styles.closeButton,
+              {
+                backgroundColor: overlay.cameraPill,
+                borderRadius: theme.radii.pill,
+              },
+            ]}
             testID="camera-close-btn"
           >
-            <Icon name="close" size={24} color="#FFFFFF" />
+            <Icon name="close" size={18} color={overlay.cameraForeground} />
           </Pressable>
 
-          <Badge label={t(`crops.${crop}`)} variant={crop} size="md" testID="camera-crop-badge" />
+          <View
+            style={[
+              styles.cropBadgePill,
+              {
+                backgroundColor: overlay.cameraPill,
+                borderRadius: theme.radii.pill,
+              },
+            ]}
+            accessibilityRole="text"
+            testID="camera-crop-badge"
+          >
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              style={[theme.typography.chipLabel, { color: overlay.cameraForeground }]}
+            >
+              {cropBadgeLabel}
+            </Text>
+          </View>
 
+          <View style={styles.topBarSpacer} />
+        </View>
+
+        {/* Central Viewfinder (232 dp, 4 white corner brackets) + Hint Pill */}
+        <View style={styles.centerContainer}>
+          <View style={styles.viewfinderBox} testID="camera-framing-guide">
+            <View style={[styles.cornerTL, { borderColor: overlay.cameraForeground }]} />
+            <View style={[styles.cornerTR, { borderColor: overlay.cameraForeground }]} />
+            <View style={[styles.cornerBL, { borderColor: overlay.cameraForeground }]} />
+            <View style={[styles.cornerBR, { borderColor: overlay.cameraForeground }]} />
+          </View>
+
+          <View
+            style={[
+              styles.hintPill,
+              {
+                backgroundColor: overlay.cameraPillHint,
+                borderRadius: theme.radii.pill,
+              },
+            ]}
+            testID="camera-framing-hint"
+          >
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              style={[
+                theme.typography.chipLabel,
+                styles.hintText,
+                { color: overlay.cameraForeground },
+              ]}
+            >
+              {framingHint}
+            </Text>
+          </View>
+        </View>
+
+        {/* Bottom Controls: Tips pill in lower thumb zone above Gallery / Shutter / Torch row */}
+        <View style={styles.bottomSection}>
           <Pressable
             onPress={() => setShowTips(true)}
             accessibilityRole="button"
-            accessibilityLabel={t('camera.tipsTitle')}
-            style={styles.iconButton}
+            accessibilityLabel={t('camera.viewTips')}
+            style={styles.tipsHitArea}
             testID="camera-tips-btn"
           >
-            <Icon name="lightbulb-on-outline" size={22} color="#FFFFFF" />
-          </Pressable>
-        </View>
-
-        {/* Central Framing Box */}
-        <View style={styles.centerContainer}>
-          <Animated.View
-            style={[
-              styles.framingBox,
-              { borderColor: theme.colors.crops[crop].accent },
-              animatedGuideStyle,
-            ]}
-            testID="camera-framing-guide"
-          >
-            {/* Guide Corner Accents */}
-            <View style={[styles.cornerTL, { borderColor: '#FFFFFF' }]} />
-            <View style={[styles.cornerTR, { borderColor: '#FFFFFF' }]} />
-            <View style={[styles.cornerBL, { borderColor: '#FFFFFF' }]} />
-            <View style={[styles.cornerBR, { borderColor: '#FFFFFF' }]} />
-          </Animated.View>
-
-          <Text style={styles.framingHintText}>{t('camera.framingHint')}</Text>
-        </View>
-
-        {/* Bottom Capture Bar */}
-        <View style={styles.bottomBar}>
-          {/* Gallery Picker Button */}
-          <Pressable
-            onPress={handlePickFromGallery}
-            accessibilityRole="button"
-            accessibilityLabel={t('camera.gallery')}
-            style={styles.galleryButton}
-            testID="camera-gallery-btn"
-          >
-            <Icon name="image-outline" size={24} color="#FFFFFF" />
-          </Pressable>
-
-          {/* Shutter Button */}
-          <Pressable
-            onPress={handleCapture}
-            accessibilityRole="button"
-            accessibilityLabel={t('camera.shutter')}
-            style={styles.shutterRing}
-            testID="camera-shutter-btn"
-          >
             <View
-              style={[styles.shutterCore, { backgroundColor: theme.colors.crops[crop].accent }]}
-            />
+              style={[
+                styles.tipsPill,
+                {
+                  backgroundColor: overlay.cameraPillHint,
+                  borderRadius: theme.radii.pill,
+                },
+              ]}
+            >
+              <Text
+                maxFontSizeMultiplier={fontScaleLimits.control}
+                style={[theme.typography.chipLabel, { color: overlay.cameraForeground }]}
+              >
+                {t('camera.viewTips')}
+              </Text>
+            </View>
           </Pressable>
 
-          {/* Spacer */}
-          <View style={styles.galleryButton} />
+          <View style={styles.bottomRow}>
+            {/* Gallery Picker Pill */}
+            <Pressable
+              onPress={handlePickFromGallery}
+              accessibilityRole="button"
+              accessibilityLabel={t('camera.gallery')}
+              style={styles.controlHitArea}
+              testID="camera-gallery-btn"
+            >
+              <View
+                style={[
+                  styles.controlPill,
+                  {
+                    backgroundColor: overlay.cameraPillControl,
+                    borderRadius: theme.radii.pill,
+                  },
+                ]}
+              >
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.control}
+                  style={[theme.typography.chipLabel, { color: overlay.cameraForeground }]}
+                >
+                  {t('camera.galleryShort')}
+                </Text>
+              </View>
+            </Pressable>
+
+            {/* Shutter Ring + White Disc + "Tomar foto" Label */}
+            <View style={styles.shutterColumn}>
+              <Pressable
+                onPress={handleCapture}
+                accessibilityRole="button"
+                accessibilityLabel={t('camera.takePhoto')}
+                style={[styles.shutterRing, { borderColor: overlay.cameraForeground }]}
+                testID="camera-shutter-btn"
+              >
+                <View style={[styles.shutterDisc, { backgroundColor: overlay.cameraForeground }]} />
+              </Pressable>
+              <Text
+                maxFontSizeMultiplier={fontScaleLimits.control}
+                style={[
+                  withFontFamily('body', fontWeights.semiBold),
+                  styles.shutterLabel,
+                  { color: overlay.cameraForeground },
+                ]}
+                testID="camera-shutter-label"
+              >
+                {t('camera.takePhoto')}
+              </Text>
+            </View>
+
+            {/* Torch Pill */}
+            <Pressable
+              onPress={handleToggleTorch}
+              accessibilityRole="button"
+              accessibilityLabel={
+                torchOn ? t('camera.torchDisableLabel') : t('camera.torchEnableLabel')
+              }
+              accessibilityState={{ selected: torchOn }}
+              style={styles.controlHitArea}
+              testID="camera-torch-btn"
+            >
+              <View
+                style={[
+                  styles.controlPill,
+                  {
+                    backgroundColor: overlay.cameraPillControl,
+                    borderRadius: theme.radii.pill,
+                  },
+                ]}
+              >
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.control}
+                  style={[theme.typography.chipLabel, { color: overlay.cameraForeground }]}
+                >
+                  {torchOn ? t('camera.torchOn') : t('camera.torchOff')}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
         </View>
       </SafeAreaView>
     </View>
@@ -265,7 +417,6 @@ export function CameraScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#000000',
   },
   permissionContainer: {
     flex: 1,
@@ -273,123 +424,187 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 32,
   },
-  uiOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'space-between',
+  permissionTitle: {
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  permissionMessage: {
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  permissionCancel: {
+    marginTop: 12,
+  },
+  scrimTopOuter: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '30%',
+  },
+  scrimTopInner: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '16%',
+  },
+  scrimBottomOuter: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '34%',
+  },
+  scrimBottomInner: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '20%',
   },
   flashOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#FFFFFF',
-    zIndex: 50,
+    zIndex: 30,
+  },
+  uiOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'space-between',
+    zIndex: 10,
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 8,
   },
-  iconButton: {
-    minWidth: 48,
-    minHeight: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  closeButton: {
+    width: CLOSE_BTN_SIZE,
+    height: CLOSE_BTN_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconText: {
-    fontSize: 20,
-    color: '#FFFFFF',
+  cropBadgePill: {
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  topBarSpacer: {
+    width: CLOSE_BTN_SIZE,
+    height: CLOSE_BTN_SIZE,
   },
   centerContainer: {
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 14,
   },
-  framingBox: {
-    width: 260,
-    height: 260,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderStyle: 'dashed',
+  viewfinderBox: {
+    width: VIEWFINDER_SIZE,
+    height: VIEWFINDER_SIZE,
     position: 'relative',
-    backgroundColor: 'transparent',
   },
   cornerTL: {
     position: 'absolute',
-    top: -2,
-    left: -2,
-    width: 24,
-    height: 24,
-    borderTopWidth: 4,
-    borderLeftWidth: 4,
-    borderTopLeftRadius: 18,
+    top: 0,
+    left: 0,
+    width: BRACKET_SIZE,
+    height: BRACKET_SIZE,
+    borderTopWidth: BRACKET_THICKNESS,
+    borderLeftWidth: BRACKET_THICKNESS,
+    borderTopLeftRadius: BRACKET_RADIUS,
   },
   cornerTR: {
     position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 24,
-    height: 24,
-    borderTopWidth: 4,
-    borderRightWidth: 4,
-    borderTopRightRadius: 18,
+    top: 0,
+    right: 0,
+    width: BRACKET_SIZE,
+    height: BRACKET_SIZE,
+    borderTopWidth: BRACKET_THICKNESS,
+    borderRightWidth: BRACKET_THICKNESS,
+    borderTopRightRadius: BRACKET_RADIUS,
   },
   cornerBL: {
     position: 'absolute',
-    bottom: -2,
-    left: -2,
-    width: 24,
-    height: 24,
-    borderBottomWidth: 4,
-    borderLeftWidth: 4,
-    borderBottomLeftRadius: 18,
+    bottom: 0,
+    left: 0,
+    width: BRACKET_SIZE,
+    height: BRACKET_SIZE,
+    borderBottomWidth: BRACKET_THICKNESS,
+    borderLeftWidth: BRACKET_THICKNESS,
+    borderBottomLeftRadius: BRACKET_RADIUS,
   },
   cornerBR: {
     position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 24,
-    height: 24,
-    borderBottomWidth: 4,
-    borderRightWidth: 4,
-    borderBottomRightRadius: 18,
+    bottom: 0,
+    right: 0,
+    width: BRACKET_SIZE,
+    height: BRACKET_SIZE,
+    borderBottomWidth: BRACKET_THICKNESS,
+    borderRightWidth: BRACKET_THICKNESS,
+    borderBottomRightRadius: BRACKET_RADIUS,
   },
-  framingHintText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 16,
+  hintPill: {
+    paddingVertical: 7,
+    paddingHorizontal: 16,
+    maxWidth: '90%',
+  },
+  hintText: {
     textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
-  bottomBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+  bottomSection: {
     alignItems: 'center',
-    paddingBottom: 24,
+    gap: 14,
   },
-  galleryButton: {
-    minWidth: 48,
+  tipsHitArea: {
     minHeight: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    minWidth: 48,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  tipsPill: {
+    height: TIPS_PILL_HEIGHT,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bottomRow: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+  controlHitArea: {
+    minHeight: 48,
+    minWidth: 78,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  controlPill: {
+    height: CONTROL_PILL_HEIGHT,
+    paddingHorizontal: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shutterColumn: {
+    alignItems: 'center',
+    gap: 5,
   },
   shutterRing: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    borderWidth: 4,
-    borderColor: '#FFFFFF',
+    width: SHUTTER_RING_SIZE,
+    height: SHUTTER_RING_SIZE,
+    borderRadius: SHUTTER_RING_SIZE / 2,
+    borderWidth: SHUTTER_RING_WIDTH,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  shutterCore: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+  shutterDisc: {
+    width: SHUTTER_DISC_SIZE,
+    height: SHUTTER_DISC_SIZE,
+    borderRadius: SHUTTER_DISC_SIZE / 2,
+  },
+  shutterLabel: {
+    fontSize: fontSizes.statusEyebrow,
+    lineHeight: lineHeights.statusEyebrow,
   },
 });
