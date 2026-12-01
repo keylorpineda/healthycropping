@@ -57,7 +57,7 @@ export function Skeleton({
           width,
           height,
           borderRadius: borderRadius ?? theme.radii.sm,
-          backgroundColor: theme.colors.borderStrong,
+          backgroundColor: theme.colors.hairline,
         },
         animatedStyle,
         style,

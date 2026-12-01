@@ -107,7 +107,7 @@ export function ProgressMeter({
               style={[
                 theme.typography.subhead,
                 withFontFamily('body', fontWeights.bold),
-                { color: theme.colors.textPrimary },
+                { color: barColor, fontVariant: ['tabular-nums'] },
               ]}
               testID={testID ? `${testID}-percentage` : 'progress-percentage'}
             >
@@ -122,8 +122,8 @@ export function ProgressMeter({
           styles.track,
           {
             height: barHeight,
-            borderRadius: theme.radii.full,
-            backgroundColor: theme.colors.borderSubtle,
+            borderRadius: theme.radii.pill,
+            backgroundColor: theme.colors.hairline,
           },
         ]}
       >
@@ -133,7 +133,7 @@ export function ProgressMeter({
             styles.fill,
             {
               backgroundColor: barColor,
-              borderRadius: theme.radii.full,
+              borderRadius: theme.radii.pill,
             },
             animatedBarStyle,
           ]}
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 5,
   },
   track: {
     width: '100%',
