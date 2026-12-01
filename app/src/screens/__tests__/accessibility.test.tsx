@@ -56,8 +56,8 @@ interface MockSQLiteModule {
 }
 
 const mockSQLite = SQLite as unknown as MockSQLiteModule;
-const INTERACTIVE_ROLES = new Set(['button', 'link', 'radio', 'checkbox', 'switch']);
-const TEXT_FALLBACK_ROLES = new Set(['button', 'link', 'radio']);
+const INTERACTIVE_ROLES = new Set(['button', 'link', 'radio', 'checkbox', 'switch', 'tab']);
+const TEXT_FALLBACK_ROLES = new Set(['button', 'link', 'radio', 'tab']);
 const SYMBOL_ONLY_REGEX = /^[\p{Extended_Pictographic}\p{S}\s←✕]+$/u;
 const MIN_TOUCH_SIZE = 48;
 

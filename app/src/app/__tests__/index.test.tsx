@@ -1,17 +1,24 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import i18n from '@/i18n';
 import { usePreferencesStore } from '@/stores/preferences';
 import { ThemeProvider } from '@/theme';
+import FarmsRoute from '../farms';
+import HistoryRoute from '../history';
 import IndexScreen from '../index';
+import SettingsRoute from '../settings';
+
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
+const mockBack = jest.fn();
 
 // Mock expo-router
 jest.mock('expo-router', () => ({
   useRouter: () => ({
-    push: jest.fn(),
-    replace: jest.fn(),
-    back: jest.fn(),
+    push: mockPush,
+    replace: mockReplace,
+    back: mockBack,
   }),
 }));
 
@@ -21,6 +28,7 @@ function renderWithTheme(ui: React.ReactElement) {
 
 describe('IndexScreen (App Entrypoint / Router Dispatcher)', () => {
   beforeEach(async () => {
+    jest.clearAllMocks();
     usePreferencesStore.getState().resetPreferences();
     usePreferencesStore.setState({ hydrated: true });
     await i18n.changeLanguage('es');
@@ -40,9 +48,14 @@ describe('IndexScreen (App Entrypoint / Router Dispatcher)', () => {
 
     expect(screen.getByTestId('home-screen')).toBeTruthy();
     expect(screen.getByTestId('home-title')).toHaveTextContent('HealthyCropping');
-    expect(screen.getByTestId('home-tagline')).toHaveTextContent(
-      'Diagnóstico de cultivos fuera de línea',
+    expect(screen.getByTestId('home-crop-selector-title')).toHaveTextContent(
+      '¿Qué cultivo vas a revisar?',
     );
+    expect(screen.getByTestId('home-scan-cta-btn')).toHaveTextContent(/Escanear hoja de café/);
+    expect(screen.getByTestId('home-scan-cta-btn').props.accessibilityLabel).toBe(
+      'Escanear hoja de café',
+    );
+    expect(screen.getByTestId('bottom-tab-bar')).toBeTruthy();
     expect(screen.getByTestId('home-disclaimer-box')).toHaveTextContent(
       /no reemplaza el criterio/i,
     );
@@ -54,7 +67,13 @@ describe('IndexScreen (App Entrypoint / Router Dispatcher)', () => {
     renderWithTheme(<IndexScreen />);
 
     expect(screen.getByTestId('home-title')).toHaveTextContent('HealthyCropping');
-    expect(screen.getByTestId('home-tagline')).toHaveTextContent('Offline crop diagnosis');
+    expect(screen.getByTestId('home-crop-selector-title')).toHaveTextContent(
+      'Which crop are you checking?',
+    );
+    expect(screen.getByTestId('home-scan-cta-btn')).toHaveTextContent(/Scan coffee leaf/);
+    expect(screen.getByTestId('home-scan-cta-btn').props.accessibilityLabel).toBe(
+      'Scan coffee leaf',
+    );
     expect(screen.getByTestId('home-disclaimer-box')).toHaveTextContent(
       /does not replace the judgment/i,
     );
@@ -66,5 +85,38 @@ describe('IndexScreen (App Entrypoint / Router Dispatcher)', () => {
 
     expect(screen.queryByTestId('onboarding-screen')).toBeNull();
     expect(screen.queryByTestId('home-screen')).toBeNull();
+  });
+
+  it('navigates between main tabs via router.replace from all 4 root routes', () => {
+    usePreferencesStore.getState().setHasCompletedOnboarding(true);
+
+    const home = renderWithTheme(<IndexScreen />);
+    fireEvent.press(screen.getByTestId('bottom-tab-bar-item-farms'));
+    expect(mockReplace).toHaveBeenCalledWith('/farms');
+    fireEvent.press(screen.getByTestId('bottom-tab-bar-item-history'));
+    expect(mockReplace).toHaveBeenCalledWith('/history');
+    fireEvent.press(screen.getByTestId('bottom-tab-bar-item-settings'));
+    expect(mockReplace).toHaveBeenCalledWith('/settings');
+    mockReplace.mockClear();
+    fireEvent.press(screen.getByTestId('bottom-tab-bar-item-home'));
+    expect(mockReplace).not.toHaveBeenCalled();
+    home.unmount();
+
+    const farms = renderWithTheme(<FarmsRoute />);
+    fireEvent.press(screen.getByTestId('bottom-tab-bar-item-home'));
+    expect(mockReplace).toHaveBeenCalledWith('/');
+    farms.unmount();
+
+    mockReplace.mockClear();
+    const history = renderWithTheme(<HistoryRoute />);
+    fireEvent.press(screen.getByTestId('bottom-tab-bar-item-settings'));
+    expect(mockReplace).toHaveBeenCalledWith('/settings');
+    history.unmount();
+
+    mockReplace.mockClear();
+    const settings = renderWithTheme(<SettingsRoute />);
+    fireEvent.press(screen.getByTestId('bottom-tab-bar-item-history'));
+    expect(mockReplace).toHaveBeenCalledWith('/history');
+    settings.unmount();
   });
 });
