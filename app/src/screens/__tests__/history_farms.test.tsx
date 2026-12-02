@@ -137,8 +137,12 @@ describe('History, ScanDetail, and Farms Screens', () => {
       );
 
       expect(screen.getByTestId('scan-detail-title')).toHaveTextContent('Detalle del diagnóstico');
-      expect(screen.getByTestId('scan-detail-disease-name')).toHaveTextContent(
-        'Roya del café (Hemileia vastatrix)',
+      expect(screen.getByTestId('scan-detail-crop-label')).toHaveTextContent('Café');
+      expect(screen.queryByText(/Sin conexión/i)).toBeNull();
+      expect(screen.queryByText(/· Local/i)).toBeNull();
+      expect(screen.getByTestId('scan-detail-disease-name')).toHaveTextContent('Roya del café');
+      expect(screen.getByTestId('scan-detail-scientific-name')).toHaveTextContent(
+        'Hemileia vastatrix',
       );
       expect(screen.getByTestId('scan-detail-location-text')).toHaveTextContent(
         'Sin finca asignada',
