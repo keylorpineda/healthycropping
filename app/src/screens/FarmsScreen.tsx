@@ -1,9 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppBar, Badge, Button, Card, Chip, EmptyState, Icon, Sheet } from '@/components/ui';
+import {
+  AppBar,
+  Button,
+  CROP_IMAGE_SOURCES,
+  Card,
+  Chip,
+  EmptyState,
+  Icon,
+  Sheet,
+} from '@/components/ui';
 import {
   farmsRepository,
   parsePlotLocation,
@@ -12,7 +22,7 @@ import {
   type Plot,
   type PlotLocationError,
 } from '@/db';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, fontWeights, layoutSpacing, useTheme, withFontFamily } from '@/theme';
 import { type SupportedCrop } from '@/version';
 
 import { MainTabBar, type MainTabKey } from './MainTabBar';
@@ -26,6 +36,10 @@ export interface FarmsScreenProps {
   testID?: string;
 }
 
+const PLOT_THUMB_SIZE = 44;
+const FAB_MIN_HEIGHT = 48;
+const LIST_BOTTOM_CLEARANCE = 96;
+
 export function FarmsScreen({
   onBack,
   onOpenPlot,
@@ -34,6 +48,8 @@ export function FarmsScreen({
 }: FarmsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
   const theme = useTheme();
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomInset = insets?.bottom ?? 0;
 
   const [farms, setFarms] = useState<Farm[]>([]);
   const [plotsByFarm, setPlotsByFarm] = useState<Record<string, Plot[]>>({});
@@ -68,6 +84,11 @@ export function FarmsScreen({
   useEffect(() => {
     loadFarmsAndPlots();
   }, []);
+
+  const totalPlots = useMemo(
+    () => Object.values(plotsByFarm).reduce((sum, list) => sum + list.length, 0),
+    [plotsByFarm],
+  );
 
   const handleCreateFarm = () => {
     if (!newFarmName.trim() || !newFarmRegion.trim()) return;
@@ -140,30 +161,42 @@ export function FarmsScreen({
     loadFarmsAndPlots();
   };
 
+  const nestedControlBg = theme.isDark ? theme.colors.background : theme.colors.surface;
+  const fabBottom = layoutSpacing.bottomBarHeight + bottomInset + theme.spacing.lg;
+
+  const inputStyle = [
+    theme.typography.body,
+    styles.input,
+    {
+      color: theme.colors.textPrimary,
+      backgroundColor: theme.colors.tonal,
+      borderColor: theme.colors.hairline,
+      borderRadius: theme.radii.button,
+    },
+  ];
+
   const renderFarmItem = ({ item }: { item: Farm }) => {
     const plots = plotsByFarm[item.id] || [];
 
     return (
-      <Card
-        variant="elevated"
-        style={[styles.farmCard, { borderColor: theme.colors.borderSubtle }]}
-        testID={`farm-card-${item.id}`}
-      >
+      <Card variant="tonal" style={styles.farmCard} testID={`farm-card-${item.id}`}>
         <View style={styles.farmHeader}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.farmHeaderText}>
             <Text
-              style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
+              maxFontSizeMultiplier={fontScaleLimits.heading}
+              style={[theme.typography.farmTitle, { color: theme.colors.textPrimary }]}
               testID={`farm-name-${item.id}`}
             >
               {item.name}
             </Text>
             <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
               style={[
-                theme.typography.caption,
-                { color: theme.colors.textSecondary, marginTop: 2 },
+                theme.typography.cardBody,
+                { color: theme.colors.textSecondary, marginTop: theme.spacing.xxs },
               ]}
             >
-              {`${item.region}${item.altitude_m ? ` • ${item.altitude_m} m s.n.m.` : ''}`}
+              {`${item.region}${item.altitude_m ? ` · ${item.altitude_m} m s.n.m.` : ''}`}
             </Text>
           </View>
 
@@ -182,18 +215,17 @@ export function FarmsScreen({
         <View style={styles.plotsSection}>
           <View style={styles.plotsSectionHeader}>
             <Text
-              style={[
-                theme.typography.subhead,
-                { color: theme.colors.textSecondary, fontWeight: '600' },
-              ]}
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              style={[theme.typography.chipLabel, { color: theme.colors.textSecondary }]}
             >
               {`${plots.length} ${t('farms.plotsCount')}`}
             </Text>
             <Button
               title={t('farms.addPlot')}
               onPress={() => handleOpenAddPlot(item)}
-              variant="outline"
+              variant="tonal"
               size="sm"
+              style={{ backgroundColor: nestedControlBg }}
               testID={`add-plot-btn-${item.id}`}
             />
           </View>
@@ -201,7 +233,13 @@ export function FarmsScreen({
           {plots.map((p) => (
             <View
               key={p.id}
-              style={[styles.plotRow, { borderBottomColor: theme.colors.borderSubtle }]}
+              style={[
+                styles.plotRow,
+                {
+                  borderTopWidth: layoutSpacing.hairlineWidth,
+                  borderTopColor: theme.colors.hairline,
+                },
+              ]}
               testID={`plot-row-${p.id}`}
             >
               <Pressable
@@ -209,32 +247,81 @@ export function FarmsScreen({
                 disabled={!onOpenPlot}
                 accessibilityRole={onOpenPlot ? 'button' : undefined}
                 accessibilityHint={onOpenPlot ? t('farms.openPlotHint') : undefined}
-                style={styles.plotInfoCol}
+                android_ripple={onOpenPlot ? { color: theme.colors.hairline } : undefined}
+                style={styles.plotInfoRow}
                 testID={`open-plot-${p.id}`}
               >
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Badge label={t(`crops.${p.crop}`)} variant={p.crop} size="sm" />
+                <View
+                  style={[
+                    styles.plotThumbWrap,
+                    {
+                      borderRadius: theme.radii.thumbSm,
+                      backgroundColor: nestedControlBg,
+                    },
+                  ]}
+                >
+                  <Image
+                    source={CROP_IMAGE_SOURCES[p.crop]}
+                    style={styles.plotThumb}
+                    contentFit="cover"
+                    accessible={false}
+                  />
+                </View>
+
+                <View style={styles.plotTextCol}>
                   <Text
-                    style={[
-                      theme.typography.bodyBold,
-                      { color: theme.colors.textPrimary, marginLeft: 8 },
-                    ]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={fontScaleLimits.body}
+                    style={[theme.typography.itemTitle, { color: theme.colors.textPrimary }]}
                     testID={`plot-name-${p.id}`}
                   >
                     {p.name}
                   </Text>
+                  <View style={styles.plotMetaRow}>
+                    <Text
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={fontScaleLimits.control}
+                      style={[
+                        theme.typography.eyebrow,
+                        withFontFamily('body', fontWeights.regular),
+                        { color: theme.colors.textSecondary },
+                      ]}
+                    >
+                      {t(`crops.${p.crop}`)}
+                    </Text>
+                    {p.area_ha !== null && (
+                      <>
+                        <Text
+                          importantForAccessibility="no"
+                          accessible={false}
+                          style={[
+                            theme.typography.eyebrow,
+                            withFontFamily('body', fontWeights.regular),
+                            { color: theme.colors.textSecondary },
+                          ]}
+                        >
+                          {' · '}
+                        </Text>
+                        <Text
+                          numberOfLines={1}
+                          maxFontSizeMultiplier={fontScaleLimits.control}
+                          style={[
+                            theme.typography.eyebrow,
+                            withFontFamily('body', fontWeights.regular),
+                            { color: theme.colors.textSecondary },
+                          ]}
+                          testID={`plot-area-${p.id}`}
+                        >
+                          {`${p.area_ha} ha`}
+                        </Text>
+                      </>
+                    )}
+                  </View>
                 </View>
-                {p.area_ha !== null && (
-                  <Text
-                    style={[
-                      theme.typography.caption,
-                      { color: theme.colors.textTertiary, marginTop: 2 },
-                    ]}
-                    testID={`plot-area-${p.id}`}
-                  >
-                    {`${p.area_ha} ha`}
-                  </Text>
-                )}
+
+                {onOpenPlot ? (
+                  <Icon name="chevron-right" size={18} color={theme.colors.textTertiary} />
+                ) : null}
               </Pressable>
 
               <Pressable
@@ -268,9 +355,11 @@ export function FarmsScreen({
       >
         <View style={styles.sheetForm}>
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.control}
             style={[
-              theme.typography.caption,
-              { fontWeight: '700', color: theme.colors.textSecondary, marginBottom: 4 },
+              theme.typography.eyebrow,
+              styles.fieldLabel,
+              { color: theme.colors.textSecondary },
             ]}
           >
             {t('farms.farmName')}
@@ -281,26 +370,16 @@ export function FarmsScreen({
             accessibilityLabel={t('farms.farmName')}
             placeholder="e.g. Finca El Cafetal"
             placeholderTextColor={theme.colors.textTertiary}
-            style={[
-              styles.input,
-              {
-                color: theme.colors.textPrimary,
-                backgroundColor: theme.colors.surfaceSubtle,
-                borderColor: theme.colors.controlBorder,
-              },
-            ]}
+            style={inputStyle}
             testID="new-farm-name-input"
           />
 
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.control}
             style={[
-              theme.typography.caption,
-              {
-                fontWeight: '700',
-                color: theme.colors.textSecondary,
-                marginTop: 12,
-                marginBottom: 4,
-              },
+              theme.typography.eyebrow,
+              styles.fieldLabelSpaced,
+              { color: theme.colors.textSecondary },
             ]}
           >
             {t('farms.region')}
@@ -311,26 +390,16 @@ export function FarmsScreen({
             accessibilityLabel={t('farms.region')}
             placeholder="e.g. Tarrazú, San José"
             placeholderTextColor={theme.colors.textTertiary}
-            style={[
-              styles.input,
-              {
-                color: theme.colors.textPrimary,
-                backgroundColor: theme.colors.surfaceSubtle,
-                borderColor: theme.colors.controlBorder,
-              },
-            ]}
+            style={inputStyle}
             testID="new-farm-region-input"
           />
 
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.control}
             style={[
-              theme.typography.caption,
-              {
-                fontWeight: '700',
-                color: theme.colors.textSecondary,
-                marginTop: 12,
-                marginBottom: 4,
-              },
+              theme.typography.eyebrow,
+              styles.fieldLabelSpaced,
+              { color: theme.colors.textSecondary },
             ]}
           >
             {t('farms.altitude')}
@@ -342,23 +411,16 @@ export function FarmsScreen({
             placeholder="e.g. 1500"
             keyboardType="numeric"
             placeholderTextColor={theme.colors.textTertiary}
-            style={[
-              styles.input,
-              {
-                color: theme.colors.textPrimary,
-                backgroundColor: theme.colors.surfaceSubtle,
-                borderColor: theme.colors.controlBorder,
-              },
-            ]}
+            style={inputStyle}
             testID="new-farm-altitude-input"
           />
 
-          <View style={{ marginTop: 20 }}>
+          <View style={styles.sheetSubmit}>
             <Button
               title={t('farms.save')}
               onPress={handleCreateFarm}
               variant="primary"
-              size="lg"
+              size="footer"
               fullWidth
               testID="submit-new-farm-btn"
             />
@@ -375,9 +437,11 @@ export function FarmsScreen({
       >
         <View style={styles.sheetForm}>
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.control}
             style={[
-              theme.typography.caption,
-              { fontWeight: '700', color: theme.colors.textSecondary, marginBottom: 4 },
+              theme.typography.eyebrow,
+              styles.fieldLabel,
+              { color: theme.colors.textSecondary },
             ]}
           >
             {t('farms.plotName')}
@@ -388,31 +452,21 @@ export function FarmsScreen({
             accessibilityLabel={t('farms.plotName')}
             placeholder="e.g. Lote Las Nubes"
             placeholderTextColor={theme.colors.textTertiary}
-            style={[
-              styles.input,
-              {
-                color: theme.colors.textPrimary,
-                backgroundColor: theme.colors.surfaceSubtle,
-                borderColor: theme.colors.controlBorder,
-              },
-            ]}
+            style={inputStyle}
             testID="new-plot-name-input"
           />
 
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.control}
             style={[
-              theme.typography.caption,
-              {
-                fontWeight: '700',
-                color: theme.colors.textSecondary,
-                marginTop: 12,
-                marginBottom: 8,
-              },
+              theme.typography.eyebrow,
+              styles.fieldLabelCrop,
+              { color: theme.colors.textSecondary },
             ]}
           >
             {t('farms.selectCrop')}
           </Text>
-          <View style={{ flexDirection: 'row', marginBottom: 12 }}>
+          <View style={styles.cropChipsRow}>
             <Chip
               label={t('crops.coffee')}
               crop="coffee"
@@ -420,7 +474,6 @@ export function FarmsScreen({
               onPress={() => setNewPlotCrop('coffee')}
               testID="plot-crop-coffee"
             />
-            <View style={{ width: 8 }} />
             <Chip
               label={t('crops.cacao')}
               crop="cacao"
@@ -428,7 +481,6 @@ export function FarmsScreen({
               onPress={() => setNewPlotCrop('cacao')}
               testID="plot-crop-cacao"
             />
-            <View style={{ width: 8 }} />
             <Chip
               label={t('crops.banana')}
               crop="banana"
@@ -439,9 +491,11 @@ export function FarmsScreen({
           </View>
 
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.control}
             style={[
-              theme.typography.caption,
-              { fontWeight: '700', color: theme.colors.textSecondary, marginBottom: 4 },
+              theme.typography.eyebrow,
+              styles.fieldLabel,
+              { color: theme.colors.textSecondary },
             ]}
           >
             {t('farms.areaHa')}
@@ -453,14 +507,7 @@ export function FarmsScreen({
             placeholder="e.g. 2.5"
             keyboardType="decimal-pad"
             placeholderTextColor={theme.colors.textTertiary}
-            style={[
-              styles.input,
-              {
-                color: theme.colors.textPrimary,
-                backgroundColor: theme.colors.surfaceSubtle,
-                borderColor: theme.colors.controlBorder,
-              },
-            ]}
+            style={inputStyle}
             testID="new-plot-area-input"
           />
 
@@ -473,14 +520,11 @@ export function FarmsScreen({
             ).map(([field, value, setValue, placeholder]) => (
               <View key={field} style={styles.locationField}>
                 <Text
+                  maxFontSizeMultiplier={fontScaleLimits.control}
                   style={[
-                    theme.typography.caption,
-                    {
-                      fontWeight: '700',
-                      color: theme.colors.textSecondary,
-                      marginTop: 12,
-                      marginBottom: 4,
-                    },
+                    theme.typography.eyebrow,
+                    styles.fieldLabelSpaced,
+                    { color: theme.colors.textSecondary },
                   ]}
                 >
                   {t(`farms.${field}`)}
@@ -495,27 +539,21 @@ export function FarmsScreen({
                   placeholder={placeholder}
                   keyboardType="numbers-and-punctuation"
                   placeholderTextColor={theme.colors.textTertiary}
-                  style={[
-                    styles.input,
-                    {
-                      color: theme.colors.textPrimary,
-                      backgroundColor: theme.colors.surfaceSubtle,
-                      borderColor: theme.colors.controlBorder,
-                    },
-                  ]}
+                  style={inputStyle}
                   testID={`new-plot-${field}-input`}
                 />
               </View>
             ))}
           </View>
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
             style={[
               theme.typography.caption,
+              styles.locationHint,
               {
                 color: plotLocationError
-                  ? theme.colors.status.actNow.main
-                  : theme.colors.textTertiary,
-                marginTop: 4,
+                  ? theme.colors.status.act.main
+                  : theme.colors.textSecondary,
               },
             ]}
             accessibilityLiveRegion={plotLocationError ? 'polite' : 'none'}
@@ -524,12 +562,12 @@ export function FarmsScreen({
             {t(plotLocationError ? `farms.${plotLocationError}` : 'farms.locationHint')}
           </Text>
 
-          <View style={{ marginTop: 20 }}>
+          <View style={styles.sheetSubmit}>
             <Button
               title={t('farms.save')}
               onPress={handleCreatePlot}
               variant="primary"
-              size="lg"
+              size="footer"
               fullWidth
               testID="submit-new-plot-btn"
             />
@@ -544,15 +582,19 @@ export function FarmsScreen({
         onBack={onBack}
         backTestID="farms-back-btn"
         actions={
-          <Button
-            title={t('farms.addFarm')}
-            onPress={() => setIsAddFarmVisible(true)}
-            variant="primary"
-            size="sm"
-            icon={<Icon name="plus" size={18} color={theme.colors.onPrimary} />}
-            style={{ marginRight: theme.spacing.sm }}
-            testID="header-add-farm-btn"
-          />
+          farms.length > 0 ? (
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              style={[
+                theme.typography.chipLabel,
+                styles.summaryCount,
+                { color: theme.colors.textSecondary, marginRight: theme.spacing.sm },
+              ]}
+              testID="farms-summary-count"
+            >
+              {`${t('farms.farmsTotal', { count: farms.length })} · ${t('farms.plotsTotal', { count: totalPlots })}`}
+            </Text>
+          ) : undefined
         }
       />
 
@@ -561,9 +603,17 @@ export function FarmsScreen({
         data={farms}
         keyExtractor={(item) => item.id}
         renderItem={renderFarmItem}
-        contentContainerStyle={styles.listContent}
+        style={styles.list}
+        contentContainerStyle={[
+          styles.listContent,
+          {
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+            paddingBottom: LIST_BOTTOM_CLEARANCE,
+          },
+        ]}
+        testID="farms-list"
         ListEmptyComponent={
-          <Card variant="outlined" style={styles.emptyContainer}>
+          <Card variant="tonal" style={styles.emptyContainer}>
             <EmptyState
               title={t('farms.noFarms')}
               description={t('farms.noFarmsDescription')}
@@ -575,6 +625,37 @@ export function FarmsScreen({
         }
       />
 
+      {/* Floating New Farm Button positioned bottom-right above the tab bar */}
+      <Pressable
+        onPress={() => setIsAddFarmVisible(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t('farms.addFarm')}
+        android_ripple={{ color: theme.colors.overlay.onPrimaryRipple }}
+        style={[
+          styles.fab,
+          {
+            bottom: fabBottom,
+            right: layoutSpacing.screenHorizontal,
+            backgroundColor: theme.colors.primary,
+            borderRadius: theme.radii.pill,
+          },
+          theme.elevation.brandAction,
+        ]}
+        testID="header-add-farm-btn"
+      >
+        <Icon name="plus" size={18} color={theme.colors.onPrimary} />
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.control}
+          style={[
+            theme.typography.compactAction,
+            withFontFamily('body', fontWeights.semiBold),
+            { color: theme.colors.onPrimary },
+          ]}
+        >
+          {t('farms.addFarm')}
+        </Text>
+      </Pressable>
+
       <MainTabBar activeTab="farms" onSelectTab={onSelectTab} />
     </SafeAreaView>
   );
@@ -584,18 +665,26 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  list: {
+    flex: 1,
+  },
   listContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 32,
+    paddingTop: 8,
+  },
+  summaryCount: {
+    fontVariant: ['tabular-nums'],
   },
   farmCard: {
-    marginBottom: 16,
-    padding: 16,
+    marginBottom: 15,
   },
   farmHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 12,
+    marginBottom: 10,
+  },
+  farmHeaderText: {
+    flex: 1,
+    minWidth: 0,
   },
   iconButton: {
     minWidth: 48,
@@ -605,25 +694,45 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   plotsSection: {
-    marginTop: 4,
+    marginTop: 2,
   },
   plotsSectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: 8,
+    paddingBottom: 10,
   },
   plotRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 10,
-    borderBottomWidth: 1,
   },
-  plotInfoCol: {
+  plotInfoRow: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     minHeight: 48,
-    justifyContent: 'center',
+    gap: 12,
+  },
+  plotThumbWrap: {
+    width: PLOT_THUMB_SIZE,
+    height: PLOT_THUMB_SIZE,
+    overflow: 'hidden',
+    flexShrink: 0,
+  },
+  plotThumb: {
+    width: '100%',
+    height: '100%',
+  },
+  plotTextCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  plotMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 2,
   },
   smallDeleteBtn: {
     minWidth: 48,
@@ -631,8 +740,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  fab: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: FAB_MIN_HEIGHT,
+    minWidth: FAB_MIN_HEIGHT,
+    paddingHorizontal: 18,
+    gap: 8,
+  },
   sheetForm: {
-    paddingVertical: 12,
+    paddingVertical: 8,
+  },
+  fieldLabel: {
+    marginBottom: 4,
+  },
+  fieldLabelSpaced: {
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  fieldLabelCrop: {
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  cropChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
   },
   locationRow: {
     flexDirection: 'row',
@@ -641,17 +777,20 @@ const styles = StyleSheet.create({
   locationField: {
     flex: 1,
   },
+  locationHint: {
+    marginTop: 6,
+  },
+  sheetSubmit: {
+    marginTop: 20,
+  },
   input: {
     minHeight: 48,
     paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: layoutSpacing.hairlineWidth,
     paddingHorizontal: 12,
-    fontSize: 16,
   },
   emptyContainer: {
-    marginTop: 24,
-    padding: 16,
+    marginTop: 20,
     alignItems: 'center',
   },
 });
