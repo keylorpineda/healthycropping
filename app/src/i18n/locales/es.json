@@ -225,7 +225,22 @@
     "scanLocationDescription": "Guarda dónde se tomó cada foto para ubicar focos de enfermedad en el mapa del lote. Solo se guarda el punto, nunca la foto con sus metadatos.",
     "scanLocationOff": "Desactivada",
     "scanLocationOn": "Activada",
-    "scanLocationDenied": "Sin permiso de ubicación. Puede darlo en los ajustes de Android."
+    "scanLocationDenied": "Sin permiso de ubicación. Puede darlo en los ajustes de Android.",
+    "diagnostics": {
+      "title": "Diagnóstico",
+      "description": "Registro técnico guardado en este teléfono. No incluye fotos, nombres ni ubicaciones y solo se comparte si usted lo exporta.",
+      "record": "Registrar diagnóstico",
+      "export": "Exportar registros",
+      "delete": "Borrar registros",
+      "deleteConfirmTitle": "¿Borrar registros?",
+      "deleteBody": "Se borrarán los registros de diagnóstico guardados en este teléfono.",
+      "deleted": "Registros borrados.",
+      "result": {
+        "empty": "Todavía no hay registros para exportar.",
+        "unavailable": "Compartir no está disponible en este dispositivo.",
+        "error": "No se pudieron exportar los registros."
+      }
+    }
   },
   "history": {
     "title": "Historial",

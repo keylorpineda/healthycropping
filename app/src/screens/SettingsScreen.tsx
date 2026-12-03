@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,6 +16,7 @@ import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 import { APP_VERSION } from '@/version';
 
 import { confirmSignOut } from './confirmSignOut';
+import { DiagnosticsCard } from './DiagnosticsCard';
 import { MainTabBar, type MainTabKey } from './MainTabBar';
 
 export interface SettingsScreenProps {
@@ -30,6 +31,7 @@ export interface SettingsScreenProps {
 
 const LOGO_BOX_SIZE = 34;
 const LOGO_MARK_SIZE = 19;
+const DIAGNOSTICS_REVEAL_TAPS = 5;
 
 function formatInstalledModelsSize(): string | null {
   const totalBytes = Object.values(MODEL_REGISTRIES).reduce(
@@ -70,6 +72,8 @@ export function SettingsScreen({
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [scanLocation, setScanLocation] = useState<boolean>(false);
   const [locationDenied, setLocationDenied] = useState<boolean>(false);
+  const [versionTaps, setVersionTaps] = useState<number>(0);
+  const diagnosticsVisible = versionTaps >= DIAGNOSTICS_REVEAL_TAPS;
 
   const installedSize = useMemo(() => formatInstalledModelsSize(), []);
 
@@ -435,12 +439,18 @@ export function SettingsScreen({
                 {`${t('settings.author')}: Keylor Pineda (@keylorpineda)`}
               </Text>
             </View>
-            <Badge
-              label={`v${APP_VERSION}`}
-              variant="neutral"
-              size="sm"
-              style={{ backgroundColor: nestedControlBg }}
-            />
+            <Pressable
+              accessible={false}
+              onPress={() => setVersionTaps((count) => count + 1)}
+              testID="settings-version-row"
+            >
+              <Badge
+                label={`v${APP_VERSION}`}
+                variant="neutral"
+                size="sm"
+                style={{ backgroundColor: nestedControlBg }}
+              />
+            </Pressable>
           </View>
 
           <Divider style={styles.sectionDivider} />
@@ -523,6 +533,8 @@ export function SettingsScreen({
             </View>
           ) : null}
         </Card>
+
+        {diagnosticsVisible ? <DiagnosticsCard /> : null}
 
         {/* Mandatory Agronomic Disclaimer */}
         <Card variant="tonal" testID="settings-disclaimer-box">
