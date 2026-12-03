@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PhotoTipsSheet } from '@/components/camera/PhotoTipsSheet';
 import { Button, Icon } from '@/components/ui';
+import { diag } from '@/diagnostics';
 import {
   fontScaleLimits,
   fontSizes,
@@ -60,6 +61,17 @@ export function CameraScreen({
   const [torchOn, setTorchOn] = useState<boolean>(false);
 
   const cameraRef = useRef<CameraView>(null);
+  const openedLoggedRef = useRef(false);
+
+  useEffect(() => {
+    if (!openedLoggedRef.current) {
+      openedLoggedRef.current = true;
+      diag.event('camera_open', {
+        crop,
+        permission_granted: Boolean(permission?.granted),
+      });
+    }
+  }, [crop, permission?.granted]);
 
   // Shutter flash effect (Spec 1.5: 0.85 -> 0 over 220 ms, skipped under reduced motion)
   const flashOpacity = useSharedValue(0);
@@ -68,9 +80,20 @@ export function CameraScreen({
     opacity: flashOpacity.value,
   }));
 
+  const handleRequestPermission = async () => {
+    const startMs = Date.now();
+    const res = await requestPermission();
+    diag.event('camera_permission_request', {
+      crop,
+      granted: Boolean(res?.granted),
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
+  };
+
   const handleCapture = async () => {
     if (isCapturing) return;
     setIsCapturing(true);
+    const startMs = Date.now();
 
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
@@ -90,13 +113,34 @@ export function CameraScreen({
         });
 
         if (photo?.uri) {
+          diag.event('camera_capture', {
+            crop,
+            source: 'camera',
+            ok: true,
+            torch_on: torchOn,
+            duration_ms: Math.max(0, Date.now() - startMs),
+          });
           onPhotoCaptured(photo.uri);
           return;
         }
       }
       // Fallback for mock/test environments
+      diag.event('camera_capture', {
+        crop,
+        source: 'camera',
+        ok: true,
+        fallback: true,
+        torch_on: torchOn,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
       onPhotoCaptured('file:///mock/captured_photo.jpg');
-    } catch {
+    } catch (error) {
+      diag.error('camera_capture_error', error, {
+        crop,
+        source: 'camera',
+        torch_on: torchOn,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
       onPhotoCaptured('file:///mock/captured_photo.jpg');
     } finally {
       setIsCapturing(false);
@@ -105,12 +149,21 @@ export function CameraScreen({
 
   const handlePickFromGallery = async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const startMs = Date.now();
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.95,
+    });
+
+    diag.event('camera_capture', {
+      crop,
+      source: 'gallery',
+      canceled: result.canceled,
+      ok: !result.canceled && Boolean(result.assets?.[0]?.uri),
+      duration_ms: Math.max(0, Date.now() - startMs),
     });
 
     if (!result.canceled && result.assets && result.assets.length > 0) {
@@ -152,7 +205,7 @@ export function CameraScreen({
         </Text>
         <Button
           title={t('camera.grantPermission')}
-          onPress={() => void requestPermission()}
+          onPress={() => void handleRequestPermission()}
           variant="primary"
           size="footer"
           fullWidth

@@ -1,3 +1,4 @@
+import { diag } from '@/diagnostics';
 import { getIdToken } from './auth';
 
 /**
@@ -58,6 +59,11 @@ async function toApiError(response: Response): Promise<ApiError> {
   }
 }
 
+function endpointForDiagnostics(path: string): string {
+  const withoutQuery = path.split(/[?#]/)[0] ?? path;
+  return withoutQuery.startsWith('/') ? withoutQuery : `/${withoutQuery}`;
+}
+
 export function createApiClient({
   baseUrl,
   getToken,
@@ -98,23 +104,80 @@ export function createApiClient({
     isConfigured: root !== null,
 
     async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+      const method = options.method ?? 'GET';
+      const endpoint = endpointForDiagnostics(path);
+      const startMs = Date.now();
+      let retries = 0;
+
       if (!root) {
+        diag.warn('http_request', {
+          method,
+          endpoint,
+          http_status: 0,
+          retries: 0,
+          ok: false,
+          error_type: 'not-configured',
+          duration_ms: 0,
+        });
         throw new ApiError(0, 'not-configured');
       }
-      const token = await getToken();
-      let response = await send(path, options, token);
 
-      // An ID token can expire between the SDK refresh and the request; retry once.
-      if (response.status === 401 && token) {
-        const refreshed = await getToken(true);
-        if (refreshed && refreshed !== token) {
-          response = await send(path, options, refreshed);
+      let response: Response;
+      try {
+        const token = await getToken();
+        response = await send(path, options, token);
+
+        // An ID token can expire between the SDK refresh and the request; retry once.
+        if (response.status === 401 && token) {
+          const refreshed = await getToken(true);
+          if (refreshed && refreshed !== token) {
+            retries = 1;
+            response = await send(path, options, refreshed);
+          }
         }
+      } catch (error) {
+        const errorType =
+          error instanceof ApiError
+            ? error.code
+            : error instanceof Error
+              ? error.name
+              : 'transport_error';
+        diag.warn('http_request', {
+          method,
+          endpoint,
+          http_status: 0,
+          retries,
+          ok: false,
+          error_type: errorType,
+          duration_ms: Math.max(0, Date.now() - startMs),
+        });
+        throw error;
       }
 
       if (!response.ok) {
-        throw await toApiError(response);
+        const apiError = await toApiError(response);
+        const logFn = response.status >= 500 ? diag.error.bind(diag) : diag.warn.bind(diag);
+        logFn('http_request', {
+          method,
+          endpoint,
+          http_status: response.status,
+          retries,
+          ok: false,
+          error_type: apiError.code,
+          duration_ms: Math.max(0, Date.now() - startMs),
+        });
+        throw apiError;
       }
+
+      diag.event('http_request', {
+        method,
+        endpoint,
+        http_status: response.status,
+        retries,
+        ok: true,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
+
       if (response.status === 204) {
         return undefined as T;
       }

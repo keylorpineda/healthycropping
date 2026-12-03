@@ -1,8 +1,14 @@
 import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tflite';
 
+import { diag } from '@/diagnostics';
 import { type SupportedCrop } from '@/version';
 import { preprocessImageUri } from './preprocess';
-import { getCropRegistry, getModelResourceName, getSeverityForClass } from './registry';
+import {
+  getCropRegistry,
+  getModelResourceName,
+  getModelVersion,
+  getSeverityForClass,
+} from './registry';
 import { type InferencePrediction, type ModelRegistry } from './types';
 
 export interface TfliteRunner {
@@ -121,17 +127,60 @@ export function loadCropModel(
   crop: SupportedCrop,
   load: typeof loadTensorflowModel = loadTensorflowModel,
 ): Promise<TensorflowModel> {
+  const registry = getCropRegistry(crop);
+  const modelVersion = getModelVersion(crop);
+  const modelSha256 = typeof registry.model_sha256 === 'string' ? registry.model_sha256 : null;
+
   const cached = loadedModels.get(crop);
-  if (cached) return cached;
-  const loading = load(getModelSource(getCropRegistry(crop)));
+  if (cached) {
+    diag.event('model_loaded', {
+      crop,
+      model_version: modelVersion,
+      model_sha256: modelSha256,
+      cache_hit: true,
+      duration_ms: 0,
+    });
+    return cached;
+  }
+
+  const loadStart = Date.now();
+  const loading = load(getModelSource(registry));
   loadedModels.set(crop, loading);
-  loading.catch(() => loadedModels.delete(crop));
+  loading.then(
+    () => {
+      diag.event('model_loaded', {
+        crop,
+        model_version: modelVersion,
+        model_sha256: modelSha256,
+        cache_hit: false,
+        duration_ms: Math.max(0, Date.now() - loadStart),
+      });
+    },
+    (error: unknown) => {
+      loadedModels.delete(crop);
+      diag.error('model_load_error', error, {
+        crop,
+        model_version: modelVersion,
+        model_sha256: modelSha256,
+        duration_ms: Math.max(0, Date.now() - loadStart),
+      });
+    },
+  );
   return loading;
 }
 
 /** Test-only: forget loaded models. */
 export function resetLoadedModelsForTests(): void {
   loadedModels.clear();
+}
+
+function top3Probabilities(
+  probabilities: Record<string, number>,
+): Array<{ label: string; prob: number }> {
+  return Object.entries(probabilities)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([label, prob]) => ({ label, prob }));
 }
 
 /**
@@ -145,34 +194,68 @@ export async function runInference(
   const registry = getCropRegistry(crop);
   const startTime = Date.now();
 
-  // 1. Preprocess image
-  const inputTensor = await preprocessImageUri(
-    imageUri,
-    registry.input.width,
-    registry.input.height,
-    registry.normalization,
-  );
+  try {
+    // 1. Preprocess image
+    const preprocessStart = Date.now();
+    const inputTensor = await preprocessImageUri(
+      imageUri,
+      registry.input.width,
+      registry.input.height,
+      registry.normalization,
+    );
+    const preprocessMs = Math.max(0, Date.now() - preprocessStart);
 
-  let rawOutput: Float32Array | number[];
-  let modelRunMs: number;
+    let rawOutput: Float32Array | number[];
+    let modelRunMs: number;
+    let modelLoadMs = 0;
 
-  if (runner) {
-    const runStart = Date.now();
-    rawOutput = await runner.run(inputTensor);
-    modelRunMs = Date.now() - runStart;
-  } else {
-    const model = await loadCropModel(crop);
+    if (runner) {
+      const runStart = Date.now();
+      rawOutput = await runner.run(inputTensor);
+      modelRunMs = Date.now() - runStart;
+    } else {
+      const loadStart = Date.now();
+      const model = await loadCropModel(crop);
+      modelLoadMs = Math.max(0, Date.now() - loadStart);
 
-    const runStart = Date.now();
-    const results = await model.run([inputTensor]);
-    modelRunMs = Date.now() - runStart;
-    const firstOutput = results[0];
-    if (!firstOutput) {
-      throw new Error('TFLite model did not return any output tensors');
+      const runStart = Date.now();
+      const results = await model.run([inputTensor]);
+      modelRunMs = Date.now() - runStart;
+      const firstOutput = results[0];
+      if (!firstOutput) {
+        throw new Error('TFLite model did not return any output tensors');
+      }
+      rawOutput = firstOutput as Float32Array;
     }
-    rawOutput = firstOutput as Float32Array;
-  }
 
-  const elapsedMs = Date.now() - startTime;
-  return { ...evaluatePrediction(crop, rawOutput, elapsedMs), modelRunMs: Math.round(modelRunMs) };
+    const elapsedMs = Date.now() - startTime;
+    const prediction: InferencePrediction = {
+      ...evaluatePrediction(crop, rawOutput, elapsedMs),
+      modelRunMs: Math.round(modelRunMs),
+    };
+
+    diag.event('ml_inference', {
+      crop,
+      model_version: getModelVersion(crop),
+      preprocess_ms: preprocessMs,
+      model_load_ms: modelLoadMs,
+      model_run_ms: prediction.modelRunMs ?? 0,
+      duration_ms: prediction.inferenceTimeMs,
+      predicted_class: prediction.predictedClass,
+      severity: prediction.severity,
+      confidence: prediction.confidence,
+      threshold: prediction.threshold,
+      abstained: prediction.isLowConfidence,
+      top3: top3Probabilities(prediction.probabilities),
+      custom_runner: Boolean(runner),
+    });
+
+    return prediction;
+  } catch (error) {
+    diag.error('ml_inference_error', error, {
+      crop,
+      duration_ms: Math.max(0, Date.now() - startTime),
+    });
+    throw error;
+  }
 }
