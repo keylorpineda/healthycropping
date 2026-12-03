@@ -10,9 +10,9 @@ import {
   type NdviMonth,
   type UsePlotNdviOptions,
 } from '@/services/ndvi';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
-import { barFraction, summarizeVigor, type VigorLevel, type VigorTrend } from './vigor';
+import { barFraction, summarizeVigor, vigorLevel, type VigorLevel, type VigorTrend } from './vigor';
 
 const LEVEL_BADGE: Record<VigorLevel, BadgeVariant> = {
   low: 'actNow',
@@ -55,8 +55,9 @@ export function NdviCard({
   const { query, refresh } = usePlotNdvi(located ? plot : null, options);
   const locale = i18n.language === 'en' ? 'en-US' : 'es-CR';
 
-  const muted = [theme.typography.subhead, { color: theme.colors.textSecondary, lineHeight: 20 }];
-  const caption = [theme.typography.caption, { color: theme.colors.textTertiary, lineHeight: 16 }];
+  const muted = [theme.typography.cardBody, { color: theme.colors.textSecondary }];
+  const caption = [theme.typography.caption, { color: theme.colors.textSecondary, lineHeight: 16 }];
+  const nestedControlBg = theme.isDark ? theme.colors.background : theme.colors.surface;
 
   const describeMonth = (month: NdviMonth): string => {
     const name = monthLabel(month.month, locale, 'long');
@@ -71,7 +72,11 @@ export function NdviCard({
   let body: React.ReactNode;
   if (!located) {
     body = (
-      <Text style={muted} testID={`${testID}-no-location`}>
+      <Text
+        maxFontSizeMultiplier={fontScaleLimits.body}
+        style={muted}
+        testID={`${testID}-no-location`}
+      >
         {t('ndvi.errors.noLocation')}
       </Text>
     );
@@ -86,14 +91,17 @@ export function NdviCard({
     const canRetry = reason === 'offline' || reason === 'unavailable' || reason === 'rateLimited';
     body = (
       <View testID={`${testID}-error-${reason}`}>
-        <Text style={muted}>{t(`ndvi.errors.${reason}`)}</Text>
+        <Text maxFontSizeMultiplier={fontScaleLimits.body} style={muted}>
+          {t(`ndvi.errors.${reason}`)}
+        </Text>
         {canRetry && (
           <View style={styles.action}>
             <Button
               title={t('common.retry')}
               onPress={refresh}
-              variant="outline"
+              variant="tonal"
               size="sm"
+              style={{ backgroundColor: nestedControlBg }}
               testID={`${testID}-retry-btn`}
             />
           </View>
@@ -110,7 +118,19 @@ export function NdviCard({
       <View testID={`${testID}-content`}>
         {summary ? (
           <View style={styles.summary} testID={`${testID}-summary`}>
-            <Text style={[theme.typography.bodyBold, { color: theme.colors.textPrimary }]}>
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.heading}
+              style={[theme.typography.ndviValue, { color: theme.colors.primary }]}
+            >
+              {summary.latest.ndvi.toFixed(2)}
+            </Text>
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
+              style={[
+                theme.typography.cardBody,
+                { color: theme.colors.textSecondary, marginTop: theme.spacing.xxs },
+              ]}
+            >
               {t('ndvi.latest', {
                 month: monthLabel(summary.latest.month, locale, 'long'),
                 value: summary.latest.ndvi.toFixed(2),
@@ -121,6 +141,7 @@ export function NdviCard({
                 label={t(`ndvi.levels.${summary.level}`)}
                 variant={LEVEL_BADGE[summary.level]}
                 size="sm"
+                dot
                 testID={`${testID}-level`}
               />
               {summary.trend && (
@@ -128,20 +149,33 @@ export function NdviCard({
                   label={t(`ndvi.trends.${summary.trend}`)}
                   variant={TREND_BADGE[summary.trend]}
                   size="sm"
+                  style={
+                    summary.trend === 'normal' ? { backgroundColor: nestedControlBg } : undefined
+                  }
                   testID={`${testID}-trend`}
                 />
               )}
             </View>
           </View>
         ) : (
-          <Text style={muted} testID={`${testID}-no-clear-month`}>
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
+            style={muted}
+            testID={`${testID}-no-clear-month`}
+          >
             {t('ndvi.noClearMonth')}
           </Text>
         )}
 
         {/* Static bars (no animation), so reduced-motion settings need no special case. */}
         <View
-          style={[styles.chart, { borderBottomColor: theme.colors.border }]}
+          style={[
+            styles.chart,
+            {
+              borderBottomWidth: layoutSpacing.hairlineWidth,
+              borderBottomColor: theme.colors.hairline,
+            },
+          ]}
           accessible
           accessibilityRole="image"
           accessibilityLabel={chartLabel}
@@ -149,6 +183,13 @@ export function NdviCard({
         >
           {ndvi.months.map((month) => {
             const clear = month.status === 'ok' && month.ndvi !== null;
+            const level = clear ? vigorLevel(month.ndvi ?? 0) : null;
+            const barColor =
+              level === 'low'
+                ? theme.colors.status.act.main
+                : level === 'moderate'
+                  ? theme.colors.status.watch.main
+                  : theme.colors.primary;
             return (
               <View key={month.month} style={styles.column} testID={`${testID}-bar-${month.month}`}>
                 <View style={styles.barArea}>
@@ -158,7 +199,9 @@ export function NdviCard({
                         styles.bar,
                         {
                           height: `${barFraction(month.ndvi ?? 0) * 100}%`,
-                          backgroundColor: theme.colors.primary,
+                          backgroundColor: barColor,
+                          borderTopLeftRadius: theme.radii.ndviBar,
+                          borderTopRightRadius: theme.radii.ndviBar,
                         },
                       ]}
                     />
@@ -167,7 +210,11 @@ export function NdviCard({
                       style={[
                         styles.bar,
                         styles.emptyBar,
-                        { borderColor: theme.colors.borderStrong },
+                        {
+                          borderColor: theme.colors.borderStrong,
+                          borderTopLeftRadius: theme.radii.ndviBar,
+                          borderTopRightRadius: theme.radii.ndviBar,
+                        },
                       ]}
                     />
                   )}
@@ -183,24 +230,39 @@ export function NdviCard({
             );
           })}
         </View>
-        <Text style={[caption, styles.note]}>{t('ndvi.legend')}</Text>
-        <Text style={[caption, styles.note]} testID={`${testID}-disclaimer`}>
+        <Text maxFontSizeMultiplier={fontScaleLimits.body} style={[caption, styles.note]}>
+          {t('ndvi.legend')}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.body}
+          style={[caption, styles.note]}
+          testID={`${testID}-disclaimer`}
+        >
           {t('ndvi.disclaimer')}
         </Text>
-        <Text style={caption} testID={`${testID}-fetched-at`}>
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.body}
+          style={caption}
+          testID={`${testID}-fetched-at`}
+        >
           {t(source === 'cache' ? 'weather.savedAt' : 'weather.updatedAt', {
             date: new Date(fetchedAt).toLocaleString(locale),
           })}
         </Text>
-        <Text style={caption} testID={`${testID}-attribution`}>
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.body}
+          style={caption}
+          testID={`${testID}-attribution`}
+        >
           {ndvi.attribution}
         </Text>
         <View style={styles.action}>
           <Button
             title={t('weather.refresh')}
             onPress={refresh}
-            variant="outline"
+            variant="tonal"
             size="sm"
+            style={{ backgroundColor: nestedControlBg }}
             testID={`${testID}-refresh-btn`}
           />
         </View>
@@ -209,9 +271,10 @@ export function NdviCard({
   }
 
   return (
-    <Card variant="outlined" style={styles.card} testID={testID}>
+    <Card variant="tonal" style={styles.card} testID={testID}>
       <Text
-        style={[theme.typography.headline, { color: theme.colors.textPrimary, marginBottom: 10 }]}
+        maxFontSizeMultiplier={fontScaleLimits.heading}
+        style={[theme.typography.sectionTitle, styles.heading, { color: theme.colors.textPrimary }]}
       >
         {t('ndvi.title')}
       </Text>
@@ -222,8 +285,10 @@ export function NdviCard({
 
 const styles = StyleSheet.create({
   card: {
-    padding: 20,
-    marginBottom: 20,
+    padding: 16,
+  },
+  heading: {
+    marginBottom: 10,
   },
   action: {
     marginTop: 12,
@@ -234,13 +299,13 @@ const styles = StyleSheet.create({
   },
   badges: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
-    marginTop: 6,
+    marginTop: 8,
   },
   chart: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    borderBottomWidth: 1,
     paddingBottom: 4,
   },
   column: {
@@ -255,8 +320,6 @@ const styles = StyleSheet.create({
   },
   bar: {
     width: '70%',
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
   },
   emptyBar: {
     height: 6,
