@@ -6,6 +6,7 @@ import {
   type Plot,
   type WeatherRisksRepository,
 } from '@/db';
+import { diag } from '@/diagnostics';
 import { useAuthStore } from '@/stores/auth';
 
 import { apiClient, ApiError, type ApiClient } from './api';
@@ -267,12 +268,32 @@ export async function loadWeatherRisk(
     force = false,
   }: LoadWeatherRiskDeps = {},
 ): Promise<WeatherRiskResult> {
+  const startMs = Date.now();
   const { latitude, longitude } = plot;
   if (latitude === null || longitude === null) {
+    diag.warn('weather_risk_load', {
+      plot_id: plot.id,
+      ok: false,
+      cache_hit: false,
+      force,
+      error_type: 'noLocation',
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
     throw new WeatherRiskError('noLocation');
   }
   const stored = readStored(repository, plot);
   if (stored && !force && now().getTime() - new Date(stored.fetchedAt).getTime() < FRESH_FOR_MS) {
+    diag.event('weather_risk_load', {
+      plot_id: plot.id,
+      ok: true,
+      source: 'cache',
+      cache_hit: true,
+      stale_fallback: false,
+      server_stale: stored.risk.stale,
+      force,
+      risks_count: stored.risk.risks.length,
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
     return stored;
   }
 
@@ -294,7 +315,32 @@ export async function loadWeatherRisk(
   }
   if (failure) {
     if (stored) {
+      diag.warn('weather_risk_load', {
+        plot_id: plot.id,
+        ok: true,
+        source: 'cache',
+        cache_hit: true,
+        stale_fallback: true,
+        server_stale: stored.risk.stale,
+        force,
+        error_type: failure,
+        risks_count: stored.risk.risks.length,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
       return stored;
+    }
+    const errPayload = {
+      plot_id: plot.id,
+      ok: false,
+      cache_hit: false,
+      force,
+      error_type: failure,
+      duration_ms: Math.max(0, Date.now() - startMs),
+    };
+    if (failure === 'offline' || failure === 'signedOut' || failure === 'notConfigured') {
+      diag.warn('weather_risk_load', errPayload);
+    } else {
+      diag.error('weather_risk_load', errPayload);
     }
     throw new WeatherRiskError(failure);
   }
@@ -302,8 +348,28 @@ export async function loadWeatherRisk(
   const risk = parseWeatherRisk(payload);
   if (!risk) {
     if (stored) {
+      diag.warn('weather_risk_load', {
+        plot_id: plot.id,
+        ok: true,
+        source: 'cache',
+        cache_hit: true,
+        stale_fallback: true,
+        server_stale: stored.risk.stale,
+        force,
+        error_type: 'malformed',
+        risks_count: stored.risk.risks.length,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
       return stored;
     }
+    diag.error('weather_risk_load', {
+      plot_id: plot.id,
+      ok: false,
+      cache_hit: false,
+      force,
+      error_type: 'unavailable',
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
     throw new WeatherRiskError('unavailable');
   }
   const fetchedAt = now().toISOString();
@@ -313,6 +379,17 @@ export async function loadWeatherRisk(
     // The answer is still shown; it just will not be available offline.
     console.error('Failed to store weather risk', error);
   }
+  diag.event('weather_risk_load', {
+    plot_id: plot.id,
+    ok: true,
+    source: 'network',
+    cache_hit: false,
+    stale_fallback: false,
+    server_stale: risk.stale,
+    force,
+    risks_count: risk.risks.length,
+    duration_ms: Math.max(0, Date.now() - startMs),
+  });
   return { risk, source: 'network', fetchedAt };
 }
 

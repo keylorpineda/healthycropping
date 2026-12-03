@@ -22,6 +22,7 @@ import {
   type Plot,
   type Scan,
 } from '@/db';
+import { diag } from '@/diagnostics';
 import { explanationKeyFor } from '@/services/explanations';
 import { usePreferencesStore } from '@/stores/preferences';
 import { fontScaleLimits, fontWeights, layoutSpacing, useTheme, withFontFamily } from '@/theme';
@@ -92,6 +93,12 @@ export function ScanDetailScreen({
   };
 
   useEffect(() => {
+    const loadedScan = scansRepository.getById(scanId);
+    diag.event('scan_detail_open', {
+      scan_id: scanId,
+      found: loadedScan !== null,
+      crop: loadedScan?.crop ?? null,
+    });
     loadScanData();
   }, [scanId]);
 
@@ -122,14 +129,32 @@ export function ScanDetailScreen({
   const handleSaveLocation = () => {
     if (scan) {
       scansRepository.updateLocation(scan.id, selectedFarmId, selectedPlotId);
+      diag.event('scan_detail_action', {
+        action: 'assign_location',
+        scan_id: scan.id,
+        farm_id: selectedFarmId,
+        plot_id: selectedPlotId,
+      });
       setIsAssignSheetVisible(false);
       loadScanData();
     }
   };
 
+  const handleBack = () => {
+    diag.event('scan_detail_action', {
+      action: 'back',
+      scan_id: scanId,
+    });
+    onBack?.();
+  };
+
   const handleDelete = () => {
     if (scan) {
       scansRepository.delete(scan.id);
+      diag.event('scan_detail_action', {
+        action: 'delete',
+        scan_id: scan.id,
+      });
       onDelete?.();
       onBack?.();
     }
@@ -144,7 +169,7 @@ export function ScanDetailScreen({
         <View style={[styles.topBar, { paddingHorizontal: layoutSpacing.screenHorizontal }]}>
           {onBack ? (
             <Pressable
-              onPress={onBack}
+              onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               style={styles.backButton}
@@ -318,7 +343,7 @@ export function ScanDetailScreen({
         <View style={styles.topBarLeft}>
           {onBack ? (
             <Pressable
-              onPress={onBack}
+              onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               style={styles.backButton}

@@ -15,6 +15,7 @@ import {
   ProgressMeter,
   StatusDot,
 } from '@/components/ui';
+import { diag } from '@/diagnostics';
 import { type InferencePrediction } from '@/ml/types';
 import { explanationKeyFor } from '@/services/explanations';
 import { usePreferencesStore } from '@/stores/preferences';
@@ -77,6 +78,37 @@ export function ResultScreen({
   const [showPossibilities, setShowPossibilities] = useState<boolean>(false);
 
   const { crop, predictedClass, confidence, isLowConfidence, severity, probabilities } = prediction;
+
+  useEffect(() => {
+    diag.event('result_view', {
+      crop,
+      predicted_class: predictedClass,
+      severity,
+      confidence,
+      abstained: isLowConfidence,
+      scan_id: scanId ?? null,
+    });
+  }, [crop, predictedClass, severity, confidence, isLowConfidence, scanId]);
+
+  const handleRetakePress = () => {
+    diag.event('result_action', {
+      action: 'retake',
+      crop,
+      abstained: isLowConfidence,
+      scan_id: scanId ?? null,
+    });
+    onRetake();
+  };
+
+  const handleDonePress = () => {
+    diag.event('result_action', {
+      action: 'back',
+      crop,
+      abstained: isLowConfidence,
+      scan_id: scanId ?? null,
+    });
+    onDone();
+  };
 
   useEffect(() => {
     // Trigger tactile haptics matching diagnosis
@@ -344,7 +376,7 @@ export function ResultScreen({
         >
           <Button
             title={t('result.retake')}
-            onPress={onRetake}
+            onPress={handleRetakePress}
             variant="primary"
             size="footer"
             fullWidth
@@ -352,7 +384,7 @@ export function ResultScreen({
           />
           <Button
             title={t('result.backToHome')}
-            onPress={onDone}
+            onPress={handleDonePress}
             variant="text"
             size="sm"
             fullWidth
@@ -624,7 +656,7 @@ export function ResultScreen({
         <View style={styles.footerSecondaryCol}>
           <Button
             title={t('result.retakeShort')}
-            onPress={onRetake}
+            onPress={handleRetakePress}
             variant="tonal"
             size="footer"
             fullWidth
@@ -634,7 +666,7 @@ export function ResultScreen({
         <View style={styles.footerPrimaryCol}>
           <Button
             title={t('result.done')}
-            onPress={onDone}
+            onPress={handleDonePress}
             variant="primary"
             size="footer"
             fullWidth

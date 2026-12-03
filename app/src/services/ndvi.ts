@@ -1,6 +1,7 @@
 import { QueryClient, useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { plotNdviRepository, type Plot, type PlotNdviRepository } from '@/db';
+import { diag } from '@/diagnostics';
 import { useAuthStore } from '@/stores/auth';
 
 import { apiClient, ApiError, type ApiClient } from './api';
@@ -214,12 +215,31 @@ export async function loadPlotNdvi(
     force = false,
   }: LoadPlotNdviDeps = {},
 ): Promise<PlotNdviResult> {
+  const startMs = Date.now();
   const geometryKey = plotGeometryKey(plot);
   if (geometryKey === null) {
+    diag.warn('ndvi_load', {
+      plot_id: plot.id,
+      ok: false,
+      cache_hit: false,
+      force,
+      error_type: 'noLocation',
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
     throw new NdviError('noLocation');
   }
   const stored = readStored(repository, plot.id, geometryKey);
   if (stored && !force && now().getTime() - new Date(stored.fetchedAt).getTime() < FRESH_FOR_MS) {
+    diag.event('ndvi_load', {
+      plot_id: plot.id,
+      ok: true,
+      source: 'cache',
+      cache_hit: true,
+      stale_fallback: false,
+      force,
+      months_count: stored.ndvi.months.length,
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
     return stored;
   }
 
@@ -238,7 +258,31 @@ export async function loadPlotNdvi(
   }
   if (failure) {
     if (stored) {
+      diag.warn('ndvi_load', {
+        plot_id: plot.id,
+        ok: true,
+        source: 'cache',
+        cache_hit: true,
+        stale_fallback: true,
+        force,
+        error_type: failure,
+        months_count: stored.ndvi.months.length,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
       return stored;
+    }
+    const errPayload = {
+      plot_id: plot.id,
+      ok: false,
+      cache_hit: false,
+      force,
+      error_type: failure,
+      duration_ms: Math.max(0, Date.now() - startMs),
+    };
+    if (failure === 'offline' || failure === 'signedOut' || failure === 'notConfigured') {
+      diag.warn('ndvi_load', errPayload);
+    } else {
+      diag.error('ndvi_load', errPayload);
     }
     throw new NdviError(failure);
   }
@@ -246,8 +290,27 @@ export async function loadPlotNdvi(
   const ndvi = parsePlotNdvi(payload);
   if (!ndvi) {
     if (stored) {
+      diag.warn('ndvi_load', {
+        plot_id: plot.id,
+        ok: true,
+        source: 'cache',
+        cache_hit: true,
+        stale_fallback: true,
+        force,
+        error_type: 'malformed',
+        months_count: stored.ndvi.months.length,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
       return stored;
     }
+    diag.error('ndvi_load', {
+      plot_id: plot.id,
+      ok: false,
+      cache_hit: false,
+      force,
+      error_type: 'unavailable',
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
     throw new NdviError('unavailable');
   }
   const fetchedAt = now().toISOString();
@@ -257,6 +320,16 @@ export async function loadPlotNdvi(
     // The answer is still shown; it just will not be available offline.
     console.error('Failed to store plot NDVI', error);
   }
+  diag.event('ndvi_load', {
+    plot_id: plot.id,
+    ok: true,
+    source: 'network',
+    cache_hit: false,
+    stale_fallback: false,
+    force,
+    months_count: ndvi.months.length,
+    duration_ms: Math.max(0, Date.now() - startMs),
+  });
   return { ndvi, source: 'network', fetchedAt };
 }
 
