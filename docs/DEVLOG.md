@@ -488,3 +488,10 @@ This log documents what was built, key architectural decisions, and technical pr
 - `#160` Home: main bottom tab bar, photo crop tiles, recent rows and a thumb-zone Scan button.
 - `#161` scan flow: redesigned Camera, Analyzing, Result, Scan Detail and the low-confidence comparison.
 - `#162` secondary screens: History rows, Farms floating button, Plot Detail, map, NDVI and weather cards, Settings storage copy, Account, auth and Onboarding with 52 dp buttons aligned with v7.
+
+### Field Diagnostics Log
+- Problem: field behaviour (cold start, scan latency, abstentions, sync failures, crashes) could only be checked with a cable and logcat. The app now writes a local JSONL log (`app/src/diagnostics/`) with a session header, startup and navigation timings, global JS errors, scan stages, sync, NDVI and weather events. Nothing leaves the phone unless the user exports it.
+- Privacy: a deny-list sanitizer drops coordinates, tokens, e-mails, farm and plot names and photo paths before a line is buffered; scans log only whether a GPS fix existed. Files rotate at about 2 MB, keeping the newest 5, and recording can be switched off.
+- UI: Settings > About reveals a Diagnostics block after 5 taps on the version badge, with a record switch, Export logs and Delete logs (confirmed). Export concatenates the files into the cache directory and opens the share sheet.
+- Dependency: `expo-sharing` `~13.0.1` (the version `expo install` resolves for SDK 52) is the only new production dependency; it is needed to hand the exported file to another app, which `expo-file-system` alone cannot do.
+- Not done: reading the log on a real device.

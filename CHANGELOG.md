@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Offline field diagnostics (`app/src/diagnostics/`): a sanitized JSONL log (no photos, names, tokens or coordinates) of startup, navigation, scan, sync, NDVI and weather events, kept on the phone with rotation, plus a hidden Settings > About block (tap the version 5 times) to pause, export through the share sheet or delete it; adds `expo-sharing` as a production dependency.
+
 - Release model assets (`#76`, CI part): `release.yml` downloads the `.tflite` weights from the pre-release named by `MODELS_RELEASE_TAG` (`models-v0.1.0`) and places each one where its `registry.json` expects it, so release builds no longer fail on missing models. `docs/SETUP_SERVICES_ES.md` §10.6 explains how to publish the weights.
 
 - Field validation analysis (`#51`, preparation): `ml/scripts/analyze_field_validation.py` validates the per-photo results CSV (template in `docs/field_validation/`) and writes Markdown tables with agreement, coverage and accepted precision at each registry threshold, out-of-scope rejection, confusion matrices, lighting breakdown and latency p50/p95.
