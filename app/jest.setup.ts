@@ -229,6 +229,12 @@ jest.mock('expo-file-system', () => ({
   getFreeDiskStorageAsync: jest.fn().mockResolvedValue(1_000_000_000),
 }));
 
+// Mock expo-sharing
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn().mockResolvedValue(true),
+  shareAsync: jest.fn().mockResolvedValue(undefined),
+}));
+
 // In-memory SQLite mock for expo-sqlite
 class MockSQLiteDatabase {
   tables: Record<string, any[]> = {};

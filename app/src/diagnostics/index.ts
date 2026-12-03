@@ -7,6 +7,11 @@ export {
   DiagnosticsLogger,
   LOGCAT_PREFIX,
 } from './logger';
+export {
+  EXPORT_FILE_PREFIX,
+  exportDiagnosticLogs,
+  type DiagnosticsExportResult,
+} from './exportLogs';
 export { installGlobalErrorHandlers } from './globalHandlers';
 export {
   readJsMemory,
