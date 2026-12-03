@@ -11,10 +11,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, TextField } from '@/components/ui';
+import { Button, Card, TextField } from '@/components/ui';
 import { isGoogleSignInConfigured, pendingGoogleLinkEmail, toAuthError } from '@/services/auth';
 import { useAuthStore } from '@/stores/auth';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 export type AuthMode = 'signIn' | 'signUp';
 
@@ -78,6 +78,7 @@ export function AuthScreen({
   const [submitting, setSubmitting] = useState(false);
 
   const isSignUp = mode === 'signUp';
+  const nestedControlBg = theme.isDark ? theme.colors.background : theme.colors.surface;
 
   const handleSubmit = async () => {
     const errors = validateCredentials(mode, email, password, confirm);
@@ -125,19 +126,27 @@ export function AuthScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={[styles.content, { padding: theme.spacing.xxl }]}
+          contentContainerStyle={[
+            styles.content,
+            {
+              paddingHorizontal: layoutSpacing.screenHorizontal,
+              paddingVertical: theme.spacing.xxl,
+            },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           <Text
             accessibilityRole="header"
-            style={[theme.typography.title1, { color: theme.colors.textPrimary }]}
+            maxFontSizeMultiplier={fontScaleLimits.heading}
+            style={[theme.typography.screenTitle, { color: theme.colors.textPrimary }]}
             testID="auth-title"
           >
             {t(isSignUp ? 'auth.signUpTitle' : 'auth.signInTitle')}
           </Text>
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
             style={[
-              theme.typography.body,
+              theme.typography.callout,
               {
                 color: theme.colors.textSecondary,
                 marginTop: theme.spacing.xs,
@@ -198,9 +207,10 @@ export function AuthScreen({
             <Text
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
+              maxFontSizeMultiplier={fontScaleLimits.body}
               style={[
-                theme.typography.subhead,
-                { color: theme.colors.status.actNow.text, marginBottom: theme.spacing.md },
+                theme.typography.cardBody,
+                { color: theme.colors.status.act.main, marginBottom: theme.spacing.md },
               ]}
               testID="auth-submit-error"
             >
@@ -214,7 +224,7 @@ export function AuthScreen({
             loading={submitting}
             disabled={submitting}
             fullWidth
-            size="lg"
+            size="footer"
             testID="auth-submit-btn"
           />
 
@@ -223,11 +233,11 @@ export function AuthScreen({
               <Button
                 title={t('auth.continueWithGoogle')}
                 onPress={() => void handleGoogle()}
-                variant="outline"
+                variant="tonal"
                 loading={submitting}
                 disabled={submitting}
                 fullWidth
-                size="lg"
+                size="footer"
                 testID="auth-google-btn"
               />
             </View>
@@ -243,28 +253,25 @@ export function AuthScreen({
               style={styles.link}
               testID="auth-switch-mode-btn"
             >
-              <Text style={[theme.typography.callout, { color: theme.colors.primary }]}>
+              <Text
+                maxFontSizeMultiplier={fontScaleLimits.control}
+                style={[theme.typography.compactAction, { color: theme.colors.primary }]}
+              >
                 {t(isSignUp ? 'auth.toSignIn' : 'auth.toSignUp')}
               </Text>
             </Pressable>
           ) : null}
 
-          <View
-            style={[
-              styles.offlineBox,
-              {
-                backgroundColor: theme.colors.surfaceSubtle,
-                borderColor: theme.colors.borderSubtle,
-                borderRadius: theme.radii.md,
-                marginTop: theme.spacing.xxl,
-                padding: theme.spacing.lg,
-              },
-            ]}
+          <Card
+            variant="tonal"
+            style={[styles.offlineCard, { marginTop: theme.spacing.xxl }]}
+            testID="auth-offline-note"
           >
             <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
               style={[
-                theme.typography.subhead,
-                { color: theme.colors.textSecondary, marginBottom: theme.spacing.md },
+                theme.typography.cardBody,
+                { color: theme.colors.textSecondary, marginBottom: onSkip ? theme.spacing.md : 0 },
               ]}
             >
               {t('auth.offlineNote')}
@@ -273,13 +280,14 @@ export function AuthScreen({
               <Button
                 title={t('auth.skip')}
                 onPress={onSkip}
-                variant="outline"
+                variant="tonal"
                 disabled={submitting}
                 fullWidth
+                style={{ backgroundColor: nestedControlBg }}
                 testID="auth-skip-btn"
               />
             ) : null}
-          </View>
+          </Card>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -311,7 +319,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 8,
   },
-  offlineBox: {
-    borderWidth: 1,
+  offlineCard: {
+    padding: 16,
   },
 });

@@ -8,13 +8,14 @@ import {
   type BadgeVariant,
   BrandMark,
   Button,
+  Card,
   CropGlyph,
   Icon,
   type IconName,
   ProgressMeter,
 } from '@/components/ui';
 import { usePreferencesStore } from '@/stores/preferences';
-import { fontScaleLimits, useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 export interface OnboardingScreenProps {
   onComplete?: () => void;
@@ -84,12 +85,21 @@ export function OnboardingScreen({
       testID={testID}
     >
       {/* Top bar: brand + skip */}
-      <View style={styles.topBar}>
+      <View
+        style={[
+          styles.topBar,
+          { paddingLeft: layoutSpacing.screenHorizontal, paddingRight: theme.spacing.sm },
+        ]}
+      >
         <BrandMark size={32} />
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={fontScaleLimits.heading}
-          style={[theme.typography.headline, styles.brandName, { color: theme.colors.textPrimary }]}
+          style={[
+            theme.typography.appBarTitle,
+            styles.brandName,
+            { color: theme.colors.textPrimary },
+          ]}
         >
           {t('common.appName')}
         </Text>
@@ -98,18 +108,18 @@ export function OnboardingScreen({
             onPress={() => setActiveSlide(SLIDE_COUNT - 1)}
             accessibilityRole="button"
             accessibilityLabel={t('onboarding.skip')}
-            style={styles.skipButton}
+            style={[styles.skipButton, { minHeight: layoutSpacing.buttonFooterMinHeight }]}
             testID="onboarding-skip-btn"
           >
             <Text
               maxFontSizeMultiplier={fontScaleLimits.control}
-              style={[theme.typography.subheadMedium, { color: theme.colors.textSecondary }]}
+              style={[theme.typography.compactAction, { color: theme.colors.textSecondary }]}
             >
               {t('onboarding.skip')}
             </Text>
           </Pressable>
         ) : (
-          <View style={styles.skipButton} />
+          <View style={[styles.skipButton, { minHeight: layoutSpacing.buttonFooterMinHeight }]} />
         )}
       </View>
 
@@ -125,7 +135,11 @@ export function OnboardingScreen({
           <Text
             accessibilityRole="header"
             maxFontSizeMultiplier={fontScaleLimits.heading}
-            style={[theme.typography.title1, styles.title, { color: theme.colors.textPrimary }]}
+            style={[
+              theme.typography.screenTitle,
+              styles.title,
+              { color: theme.colors.textPrimary },
+            ]}
             testID={`slide-${activeSlide + 1}-title`}
           >
             {slide.title}
@@ -151,8 +165,7 @@ export function OnboardingScreen({
                   styles.disclaimerBox,
                   {
                     backgroundColor: theme.colors.status.watch.background,
-                    borderColor: theme.colors.status.watch.border,
-                    borderRadius: theme.radii.lg,
+                    borderRadius: theme.radii.tonalBox,
                   },
                 ]}
                 testID="onboarding-disclaimer-box"
@@ -165,7 +178,7 @@ export function OnboardingScreen({
                 <Text
                   maxFontSizeMultiplier={fontScaleLimits.body}
                   style={[
-                    theme.typography.subhead,
+                    theme.typography.cardBody,
                     styles.disclaimerText,
                     { color: theme.colors.status.watch.text },
                   ]}
@@ -179,13 +192,12 @@ export function OnboardingScreen({
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: disclaimerAccepted }}
                 accessibilityLabel={t('onboarding.acceptDisclaimer')}
-                android_ripple={{ color: theme.colors.border }}
+                android_ripple={{ color: theme.colors.hairline }}
                 style={[
                   styles.checkboxRow,
                   {
-                    borderRadius: theme.radii.lg,
-                    borderColor: disclaimerAccepted ? theme.colors.primary : theme.colors.border,
-                    backgroundColor: theme.colors.surface,
+                    borderRadius: theme.radii.tonalBox,
+                    backgroundColor: theme.colors.tonal,
                   },
                 ]}
                 testID="onboarding-disclaimer-checkbox"
@@ -208,7 +220,7 @@ export function OnboardingScreen({
                 <Text
                   maxFontSizeMultiplier={fontScaleLimits.body}
                   style={[
-                    theme.typography.callout,
+                    theme.typography.compactAction,
                     styles.checkboxLabel,
                     { color: theme.colors.textPrimary },
                   ]}
@@ -222,7 +234,17 @@ export function OnboardingScreen({
       </ScrollView>
 
       {/* Footer: progress + primary action */}
-      <View style={[styles.footer, { borderTopColor: theme.colors.borderSubtle }]}>
+      <View
+        style={[
+          styles.footer,
+          {
+            borderTopWidth: layoutSpacing.hairlineWidth,
+            borderTopColor: theme.colors.hairline,
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+          },
+        ]}
+        testID="onboarding-footer"
+      >
         <View
           style={styles.indicatorRow}
           accessible
@@ -242,7 +264,7 @@ export function OnboardingScreen({
                 styles.dot,
                 {
                   backgroundColor:
-                    idx === activeSlide ? theme.colors.primary : theme.colors.borderStrong,
+                    idx === activeSlide ? theme.colors.primary : theme.colors.hairline,
                   width: idx === activeSlide ? 24 : 8,
                 },
               ]}
@@ -255,7 +277,7 @@ export function OnboardingScreen({
             title={t('onboarding.next')}
             onPress={handleNext}
             variant="primary"
-            size="lg"
+            size="footer"
             fullWidth
             icon={<Icon name="arrow-right" size={20} color={theme.colors.onPrimary} />}
             iconPosition="right"
@@ -266,7 +288,7 @@ export function OnboardingScreen({
             title={t('onboarding.getStarted')}
             onPress={handleFinish}
             variant="primary"
-            size="lg"
+            size="footer"
             fullWidth
             disabled={!disclaimerAccepted}
             testID="onboarding-start-btn"
@@ -283,11 +305,11 @@ function Illustration({ slide }: { slide: number }): React.JSX.Element {
   const theme = useTheme();
 
   const halo = (children: React.ReactNode, icon?: IconName) => (
-    <View style={[styles.haloOuter, { backgroundColor: theme.colors.surfaceSubtle }]}>
+    <View style={[styles.haloOuter, { backgroundColor: theme.colors.tonal }]}>
       <View
-        style={[styles.haloInner, { backgroundColor: theme.colors.surface }, theme.elevation.md]}
+        style={[styles.haloInner, { backgroundColor: theme.colors.surface }, theme.elevation.card]}
       >
-        {icon ? <Icon name={icon} size={56} color={theme.colors.primaryLight} /> : children}
+        {icon ? <Icon name={icon} size={56} color={theme.colors.primary} /> : children}
       </View>
     </View>
   );
@@ -303,7 +325,7 @@ function Illustration({ slide }: { slide: number }): React.JSX.Element {
               <Text
                 maxFontSizeMultiplier={fontScaleLimits.control}
                 style={[
-                  theme.typography.caption,
+                  theme.typography.eyebrow,
                   styles.cropLabel,
                   { color: theme.colors.textSecondary },
                 ]}
@@ -321,22 +343,13 @@ function Illustration({ slide }: { slide: number }): React.JSX.Element {
     return (
       <View style={styles.art} importantForAccessibility="no-hide-descendants">
         {halo(null, 'shield-check-outline')}
-        <View
-          style={[
-            styles.meterCard,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.lg,
-            },
-          ]}
-        >
+        <Card variant="tonal" style={styles.meterCard}>
           <ProgressMeter
             value={0.88}
             label={t('onboarding.calibratedConfidence')}
             severityVariant="healthy"
           />
-        </View>
+        </Card>
       </View>
     );
   }
@@ -344,8 +357,8 @@ function Illustration({ slide }: { slide: number }): React.JSX.Element {
   // Last slide: compact art so the disclaimer and its checkbox fit above the fold.
   return (
     <View style={styles.art} importantForAccessibility="no-hide-descendants">
-      <View style={[styles.haloCompact, { backgroundColor: theme.colors.surfaceSubtle }]}>
-        <Icon name="sprout-outline" size={40} color={theme.colors.primaryLight} />
+      <View style={[styles.haloCompact, { backgroundColor: theme.colors.tonal }]}>
+        <Icon name="sprout-outline" size={40} color={theme.colors.primary} />
       </View>
     </View>
   );
@@ -359,17 +372,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 64,
-    paddingLeft: 20,
-    paddingRight: 8,
   },
   brandName: {
     flex: 1,
     minWidth: 0,
     marginLeft: 10,
-    fontWeight: '700',
   },
   skipButton: {
-    minHeight: 48,
     minWidth: 64,
     alignItems: 'center',
     justifyContent: 'center',
@@ -425,8 +434,6 @@ const styles = StyleSheet.create({
     width: 280,
     maxWidth: '100%',
     marginTop: 20,
-    padding: 16,
-    borderWidth: 1,
   },
   badge: {
     marginBottom: 12,
@@ -445,7 +452,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginTop: 24,
     padding: 14,
-    borderWidth: 1,
   },
   disclaimerText: {
     flex: 1,
@@ -459,7 +465,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderWidth: 1.5,
     overflow: 'hidden',
   },
   checkboxSquare: {
@@ -473,11 +478,8 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     flex: 1,
-    fontWeight: '600',
   },
   footer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 16,
   },
