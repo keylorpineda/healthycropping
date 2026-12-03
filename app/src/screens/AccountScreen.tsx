@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar, Button, Card } from '@/components/ui';
 import { GOOGLE_PROVIDER_ID, isGoogleSignInConfigured, toAuthError } from '@/services/auth';
 import { useAuthStore } from '@/stores/auth';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 import { confirmSignOut } from './confirmSignOut';
 
@@ -31,6 +31,8 @@ export function AccountScreen({
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const nestedControlBg = theme.isDark ? theme.colors.background : theme.colors.surface;
 
   const handleSignOut = async () => {
     setBusy(true);
@@ -64,14 +66,26 @@ export function AccountScreen({
     >
       <AppBar title={t('auth.accountTitle')} onBack={onBack} backTestID="account-back-btn" />
 
-      <View style={{ padding: theme.spacing.xl }}>
-        <Card variant="outlined" style={{ padding: theme.spacing.lg }}>
-          <Text style={[theme.typography.subhead, { color: theme.colors.textSecondary }]}>
+      <View
+        style={[
+          styles.content,
+          {
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+            paddingTop: layoutSpacing.scrollTop,
+          },
+        ]}
+      >
+        <Card variant="tonal" style={styles.card}>
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.control}
+            style={[theme.typography.eyebrow, { color: theme.colors.textSecondary }]}
+          >
             {t('auth.signedInAs')}
           </Text>
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.heading}
             style={[
-              theme.typography.headline,
+              theme.typography.sectionTitle,
               { color: theme.colors.textPrimary, marginTop: theme.spacing.xxs },
             ]}
             testID="account-email"
@@ -79,17 +93,19 @@ export function AccountScreen({
             {user?.email ?? '—'}
           </Text>
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
             style={[
-              theme.typography.caption,
-              { color: theme.colors.textTertiary, marginTop: theme.spacing.md },
+              theme.typography.cardBody,
+              { color: theme.colors.textSecondary, marginTop: theme.spacing.md },
             ]}
           >
             {t('auth.accountNote')}
           </Text>
           {googleLinked ? (
             <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
               style={[
-                theme.typography.subhead,
+                theme.typography.cardBody,
                 { color: theme.colors.textSecondary, marginTop: theme.spacing.md },
               ]}
               testID="account-google-linked"
@@ -100,11 +116,11 @@ export function AccountScreen({
             <Button
               title={t('auth.linkGoogle')}
               onPress={() => void handleLinkGoogle()}
-              variant="outline"
+              variant="tonal"
               loading={busy}
               disabled={busy}
               fullWidth
-              style={{ marginTop: theme.spacing.md }}
+              style={{ marginTop: theme.spacing.md, backgroundColor: nestedControlBg }}
               testID="account-link-google-btn"
             />
           ) : null}
@@ -113,9 +129,10 @@ export function AccountScreen({
         {error ? (
           <Text
             accessibilityRole="alert"
+            maxFontSizeMultiplier={fontScaleLimits.body}
             style={[
-              theme.typography.subhead,
-              { color: theme.colors.status.actNow.text, marginTop: theme.spacing.md },
+              theme.typography.cardBody,
+              { color: theme.colors.status.act.main, marginTop: theme.spacing.md },
             ]}
             testID="account-error"
           >
@@ -127,6 +144,7 @@ export function AccountScreen({
           title={t('auth.signOut')}
           onPress={() => confirmSignOut(t, () => void handleSignOut())}
           variant="danger"
+          size="footer"
           loading={busy}
           disabled={busy}
           fullWidth
@@ -141,5 +159,11 @@ export function AccountScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  content: {
+    flex: 1,
+  },
+  card: {
+    padding: 16,
   },
 });
