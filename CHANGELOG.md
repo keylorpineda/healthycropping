@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Home recent scans (`#178`): Home read the recent scans only when it first mounted, so after a scan it still said there were none while History listed it. The Home route now reloads them every time it regains focus.
 - Preferences (`#154`): onboarding, the agronomic disclaimer, and the chosen language and theme were kept only in memory, so every restart showed onboarding again in Spanish. They are now saved in AsyncStorage and restored before the first screen; a missing or corrupted entry falls back to the defaults.
 
 - Scan geotagging (`#77`): locations with unknown or invalid accuracy are rejected, and a late GPS response from an earlier photo cannot replace the current result's scan identifier after a retake.

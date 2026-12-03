@@ -495,3 +495,8 @@ This log documents what was built, key architectural decisions, and technical pr
 - UI: Settings > About reveals a Diagnostics block after 5 taps on the version badge, with a record switch, Export logs and Delete logs (confirmed). Export concatenates the files into the cache directory and opens the share sheet.
 - Dependency: `expo-sharing` `~13.0.1` (the version `expo install` resolves for SDK 52) is the only new production dependency; it is needed to hand the exported file to another app, which `expo-file-system` alone cannot do.
 - Not done: reading the log on a real device.
+
+### Home Recent Scans Refresh (`#178`) (2026-12-03)
+
+- Found on a release build on the emulator: after finishing a scan, Home still showed the empty state while History listed the scan. `HomeScreen` read `scansRepository.getAll()` in a mount-only effect, and Home stays mounted under the scan flow.
+- `app/src/app/index.tsx` counts route focus with `useFocusEffect` (same pattern as `plot-detail.tsx`) and passes it as `refreshKey`; `HomeScreen` reloads the recent scans when it changes. A remount (`key`) was avoided so the selected crop survives the round trip.
