@@ -289,5 +289,17 @@ describe('WCAG AA Contrast Compliance', () => {
         WCAG_AA_BODY_MIN,
       );
     });
+
+    it('inverse active chips and NDVI/FAB accents satisfy WCAG AA contrast', () => {
+      expect(getContrastRatio(colors.background, colors.textPrimary)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
+      expect(getContrastRatio(colors.primary, colors.tonal)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
+      expect(getContrastRatio(colors.onPrimary, colors.primary)).toBeGreaterThanOrEqual(
+        WCAG_AA_BODY_MIN,
+      );
+    });
   });
 });
