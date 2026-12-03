@@ -10,7 +10,7 @@ import {
   type RiskLevel,
   type UseWeatherRiskOptions,
 } from '@/services/weatherRisk';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 import { WeatherAttributionLink } from './WeatherAttributionLink';
 
@@ -43,13 +43,18 @@ export function WeatherRiskCard({
   const located = plot.latitude !== null && plot.longitude !== null;
   const { query, refresh } = useWeatherRisk(located ? plot : null, options);
 
-  const muted = [theme.typography.subhead, { color: theme.colors.textSecondary, lineHeight: 20 }];
-  const caption = [theme.typography.caption, { color: theme.colors.textTertiary, lineHeight: 16 }];
+  const muted = [theme.typography.cardBody, { color: theme.colors.textSecondary }];
+  const caption = [theme.typography.caption, { color: theme.colors.textSecondary, lineHeight: 16 }];
+  const nestedControlBg = theme.isDark ? theme.colors.background : theme.colors.surface;
 
   let body: React.ReactNode;
   if (!located) {
     body = (
-      <Text style={muted} testID={`${testID}-no-location`}>
+      <Text
+        maxFontSizeMultiplier={fontScaleLimits.body}
+        style={muted}
+        testID={`${testID}-no-location`}
+      >
         {t('weather.errors.noLocation')}
       </Text>
     );
@@ -65,14 +70,17 @@ export function WeatherRiskCard({
     const canRetry = reason === 'offline' || reason === 'unavailable' || reason === 'rateLimited';
     body = (
       <View testID={`${testID}-error-${reason}`}>
-        <Text style={muted}>{t(`weather.errors.${reason}`)}</Text>
+        <Text maxFontSizeMultiplier={fontScaleLimits.body} style={muted}>
+          {t(`weather.errors.${reason}`)}
+        </Text>
         {canRetry && (
           <View style={styles.action}>
             <Button
               title={t('common.retry')}
               onPress={refresh}
-              variant="outline"
+              variant="tonal"
               size="sm"
+              style={{ backgroundColor: nestedControlBg }}
               testID={`${testID}-retry-btn`}
             />
           </View>
@@ -92,13 +100,20 @@ export function WeatherRiskCard({
           return (
             <View
               key={disease.disease_class}
-              style={[styles.disease, { borderBottomColor: theme.colors.borderSubtle }]}
+              style={[
+                styles.disease,
+                {
+                  borderBottomWidth: layoutSpacing.hairlineWidth,
+                  borderBottomColor: theme.colors.hairline,
+                },
+              ]}
               testID={`${testID}-${disease.disease_class}`}
             >
               <View style={styles.diseaseHeader}>
                 <Text
+                  maxFontSizeMultiplier={fontScaleLimits.body}
                   style={[
-                    theme.typography.bodyBold,
+                    theme.typography.itemTitle,
                     styles.diseaseName,
                     { color: theme.colors.textPrimary },
                   ]}
@@ -110,21 +125,27 @@ export function WeatherRiskCard({
                     label={t(`weather.levels.${disease.level}`)}
                     variant={LEVEL_BADGE[disease.level]}
                     size="sm"
+                    dot
                     testID={`${testID}-${disease.disease_class}-level`}
                   />
                 ) : (
-                  <Badge label={t('weather.notEvaluated')} variant="neutral" size="sm" />
+                  <Badge
+                    label={t('weather.notEvaluated')}
+                    variant="neutral"
+                    size="sm"
+                    style={{ backgroundColor: nestedControlBg }}
+                  />
                 )}
               </View>
               {disease.recent && disease.upcoming ? (
                 <>
-                  <Text style={muted}>
+                  <Text maxFontSizeMultiplier={fontScaleLimits.body} style={muted}>
                     {t('weather.recentDays', {
                       count: disease.recent.favourable_days,
                       days: disease.recent.days,
                     })}
                   </Text>
-                  <Text style={muted}>
+                  <Text maxFontSizeMultiplier={fontScaleLimits.body} style={muted}>
                     {t('weather.upcomingDays', {
                       count: disease.upcoming.favourable_days,
                       days: disease.upcoming.days,
@@ -132,10 +153,15 @@ export function WeatherRiskCard({
                   </Text>
                 </>
               ) : (
-                <Text style={muted}>{t('weather.insufficientEvidence')}</Text>
+                <Text maxFontSizeMultiplier={fontScaleLimits.body} style={muted}>
+                  {t('weather.insufficientEvidence')}
+                </Text>
               )}
               {sources.length > 0 && (
-                <Text style={[caption, styles.sources]}>
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.body}
+                  style={[caption, styles.sources]}
+                >
                   {`${t('weather.sources')}: ${sources.join('; ')}`}
                 </Text>
               )}
@@ -143,16 +169,32 @@ export function WeatherRiskCard({
           );
         })}
 
-        {provisional && <Text style={[caption, styles.note]}>{t('weather.provisional')}</Text>}
-        <Text style={[caption, styles.note]} testID={`${testID}-disclaimer`}>
+        {provisional && (
+          <Text maxFontSizeMultiplier={fontScaleLimits.body} style={[caption, styles.note]}>
+            {t('weather.provisional')}
+          </Text>
+        )}
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.body}
+          style={[caption, styles.note]}
+          testID={`${testID}-disclaimer`}
+        >
           {t('weather.disclaimer')}
         </Text>
         {risk.stale && (
-          <Text style={caption} testID={`${testID}-stale`}>
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
+            style={caption}
+            testID={`${testID}-stale`}
+          >
             {t('weather.stale')}
           </Text>
         )}
-        <Text style={caption} testID={`${testID}-fetched-at`}>
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.body}
+          style={caption}
+          testID={`${testID}-fetched-at`}
+        >
           {t(source === 'cache' ? 'weather.savedAt' : 'weather.updatedAt', {
             date: new Date(fetchedAt).toLocaleString(),
           })}
@@ -162,8 +204,9 @@ export function WeatherRiskCard({
           <Button
             title={t('weather.refresh')}
             onPress={refresh}
-            variant="outline"
+            variant="tonal"
             size="sm"
+            style={{ backgroundColor: nestedControlBg }}
             testID={`${testID}-refresh-btn`}
           />
         </View>
@@ -172,9 +215,10 @@ export function WeatherRiskCard({
   }
 
   return (
-    <Card variant="outlined" style={styles.card} testID={testID}>
+    <Card variant="tonal" style={styles.card} testID={testID}>
       <Text
-        style={[theme.typography.headline, { color: theme.colors.textPrimary, marginBottom: 10 }]}
+        maxFontSizeMultiplier={fontScaleLimits.heading}
+        style={[theme.typography.sectionTitle, styles.heading, { color: theme.colors.textPrimary }]}
       >
         {t('weather.title')}
       </Text>
@@ -185,8 +229,10 @@ export function WeatherRiskCard({
 
 const styles = StyleSheet.create({
   card: {
-    padding: 20,
-    marginBottom: 20,
+    padding: 16,
+  },
+  heading: {
+    marginBottom: 10,
   },
   skeletonLine: {
     marginBottom: 8,
@@ -197,7 +243,6 @@ const styles = StyleSheet.create({
   },
   disease: {
     paddingVertical: 10,
-    borderBottomWidth: 1,
   },
   diseaseHeader: {
     flexDirection: 'row',

@@ -12,8 +12,8 @@ import {
   mappableScans,
   PlotMap,
 } from '@/components/map';
-import { AppBar, Badge, Button, Card, EmptyState, TextField } from '@/components/ui';
 import { NdviCard } from '@/components/ndvi';
+import { AppBar, Badge, Button, Card, EmptyState, TextField } from '@/components/ui';
 import { WeatherRiskCard } from '@/components/weather';
 import {
   farmsRepository,
@@ -24,7 +24,7 @@ import {
   type Plot,
   type PlotLocationError,
 } from '@/db';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 export interface PlotDetailScreenProps {
   plotId: string;
@@ -105,11 +105,15 @@ export function PlotDetailScreen({
         testID={testID}
       >
         {header}
-        <EmptyState
-          title={t('plotDetail.notFound')}
-          description={t('plotDetail.notFoundDescription')}
-          testID="plot-detail-not-found"
-        />
+        <View style={[styles.emptyWrap, { paddingHorizontal: layoutSpacing.screenHorizontal }]}>
+          <Card variant="tonal">
+            <EmptyState
+              title={t('plotDetail.notFound')}
+              description={t('plotDetail.notFoundDescription')}
+              testID="plot-detail-not-found"
+            />
+          </Card>
+        </View>
       </SafeAreaView>
     );
   }
@@ -120,7 +124,8 @@ export function PlotDetailScreen({
       : null;
   const located = point !== null;
   const boundary = parseBoundaryGeoJson(plot.boundary_geojson);
-  const muted = [theme.typography.subhead, { color: theme.colors.textSecondary }];
+  const muted = [theme.typography.cardBody, { color: theme.colors.textSecondary }];
+  const nestedControlBg = theme.isDark ? theme.colors.background : theme.colors.surface;
 
   return (
     <SafeAreaView
@@ -128,18 +133,41 @@ export function PlotDetailScreen({
       testID={testID}
     >
       {header}
-      <ScrollView contentContainerStyle={styles.content}>
-        <Card variant="outlined" style={styles.card} testID="plot-detail-info">
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+            paddingTop: layoutSpacing.scrollTop,
+            paddingBottom: layoutSpacing.scrollBottom,
+            gap: layoutSpacing.scrollGap,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Card variant="tonal" style={styles.card} testID="plot-detail-info">
           <View style={styles.row}>
             <Badge label={t(`crops.${plot.crop}`)} variant={plot.crop} size="sm" />
-            {farm && <Text style={[muted, styles.farmName]}>{farm.name}</Text>}
+            {farm && (
+              <Text maxFontSizeMultiplier={fontScaleLimits.body} style={[muted, styles.farmName]}>
+                {farm.name}
+              </Text>
+            )}
           </View>
           {plot.area_ha !== null && (
-            <Text style={[muted, styles.line]} testID="plot-detail-area">
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
+              style={[muted, styles.line]}
+              testID="plot-detail-area"
+            >
               {`${t('farms.areaHa')}: ${plot.area_ha}`}
             </Text>
           )}
-          <Text style={[muted, styles.line]} testID="plot-detail-location">
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
+            style={[muted, styles.line]}
+            testID="plot-detail-location"
+          >
             {located
               ? t('plotDetail.location', { latitude: plot.latitude, longitude: plot.longitude })
               : t('plotDetail.noLocation')}
@@ -174,12 +202,13 @@ export function PlotDetailScreen({
                 />
               </View>
               <Text
+                maxFontSizeMultiplier={fontScaleLimits.body}
                 style={[
                   theme.typography.caption,
                   {
                     color: locationError
-                      ? theme.colors.status.actNow.main
-                      : theme.colors.textTertiary,
+                      ? theme.colors.status.act.main
+                      : theme.colors.textSecondary,
                   },
                 ]}
                 accessibilityLiveRegion={locationError ? 'polite' : 'none'}
@@ -199,8 +228,9 @@ export function PlotDetailScreen({
                 <Button
                   title={t('common.cancel')}
                   onPress={() => setEditing(false)}
-                  variant="outline"
+                  variant="tonal"
                   size="sm"
+                  style={{ backgroundColor: nestedControlBg }}
                   testID="plot-detail-cancel-location-btn"
                 />
               </View>
@@ -210,16 +240,20 @@ export function PlotDetailScreen({
               <Button
                 title={t(located ? 'plotDetail.editLocation' : 'plotDetail.setLocation')}
                 onPress={startEditing}
-                variant="outline"
+                variant="tonal"
                 size="sm"
+                style={{ backgroundColor: nestedControlBg }}
                 testID="plot-detail-edit-location-btn"
               />
             </View>
           )}
         </Card>
 
-        <Card variant="outlined" style={styles.card} testID="plot-detail-map-card">
-          <Text style={[theme.typography.headline, { color: theme.colors.textPrimary }]}>
+        <Card variant="tonal" style={styles.card} testID="plot-detail-map-card">
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.heading}
+            style={[theme.typography.sectionTitle, { color: theme.colors.textPrimary }]}
+          >
             {t('plotMap.title')}
           </Text>
           {boundary || located ? (
@@ -227,13 +261,17 @@ export function PlotDetailScreen({
               boundary={boundary}
               center={point}
               accessibilityLabel={t(boundary ? 'plotMap.previewLabel' : 'plotMap.pointLabel')}
-              style={styles.mapPreview}
+              style={[styles.mapPreview, { borderRadius: theme.radii.button }]}
               testID="plot-detail-map"
             >
               {locatedScans.length > 0 && <HotspotLayer scans={hotspots} />}
             </PlotMap>
           ) : (
-            <Text style={[muted, styles.line]} testID="plot-detail-no-boundary">
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
+              style={[muted, styles.line]}
+              testID="plot-detail-no-boundary"
+            >
               {t('plotMap.noBoundary')}
             </Text>
           )}
@@ -251,8 +289,9 @@ export function PlotDetailScreen({
               <Button
                 title={t(boundary ? 'plotMap.edit' : 'plotMap.draw')}
                 onPress={onOpenMap}
-                variant="outline"
+                variant="tonal"
                 size="sm"
+                style={{ backgroundColor: nestedControlBg }}
                 testID="plot-detail-open-map-btn"
               />
             </View>
@@ -271,16 +310,14 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  title: {
-    flex: 1,
+  emptyWrap: {
+    marginTop: 20,
   },
   content: {
-    paddingHorizontal: 20,
-    paddingBottom: 32,
+    flexGrow: 1,
   },
   card: {
-    padding: 20,
-    marginBottom: 20,
+    padding: 16,
   },
   row: {
     flexDirection: 'row',
@@ -310,5 +347,6 @@ const styles = StyleSheet.create({
   mapPreview: {
     height: 200,
     marginTop: 12,
+    overflow: 'hidden',
   },
 });

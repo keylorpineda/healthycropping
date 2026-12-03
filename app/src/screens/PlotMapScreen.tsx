@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlotMap } from '@/components/map';
-import { AppBar, Button, EmptyState } from '@/components/ui';
+import { AppBar, Button, Card, EmptyState } from '@/components/ui';
 import {
   type BoundaryError,
   type BoundaryPoint,
@@ -14,7 +14,7 @@ import {
   plotsRepository,
   validateBoundary,
 } from '@/db';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 export interface PlotMapScreenProps {
   plotId: string;
@@ -53,11 +53,15 @@ export function PlotMapScreen({
         testID={testID}
       >
         {header}
-        <EmptyState
-          title={t('plotDetail.notFound')}
-          description={t('plotDetail.notFoundDescription')}
-          testID="plot-map-not-found"
-        />
+        <View style={[styles.emptyWrap, { paddingHorizontal: layoutSpacing.screenHorizontal }]}>
+          <Card variant="tonal">
+            <EmptyState
+              title={t('plotDetail.notFound')}
+              description={t('plotDetail.notFoundDescription')}
+              testID="plot-map-not-found"
+            />
+          </Card>
+        </View>
       </SafeAreaView>
     );
   }
@@ -110,13 +114,30 @@ export function PlotMapScreen({
         center={center}
         onPressPoint={addPoint}
         accessibilityLabel={t('plotMap.mapLabel', { count: points.length })}
-        style={styles.map}
+        style={[
+          styles.map,
+          {
+            marginHorizontal: layoutSpacing.screenHorizontal,
+            borderRadius: theme.radii.tonalBox,
+          },
+        ]}
       />
-      <View style={styles.footer}>
+      <View
+        style={[
+          styles.footer,
+          {
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+            borderTopWidth: layoutSpacing.hairlineWidth,
+            borderTopColor: theme.colors.hairline,
+            backgroundColor: theme.colors.background,
+          },
+        ]}
+      >
         <Text
+          maxFontSizeMultiplier={fontScaleLimits.body}
           style={[
-            theme.typography.subhead,
-            { color: error ? theme.colors.status.actNow.main : theme.colors.textSecondary },
+            theme.typography.cardBody,
+            { color: error ? theme.colors.status.act.main : theme.colors.textSecondary },
           ]}
           accessibilityLiveRegion="polite"
           testID="plot-map-hint"
@@ -124,7 +145,8 @@ export function PlotMapScreen({
           {hint}
         </Text>
         <Text
-          style={[theme.typography.caption, styles.count, { color: theme.colors.textTertiary }]}
+          maxFontSizeMultiplier={fontScaleLimits.control}
+          style={[theme.typography.eyebrow, styles.count, { color: theme.colors.textSecondary }]}
           testID="plot-map-count"
         >
           {t('plotMap.points', { count: points.length })}
@@ -136,7 +158,7 @@ export function PlotMapScreen({
               setPoints((current) => current.slice(0, -1));
               setError(null);
             }}
-            variant="outline"
+            variant="tonal"
             size="sm"
             disabled={points.length === 0}
             testID="plot-map-undo-btn"
@@ -148,7 +170,7 @@ export function PlotMapScreen({
               setPoints([]);
               setError(null);
             }}
-            variant="outline"
+            variant="tonal"
             size="sm"
             disabled={points.length === 0}
             testID="plot-map-clear-btn"
@@ -167,7 +189,7 @@ export function PlotMapScreen({
             <Button
               title={t('plotMap.remove')}
               onPress={removeBoundary}
-              variant="ghost"
+              variant="text"
               size="sm"
               testID="plot-map-remove-btn"
             />
@@ -182,20 +204,21 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  title: {
-    flex: 1,
+  emptyWrap: {
+    marginTop: 20,
   },
   map: {
     flex: 1,
-    marginHorizontal: 20,
+    overflow: 'hidden',
+    marginBottom: 12,
   },
   footer: {
-    paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 20,
   },
   count: {
     marginTop: 4,
+    fontVariant: ['tabular-nums'],
   },
   buttons: {
     flexDirection: 'row',
