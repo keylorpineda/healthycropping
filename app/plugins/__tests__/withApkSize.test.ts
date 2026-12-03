@@ -45,7 +45,7 @@ describe('withApkSize config plugin', () => {
       expect(result).toContain("include 'armeabi-v7a', 'arm64-v8a'");
       expect(result).toContain('universalApk false');
       expect(result).toContain("['armeabi-v7a': 1, 'arm64-v8a': 2]");
-      expect(result).toContain('output.versionCodeOverride = variant.versionCode * 10 + rank');
+      expect(result).toContain('output.versionCodeOverride = variant.versionCode + rank');
     });
 
     it('is idempotent', () => {
@@ -64,6 +64,14 @@ describe('withApkSize config plugin', () => {
       expect(result).toContain('-keep class org.tensorflow.lite.** { *; }');
       expect(result).toContain('-dontwarn org.tensorflow.lite.gpu.**');
       expect(applyProguardRules(result)).toBe(result);
+    });
+
+    it('updates its block in place and keeps rules added after it', () => {
+      const first = applyProguardRules('-keep class a.** { *; }\n');
+      const later = `${first}-keep class later.** { *; }\n`;
+      const result = applyProguardRules(later);
+      expect(result).toBe(later);
+      expect(result).toContain('later.**');
     });
 
     it('replaces an older copy of the block left by a previous prebuild', () => {

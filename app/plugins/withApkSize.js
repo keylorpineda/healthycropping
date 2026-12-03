@@ -7,8 +7,9 @@
  *   the APK; the app never scans barcodes and expo-camera only loads it for a barcode handler.
  * - With the Gradle property `healthycropping.abiSplits=true` (set by release.yml), the
  *   release build produces one APK per ABI instead of one with both. Each gets its own
- *   `versionCode` (`base * 10 + 1` for armeabi-v7a, `+ 2` for arm64-v8a) so the 64-bit APK
- *   can update a 32-bit install and both stay above earlier single-APK releases.
+ *   `versionCode`: withReleaseSigning.js leaves the last digit at 0, and this adds 1 for
+ *   armeabi-v7a and 2 for arm64-v8a, so the 64-bit APK can update a 32-bit install and the
+ *   next version is higher than both.
  */
 const {
   withAppBuildGradle,
@@ -19,12 +20,12 @@ const fs = require('fs');
 const path = require('path');
 
 const MARKER = '// healthycropping: per-ABI release APKs';
+const END_MARKER = '// healthycropping: end of per-ABI release APKs';
 const PROGUARD_MARKER = '# healthycropping: keep JNI-bound packages';
+const PROGUARD_END_MARKER = '# healthycropping: end of JNI-bound packages';
 const BARCODE_LIBRARY = '**/libbarhopper_v3.so';
 
-const SPLITS_BLOCK = `
-${MARKER}
-if (findProperty('healthycropping.abiSplits') == 'true') {
+const SPLITS_BODY = `if (findProperty('healthycropping.abiSplits') == 'true') {
     android {
         splits {
             abi {
@@ -40,16 +41,14 @@ if (findProperty('healthycropping.abiSplits') == 'true') {
         variant.outputs.each { output ->
             def rank = abiRanks[output.getFilter(com.android.build.OutputFile.ABI)]
             if (rank != null) {
-                output.versionCodeOverride = variant.versionCode * 10 + rank
+                output.versionCodeOverride = variant.versionCode + rank
             }
         }
     }
 }
 `;
 
-const PROGUARD_RULES = `
-${PROGUARD_MARKER}
-# Native code finds these classes and methods by name, which R8 cannot see.
+const PROGUARD_BODY = `# Native code finds these classes and methods by name, which R8 cannot see.
 -keep class com.tflite.** { *; }
 -keep class org.maplibre.** { *; }
 -keep class org.tensorflow.lite.** { *; }
@@ -58,23 +57,29 @@ ${PROGUARD_MARKER}
 `;
 
 /**
- * Puts `block` at the end of `text`, replacing an older copy that starts at `marker`, so a
- * prebuild without `--clean` picks up changed rules.
+ * Writes `body` between `start` and `end` markers. An existing copy is replaced in place
+ * (lines after it stay), so a prebuild without `--clean` picks up changed rules; an older
+ * copy without the end marker is cut off at its start marker.
  */
-function appendBlock(text, marker, block) {
-  const start = text.indexOf(marker);
-  const base = start === -1 ? text : text.slice(0, start);
-  return `${base.trimEnd()}\n${block}`;
+function upsertBlock(text, start, end, body) {
+  const block = `${start}\n${body}${end}\n`;
+  const from = text.indexOf(start);
+  if (from === -1) {
+    return `${text.trimEnd()}\n\n${block}`;
+  }
+  const to = text.indexOf(end, from);
+  const after = to === -1 ? '' : text.slice(to + end.length).replace(/^\n/, '');
+  return `${text.slice(0, from)}${block}${after}`;
 }
 
-/** Appends the ABI split block to the generated app/build.gradle. */
+/** Adds the ABI split block to the generated app/build.gradle. */
 function applyAbiSplits(gradle) {
-  return appendBlock(gradle, MARKER, SPLITS_BLOCK);
+  return upsertBlock(gradle, MARKER, END_MARKER, SPLITS_BODY);
 }
 
-/** Appends the keep rules to proguard-rules.pro. */
+/** Adds the keep rules to proguard-rules.pro. */
 function applyProguardRules(rules) {
-  return appendBlock(rules, PROGUARD_MARKER, PROGUARD_RULES);
+  return upsertBlock(rules, PROGUARD_MARKER, PROGUARD_END_MARKER, PROGUARD_BODY);
 }
 
 /** Sets a gradle.properties entry, replacing an existing one. */
@@ -93,7 +98,12 @@ function applyGradleProperties(properties) {
   const excludes = properties.find(
     (item) => item.type === 'property' && item.key === 'android.packagingOptions.excludes',
   );
-  const current = excludes ? excludes.value.split(',').filter(Boolean) : [];
+  const current = excludes
+    ? excludes.value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+    : [];
   if (!current.includes(BARCODE_LIBRARY)) {
     current.push(BARCODE_LIBRARY);
   }
