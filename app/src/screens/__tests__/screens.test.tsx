@@ -211,6 +211,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
     it('reads the recent scans again when refreshKey changes (#178)', () => {
       const { rerender } = renderWithTheme(<HomeScreen refreshKey={1} />);
       expect(screen.getByTestId('home-empty-state')).toBeTruthy();
+      fireEvent.press(screen.getByTestId('crop-chip-cacao'));
 
       const scan = scansRepository.create({
         crop: 'coffee',
@@ -230,6 +231,8 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
 
       expect(screen.queryByTestId('home-empty-state')).toBeNull();
       expect(screen.getByTestId(`home-scan-card-${scan.id}`)).toBeTruthy();
+      // Refreshing does not remount Home, so the chosen crop survives the scan round trip.
+      expect(screen.getByTestId('crop-chip-cacao').props.accessibilityState.selected).toBe(true);
     });
 
     it('disables crops without a bundled model and labels them as coming soon', () => {

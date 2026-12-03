@@ -1,6 +1,8 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as SQLite from 'expo-sqlite';
 
+import { initDatabase, scansRepository } from '@/db';
 import i18n from '@/i18n';
 import { usePreferencesStore } from '@/stores/preferences';
 import { ThemeProvider } from '@/theme';
@@ -9,13 +11,22 @@ import HistoryRoute from '../history';
 import IndexScreen from '../index';
 import SettingsRoute from '../settings';
 
+interface MockSQLiteModule {
+  __mockDb: SQLite.SQLiteDatabase & { reset: () => void };
+}
+
+const mockSQLite = SQLite as unknown as MockSQLiteModule;
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
 
 // Mock expo-router
+// The latest focus callback, so a test can simulate returning to the route.
+let mockFocusEffect: (() => void) | undefined;
+
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => void) => {
+    mockFocusEffect = effect;
     const { useEffect } = jest.requireActual<typeof import('react')>('react');
     useEffect(effect, [effect]);
   },
@@ -44,6 +55,28 @@ describe('IndexScreen (App Entrypoint / Router Dispatcher)', () => {
 
     expect(screen.getByTestId('onboarding-screen')).toBeTruthy();
     expect(screen.getByTestId('slide-1-title')).toHaveTextContent('Diagnóstico fuera de línea');
+  });
+
+  it('shows a new scan on Home after the route regains focus (#178)', () => {
+    mockSQLite.__mockDb.reset();
+    initDatabase(mockSQLite.__mockDb);
+    usePreferencesStore.getState().setHasCompletedOnboarding(true);
+    renderWithTheme(<IndexScreen />);
+    expect(screen.getByTestId('home-empty-state')).toBeTruthy();
+
+    const scan = scansRepository.create({
+      crop: 'coffee',
+      predicted_class: 'leaf_rust',
+      severity: 'watch',
+      confidence: 0.88,
+      threshold: 0.79,
+      is_low_confidence: false,
+      model_version: 'v0.1.0-coffee',
+      local_photo_uri: 'file:///mock/rust_leaf.jpg',
+    });
+    act(() => mockFocusEffect?.());
+
+    expect(screen.getByTestId(`home-scan-card-${scan.id}`)).toBeTruthy();
   });
 
   it('renders HomeScreen once onboarding has been completed', () => {
