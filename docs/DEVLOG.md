@@ -479,3 +479,12 @@ This log documents what was built, key architectural decisions, and technical pr
 - Found on the Android 15 emulator: closing and reopening the release APK showed onboarding and the disclaimer again and reset language and theme, because `stores/preferences.ts` was a plain in-memory Zustand store.
 - The store now writes `language`, `theme` and `hasCompletedOnboarding` as one JSON entry (`healthycropping.preferences`) on every change and `hydrate()` restores it at start, validating each field so an old or corrupted value falls back to its default. Zustand's `persist` middleware was not used to keep the store synchronous and its tests unchanged.
 - The index route renders an empty view until hydration finishes, so a returning farmer does not see onboarding flash before Home. A storage failure only means the defaults are used.
+
+### v7 Redesign Progress (`#156`-`#162`) (2026-12-02)
+- `#156` identity: `BrandMark` (three SVG pieces, light, dark and mono variants), launcher, adaptive and splash icons, and five license-verified Wikimedia Commons crop photos with `app/assets/images/crops/ATTRIBUTION.md`; photo credits are filled from the verified Commons metadata.
+- `#157` theme: Alabastro and Basalto theme tokens and bundled typography loaded on startup.
+- `#158` splash: kinetic "La Parcela h" splash with a reduced-motion final state, overlaid on cold start with native splash colors matched.
+- `#159` primitives: borderless tonal button, card, chip, badge, toast and sheet; app bar, icon, status dot, divider, bottom tab bar and crop picker; tonal weather alert row and sync pill states.
+- `#160` Home: main bottom tab bar, photo crop tiles, recent rows and a thumb-zone Scan button.
+- `#161` scan flow: redesigned Camera, Analyzing, Result, Scan Detail and the low-confidence comparison.
+- `#162` secondary screens: History rows, Farms floating button, Plot Detail, map, NDVI and weather cards, Settings storage copy, Account, auth and Onboarding with 52 dp buttons aligned with v7.
