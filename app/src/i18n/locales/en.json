@@ -225,7 +225,22 @@
     "scanLocationDescription": "Saves where each photo was taken to place disease hotspots on the plot map. Only the point is stored, never the photo's metadata.",
     "scanLocationOff": "Off",
     "scanLocationOn": "On",
-    "scanLocationDenied": "Location permission denied. You can grant it in Android settings."
+    "scanLocationDenied": "Location permission denied. You can grant it in Android settings.",
+    "diagnostics": {
+      "title": "Diagnostics",
+      "description": "Technical log kept on this phone. It holds no photos, names or locations and is only shared if you export it.",
+      "record": "Record diagnostics",
+      "export": "Export logs",
+      "delete": "Delete logs",
+      "deleteConfirmTitle": "Delete logs?",
+      "deleteBody": "The diagnostic logs stored on this phone will be erased.",
+      "deleted": "Logs deleted.",
+      "result": {
+        "empty": "There are no logs to export yet.",
+        "unavailable": "Sharing is not available on this device.",
+        "error": "The logs could not be exported."
+      }
+    }
   },
   "history": {
     "title": "History",
