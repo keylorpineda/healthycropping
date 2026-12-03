@@ -454,7 +454,7 @@ El flujo `.github/workflows/release.yml` firma el APK con tu *upload keystore* p
 
 Si los *secrets* no existen, el flujo usa la llave de depuración (*debug*), avisa con una advertencia y nombra los archivos `healthycropping-vX.Y.Z-<abi>-debug-signed.apk`. Ese APK sirve para pruebas, pero no para publicar `v1.0.0`.
 
-**`versionCode`**: el plugin `app/plugins/withReleaseSigning.js` lo calcula a partir de la versión (`0.5.0` -> `500`, `1.0.0` -> `10000`), así cada APK nuevo se puede instalar encima del anterior sin desinstalar.
+**`versionCode`**: el plugin `app/plugins/withReleaseSigning.js` lo calcula a partir de la versión (`1.0.0` -> `100000`; el último dígito es la arquitectura: `100001` para `armeabi-v7a` y `100002` para `arm64-v8a`), así cada APK nuevo se puede instalar encima del anterior sin desinstalar.
 
 ### 10.6 Modelos TFLite para el APK de Release
 Los pesos (`*.tflite`) **nunca** se suben a Git. El flujo `release.yml` los descarga de un *pre-release* de GitHub cuyo tag está en la variable `MODELS_RELEASE_TAG` del propio flujo (hoy `models-v0.1.0`), los coloca en `ml/models/<cultivo>/` y el plugin `app/plugins/withTfliteModels.js` verifica el SHA-256 de cada uno contra su `registry.json`. Si falta un modelo o el hash no coincide, el build falla en vez de publicar un APK que no puede diagnosticar.
