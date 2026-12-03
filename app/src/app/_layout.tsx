@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
@@ -6,7 +6,16 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import '@/i18n';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { KineticSplash } from '@/components/brand';
+import {
+  diag,
+  installGlobalErrorHandlers,
+  startAppStateMonitor,
+  startConnectivityMonitor,
+  startPerformanceMonitor,
+  useNavigationDiagnostics,
+} from '@/diagnostics';
 import { startSyncTriggers } from '@/services/syncTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
@@ -24,14 +33,39 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
   const reduceMotion = useReducedMotion();
   const preferencesHydrated = usePreferencesStore((state) => state.hydrated);
   const [splashVisible, setSplashVisible] = useState(true);
+  const firstRenderLoggedRef = useRef(false);
+
+  useNavigationDiagnostics();
+
+  useEffect(() => {
+    if (!firstRenderLoggedRef.current) {
+      firstRenderLoggedRef.current = true;
+      diag.event('startup_first_render', {
+        duration_ms: Math.max(0, Date.now() - diag.getAppStartMs()),
+      });
+    }
+  }, []);
 
   const handleSplashFinish = useCallback(() => {
     setSplashVisible(false);
+    diag.event('startup_splash_done', {
+      duration_ms: Math.max(0, Date.now() - diag.getAppStartMs()),
+    });
   }, []);
 
   // Restore language, theme and onboarding state saved on this device (#154).
   useEffect(() => {
-    void usePreferencesStore.getState().hydrate();
+    const startMs = Date.now();
+    void usePreferencesStore
+      .getState()
+      .hydrate()
+      .then(() => {
+        const nowMs = Date.now();
+        diag.event('startup_preferences_restored', {
+          duration_ms: Math.max(0, nowMs - startMs),
+          since_start_ms: Math.max(0, nowMs - diag.getAppStartMs()),
+        });
+      });
   }, []);
   // Restore the persisted Firebase session; signed-out users keep full offline access.
   useEffect(() => useAuthStore.getState().start(), []);
@@ -71,12 +105,36 @@ export default function RootLayout(): React.JSX.Element | null {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   // Never block startup if font loading fails; fall back to system fonts.
   const fontsReady = fontsLoaded || fontError !== null;
+  const fontsLoggedRef = useRef(false);
+
+  useEffect(() => {
+    const uninstallHandlers = installGlobalErrorHandlers(diag);
+    const stopAppState = startAppStateMonitor(diag);
+    const stopConnectivity = startConnectivityMonitor(diag);
+    const stopPerformance = startPerformanceMonitor(diag);
+    void diag.init();
+
+    return () => {
+      stopPerformance();
+      stopConnectivity();
+      stopAppState();
+      uninstallHandlers();
+      diag.stop();
+    };
+  }, []);
 
   useEffect(() => {
     if (fontsReady) {
+      if (!fontsLoggedRef.current) {
+        fontsLoggedRef.current = true;
+        diag.event('startup_fonts_ready', {
+          duration_ms: Math.max(0, Date.now() - diag.getAppStartMs()),
+          had_error: fontError !== null,
+        });
+      }
       void SplashScreen.hideAsync().catch(() => undefined);
     }
-  }, [fontsReady]);
+  }, [fontsReady, fontError]);
 
   if (!fontsReady) {
     return null;
@@ -85,7 +143,9 @@ export default function RootLayout(): React.JSX.Element | null {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <NavigationStack fontsReady={fontsReady} />
+        <ErrorBoundary>
+          <NavigationStack fontsReady={fontsReady} />
+        </ErrorBoundary>
       </ThemeProvider>
     </SafeAreaProvider>
   );

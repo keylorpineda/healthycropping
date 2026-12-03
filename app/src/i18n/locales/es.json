@@ -490,5 +490,10 @@
       "quotaExceeded": "Se agotó la cuota diaria de satélite. Intente mañana.",
       "unavailable": "El NDVI no está disponible en este momento."
     }
+  },
+  "errorBoundary": {
+    "title": "Algo salió mal",
+    "description": "Ocurrió un error inesperado en esta pantalla. Sus datos guardados siguen seguros en el teléfono.",
+    "retry": "Intentar de nuevo"
   }
 }

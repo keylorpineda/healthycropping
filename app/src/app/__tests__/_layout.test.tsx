@@ -16,6 +16,7 @@ jest.mock('expo-router', () => {
   Stack.Screen = StackScreen;
   return {
     Stack,
+    usePathname: jest.fn(() => '/'),
     SplashScreen: {
       preventAutoHideAsync: jest.fn(() => Promise.resolve()),
       hideAsync: jest.fn(() => Promise.resolve()),
