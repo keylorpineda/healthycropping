@@ -15,6 +15,10 @@ const mockBack = jest.fn();
 
 // Mock expo-router
 jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void) => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(effect, [effect]);
+  },
   useRouter: () => ({
     push: mockPush,
     replace: mockReplace,
