@@ -19,13 +19,13 @@ from xml.sax.saxutils import escape
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WIDTH = 800
-SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif"
+SERIF = "Fraunces, Georgia, 'Iowan Old Style', 'Times New Roman', serif"
 MONO = "ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace"
 
 
 @dataclass(frozen=True)
 class Palette:
-    """Colours for one theme (values follow `app/src/theme/colors.ts`)."""
+    """Colours for one theme (v7 values from `app/src/theme/colors.ts`)."""
 
     name: str
     paper: str
@@ -52,49 +52,49 @@ class Palette:
 
 LIGHT = Palette(
     name="light",
-    paper="#F3EBDA",
-    card="#FBF7EE",
-    ink="#1F2A22",
-    muted="#5C5146",
-    rule="#C9B99A",
-    accent="#2D7A4F",
-    deep="#1B3B2B",
-    leaf="#2D7A4F",
-    leaf_light="#3D9E67",
-    vein="#C2F3D6",
-    rust="#D97706",
-    coffee="#C0392B",
-    cacao="#B45309",
-    banana="#4D7C0F",
-    healthy="#15803D",
-    watch="#B45309",
-    act="#B91C1C",
-    low="#475569",
-    tape="#E6D3A3",
-    scan="#E74C3C",
+    paper="#F1EFEA",
+    card="#FAF9F6",
+    ink="#171C19",
+    muted="#57605A",
+    rule="#D9D5CB",
+    accent="#125B41",
+    deep="#125B41",
+    leaf="#1D8A5E",
+    leaf_light="#34A87B",
+    vein="#E7F3EE",
+    rust="#B86B14",
+    coffee="#B83B2A",
+    cacao="#9A550B",
+    banana="#125B41",
+    healthy="#125B41",
+    watch="#B86B14",
+    act="#B83B2A",
+    low="#57605A",
+    tape="#F6E3B4",
+    scan="#B83B2A",
 )
 DARK = Palette(
     name="dark",
-    paper="#0E1F16",
-    card="#142E21",
-    ink="#E8E2DC",
-    muted="#AE9F93",
-    rule="#3A5A47",
-    accent="#5FBE86",
-    deep="#8FE0B0",
-    leaf="#3D9E67",
-    leaf_light="#5FBE86",
-    vein="#E6FAEE",
-    rust="#F59E0B",
-    coffee="#E74C3C",
-    cacao="#F59E0B",
-    banana="#84CC16",
-    healthy="#4ADE80",
-    watch="#FBBF24",
-    act="#F87171",
-    low="#94A3B8",
-    tape="#4D423A",
-    scan="#F87171",
+    paper="#121513",
+    card="#1B201D",
+    ink="#F3F4F2",
+    muted="#A8B2AC",
+    rule="#2A322D",
+    accent="#34A87B",
+    deep="#52C997",
+    leaf="#1D8A5E",
+    leaf_light="#52C997",
+    vein="#C2F3D6",
+    rust="#E59F3E",
+    coffee="#E56E5E",
+    cacao="#E59F3E",
+    banana="#34A87B",
+    healthy="#34A87B",
+    watch="#E59F3E",
+    act="#E56E5E",
+    low="#A8B2AC",
+    tape="#2E2110",
+    scan="#E56E5E",
 )
 
 
