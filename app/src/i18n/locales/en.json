@@ -490,5 +490,10 @@
       "quotaExceeded": "The daily satellite quota is used up. Try tomorrow.",
       "unavailable": "NDVI is not available right now."
     }
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred on this screen. Your saved data is still safe on this phone.",
+    "retry": "Try again"
   }
 }

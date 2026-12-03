@@ -218,8 +218,15 @@ jest.mock('expo-crypto', () => ({
 // Mock expo-file-system
 jest.mock('expo-file-system', () => ({
   documentDirectory: 'file:///mock/documents/',
+  cacheDirectory: 'file:///mock/cache/',
   makeDirectoryAsync: jest.fn().mockResolvedValue(undefined),
   copyAsync: jest.fn().mockResolvedValue(undefined),
+  getInfoAsync: jest.fn().mockResolvedValue({ exists: false, isDirectory: false, uri: '' }),
+  readAsStringAsync: jest.fn().mockResolvedValue(''),
+  writeAsStringAsync: jest.fn().mockResolvedValue(undefined),
+  deleteAsync: jest.fn().mockResolvedValue(undefined),
+  readDirectoryAsync: jest.fn().mockResolvedValue([]),
+  getFreeDiskStorageAsync: jest.fn().mockResolvedValue(1_000_000_000),
 }));
 
 // In-memory SQLite mock for expo-sqlite

@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 
+import { diag } from '@/diagnostics';
 import { ADDED_COLUMNS, SCHEMA_SQL } from './schema';
 
 export const DATABASE_NAME = 'healthycropping.db';
@@ -8,8 +9,14 @@ let dbInstance: SQLite.SQLiteDatabase | null = null;
 
 export function getDatabase(): SQLite.SQLiteDatabase {
   if (!dbInstance) {
+    const startMs = Date.now();
     dbInstance = SQLite.openDatabaseSync(DATABASE_NAME);
     initDatabase(dbInstance);
+    const nowMs = Date.now();
+    diag.event('startup_sqlite_ready', {
+      duration_ms: Math.max(0, nowMs - startMs),
+      since_start_ms: Math.max(0, nowMs - diag.getAppStartMs()),
+    });
   }
   return dbInstance;
 }
