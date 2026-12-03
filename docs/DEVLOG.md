@@ -495,3 +495,8 @@ This log documents what was built, key architectural decisions, and technical pr
 - UI: Settings > About reveals a Diagnostics block after 5 taps on the version badge, with a record switch, Export logs and Delete logs (confirmed). Export concatenates the files into the cache directory and opens the share sheet.
 - Dependency: `expo-sharing` `~13.0.1` (the version `expo install` resolves for SDK 52) is the only new production dependency; it is needed to hand the exported file to another app, which `expo-file-system` alone cannot do.
 - Not done: reading the log on a real device.
+
+### Field Validation Status (`#176`) (2026-12-03)
+
+- `docs/FIELD_VALIDATION.md` said the field validation was "completed in Phase 8"; no Costa Rican photo has been evaluated yet, so the intro now states the real status (protocol, template and analyzer ready; no results).
+- `docs/MODEL_CARD.md` section 5 adds the missing field validation as limitation 4: the classifier metrics come from public validation and test splits, and the confidence thresholds have not been checked on Costa Rican photos.
