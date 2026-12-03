@@ -1,11 +1,13 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { farmsRepository, initDatabase, plotsRepository, scansRepository } from '@/db';
 import i18n from '@/i18n';
 import { FarmsScreen, HistoryScreen, ScanDetailScreen } from '@/screens';
-import { ThemeProvider } from '@/theme';
+import { layoutSpacing, lightColors, ThemeProvider } from '@/theme';
 
 interface MockSQLiteModule {
   __mockDb: SQLite.SQLiteDatabase & { reset: () => void };
@@ -31,7 +33,7 @@ describe('History, ScanDetail, and Farms Screens', () => {
 
       expect(screen.getByTestId('history-title')).toHaveTextContent('Historial');
       expect(screen.getByTestId('history-empty-state')).toBeTruthy();
-      expect(screen.getByTestId('history-count-badge')).toHaveTextContent('0');
+      expect(screen.getByTestId('history-count-badge')).toHaveTextContent('0 registros');
 
       const scanBtn = screen.getByText('Escanear cultivo');
       fireEvent.press(scanBtn);
@@ -65,7 +67,7 @@ describe('History, ScanDetail, and Farms Screens', () => {
       const onOpenScanDetail = jest.fn();
       renderWithTheme(<HistoryScreen onOpenScanDetail={onOpenScanDetail} />);
 
-      expect(screen.getByTestId('history-count-badge')).toHaveTextContent('2');
+      expect(screen.getByTestId('history-count-badge')).toHaveTextContent('2 registros');
       expect(screen.getByTestId(`scan-item-${scanCoffee.id}`)).toBeTruthy();
       expect(screen.getByTestId(`scan-item-${scanCacao.id}`)).toBeTruthy();
 
@@ -99,6 +101,73 @@ describe('History, ScanDetail, and Farms Screens', () => {
       // Scan should be restored
       expect(scansRepository.getAll().length).toBe(2);
       expect(screen.getByTestId(`scan-item-${scanCoffee.id}`)).toBeTruthy();
+    });
+
+    it('renders hairline rows with thumbnail, StatusDot, urgency label, tabular %, chevron, and chip toggle states', () => {
+      const scanWithPhoto = scansRepository.create({
+        crop: 'coffee',
+        predicted_class: 'leaf_rust',
+        severity: 'actNow',
+        confidence: 0.94,
+        threshold: 0.79,
+        is_low_confidence: false,
+        model_version: 'v0.1.0-coffee',
+        local_photo_uri: 'file:///mock/coffee_rust.jpg',
+      });
+      const scanWithoutPhoto = scansRepository.create({
+        crop: 'cacao',
+        predicted_class: 'monilia',
+        severity: 'watch',
+        confidence: 0.81,
+        threshold: 0.75,
+        is_low_confidence: false,
+        model_version: 'v0.1.0-cacao',
+        local_photo_uri: '',
+      });
+
+      renderWithTheme(<HistoryScreen />);
+
+      // Row with real photo: thumbnail, dot, urgency label, tabular colored %, chevron
+      expect(screen.getByTestId(`history-scan-thumb-${scanWithPhoto.id}`)).toBeTruthy();
+      expect(
+        screen.getByTestId(`history-scan-dot-${scanWithPhoto.id}`, { includeHiddenElements: true }),
+      ).toBeTruthy();
+      expect(screen.getByTestId(`history-scan-status-${scanWithPhoto.id}`)).toHaveTextContent(
+        'Actuar ahora',
+      );
+      const pct = screen.getByTestId(`history-scan-pct-${scanWithPhoto.id}`);
+      expect(pct).toHaveTextContent('94%');
+      const pctStyle = StyleSheet.flatten(pct.props.style);
+      expect(pctStyle.color).toBe(lightColors.status.act.main);
+      expect(pctStyle.fontVariant).toEqual(['tabular-nums']);
+      expect(
+        screen.getByTestId(`history-scan-chevron-${scanWithPhoto.id}`, {
+          includeHiddenElements: true,
+        }),
+      ).toBeTruthy();
+
+      // Row without photo falls back to tonal placeholder
+      expect(
+        screen.getByTestId(`history-scan-placeholder-${scanWithoutPhoto.id}`, {
+          includeHiddenElements: true,
+        }),
+      ).toBeTruthy();
+
+      // Filter chips toggle clear active vs inactive states
+      const allChip = screen.getByTestId('filter-crop-all');
+      const coffeeChip = screen.getByTestId('filter-crop-coffee');
+      expect(allChip.props.accessibilityState.selected).toBe(true);
+      expect(coffeeChip.props.accessibilityState.selected).toBe(false);
+      expect(StyleSheet.flatten(allChip.props.style).backgroundColor).toBe(lightColors.textPrimary);
+      expect(StyleSheet.flatten(coffeeChip.props.style).backgroundColor).toBe(lightColors.tonal);
+
+      fireEvent.press(coffeeChip);
+      expect(coffeeChip.props.accessibilityState.selected).toBe(true);
+      expect(allChip.props.accessibilityState.selected).toBe(false);
+      expect(StyleSheet.flatten(coffeeChip.props.style).backgroundColor).toBe(
+        lightColors.textPrimary,
+      );
+      expect(StyleSheet.flatten(allChip.props.style).backgroundColor).toBe(lightColors.tonal);
     });
   });
 
@@ -249,6 +318,33 @@ describe('History, ScanDetail, and Farms Screens', () => {
       const [plot] = plotsRepository.getByFarm(farm.id);
       expect(plot?.latitude).toBe(9.6611);
       expect(plot?.longitude).toBe(-84.0225);
+    });
+
+    it('renders New Farm floating action button above the tab bar with list bottom clearance', () => {
+      farmsRepository.create({ name: 'Finca Aquiares', region: 'Turrialba' });
+      const bottomInset = 24;
+
+      render(
+        <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: bottomInset, left: 0 }}>
+          <ThemeProvider>
+            <FarmsScreen />
+          </ThemeProvider>
+        </SafeAreaInsetsContext.Provider>,
+      );
+
+      const fab = screen.getByTestId('header-add-farm-btn');
+      expect(fab.props.accessibilityRole).toBe('button');
+      expect(fab.props.accessibilityLabel).toBe('Nueva finca');
+
+      const fabStyle = StyleSheet.flatten(fab.props.style);
+      expect(fabStyle.position).toBe('absolute');
+      expect(fabStyle.minHeight).toBeGreaterThanOrEqual(48);
+      expect(fabStyle.minWidth).toBeGreaterThanOrEqual(48);
+      expect(fabStyle.bottom).toBe(layoutSpacing.bottomBarHeight + bottomInset + 16);
+
+      const list = screen.getByTestId('farms-list');
+      const contentStyle = StyleSheet.flatten(list.props.contentContainerStyle);
+      expect(contentStyle.paddingBottom).toBeGreaterThanOrEqual(88);
     });
   });
 });

@@ -15,6 +15,8 @@ import {
   HistoryScreen,
   HomeScreen,
   OnboardingScreen,
+  PlotDetailScreen,
+  PlotMapScreen,
   ResultScreen,
   ScanDetailScreen,
   SettingsScreen,
@@ -195,16 +197,25 @@ describe('Accessibility Suite', () => {
     await i18n.changeLanguage('es');
   });
 
-  it('audits OnboardingScreen and verifies progressbar dots and slide 3 checkbox', () => {
+  it('audits OnboardingScreen and verifies 52dp primary buttons, progressbar dots, and slide 3 checkbox', () => {
     renderWithTheme(<OnboardingScreen onComplete={jest.fn()} />);
 
     const dots = screen.getByTestId('onboarding-dots');
     expect(dots.props.accessibilityRole).toBe('progressbar');
     expect(dots.props.accessibilityLabel).toBe('Paso 1 de 3');
+    expect(
+      StyleSheet.flatten(screen.getByTestId('onboarding-skip-btn').props.style).minHeight,
+    ).toBe(52);
+    expect(
+      StyleSheet.flatten(screen.getByTestId('onboarding-next-btn').props.style).minHeight,
+    ).toBe(52);
     auditInteractive(screen.UNSAFE_root);
 
     fireEvent.press(screen.getByTestId('onboarding-skip-btn'));
     expect(screen.getByTestId('onboarding-dots').props.accessibilityLabel).toBe('Paso 3 de 3');
+    expect(
+      StyleSheet.flatten(screen.getByTestId('onboarding-start-btn').props.style).minHeight,
+    ).toBe(52);
     auditInteractive(screen.UNSAFE_root);
   });
 
@@ -352,8 +363,39 @@ describe('Accessibility Suite', () => {
       status: 'signedIn',
       user: { uid: 'u1', email: 'ana@finca.cr', providers: ['password'] },
     });
-    renderWithTheme(<AccountScreen onBack={jest.fn()} onSignedOut={jest.fn()} />);
+    const { unmount: unmountAccount } = renderWithTheme(
+      <AccountScreen onBack={jest.fn()} onSignedOut={jest.fn()} />,
+    );
     auditInteractive(screen.UNSAFE_root);
+    unmountAccount();
+
+    const farm = farmsRepository.create({ name: 'Finca Aquiares', region: 'Turrialba' });
+    const plot = plotsRepository.create({
+      farm_id: farm.id,
+      name: 'Lote Norte',
+      crop: 'coffee',
+      latitude: 9.66,
+      longitude: -84.02,
+    });
+    const { unmount: unmountPlotDetail } = renderWithTheme(
+      <PlotDetailScreen plotId={plot.id} onBack={jest.fn()} onOpenMap={jest.fn()} />,
+    );
+    auditInteractive(screen.UNSAFE_root);
+    unmountPlotDetail();
+
+    renderWithTheme(<PlotMapScreen plotId={plot.id} onDone={jest.fn()} />);
+    for (const controlId of [
+      'plot-map-back-btn',
+      'plot-map-undo-btn',
+      'plot-map-clear-btn',
+      'plot-map-save-btn',
+    ]) {
+      const btn = screen.getByTestId(controlId);
+      expect(btn.props.accessibilityRole).toBe('button');
+      expect(btn.props.accessibilityLabel).toBeTruthy();
+      const style = StyleSheet.flatten(btn.props.style);
+      expect(style.minHeight ?? style.height).toBeGreaterThanOrEqual(48);
+    }
   });
 
   it('respects reduced motion on ResultScreen and AnalyzingOverlay without calling withSpring or withRepeat', () => {

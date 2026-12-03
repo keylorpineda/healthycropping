@@ -268,7 +268,13 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       expect(usePreferencesStore.getState().language).toBe('en');
       expect(i18n.language).toBe('en');
 
-      // Model and Dataset Credits displayed
+      // Model, Dataset, Storage, and Photo Credits displayed in English without filler
+      expect(screen.getByTestId('settings-storage-title')).toHaveTextContent('Storage');
+      expect(screen.queryByText(/Local Storage/i)).toBeNull();
+      expect(screen.getByTestId('settings-photo-credits-title')).toHaveTextContent('Photo credits');
+      expect(screen.getByTestId('settings-photo-credits-note')).toHaveTextContent(
+        'Photo credits listed in the project repository.',
+      );
       expect(screen.getByTestId('settings-model-details')).toHaveTextContent(
         /MobileNetV3-Large Float16/,
       );
@@ -280,13 +286,23 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       );
     });
 
-    it('offers sign-in while signed out and keeps local mode', () => {
+    it('offers sign-in while signed out without local-mode filler', () => {
       useAuthStore.setState({ status: 'signedOut', user: null });
       const onSignIn = jest.fn();
       renderWithTheme(<SettingsScreen onSignIn={onSignIn} onManageAccount={jest.fn()} />);
 
       expect(screen.getByTestId('settings-account-status')).toHaveTextContent(
-        'Modo local activo (no requiere cuenta)',
+        'Sin sesión iniciada. Inicia sesión para sincronizar tus fincas y diagnósticos.',
+      );
+      expect(screen.getByTestId('settings-storage-title')).toHaveTextContent('Almacenamiento');
+      expect(screen.queryByText(/Almacenamiento local/i)).toBeNull();
+      expect(screen.queryByText(/Local Storage/i)).toBeNull();
+      expect(screen.queryByText(/Modo local activo/i)).toBeNull();
+      expect(screen.getByTestId('settings-photo-credits-title')).toHaveTextContent(
+        'Créditos de fotografía',
+      );
+      expect(screen.getByTestId('settings-photo-credits-note')).toHaveTextContent(
+        'Los créditos fotográficos figuran en el repositorio del proyecto.',
       );
       expect(screen.queryByTestId('settings-manage-account-btn')).toBeNull();
       fireEvent.press(screen.getByTestId('settings-sign-in-btn'));
