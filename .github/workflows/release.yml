@@ -115,9 +115,21 @@ jobs:
           fi
           cd android
           # Phones are ARM; x86/x86_64 only serve emulators and nearly double the APK (#75).
+          # One APK per ABI keeps each under 80 MB (app/plugins/withApkSize.js, #180).
           ./gradlew assembleRelease -x lint -x test --no-daemon \
-            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
-          cp app/build/outputs/apk/release/app-release.apk "../../healthycropping-${GITHUB_REF_NAME}${SUFFIX}.apk"
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
+            -Phealthycropping.abiSplits=true
+          MAX_BYTES=$((80 * 1024 * 1024))
+          for abi in arm64-v8a armeabi-v7a; do
+            dest="../../healthycropping-${GITHUB_REF_NAME}-${abi}${SUFFIX}.apk"
+            cp "app/build/outputs/apk/release/app-${abi}-release.apk" "$dest"
+            bytes=$(stat -c%s "$dest")
+            echo "$(basename "$dest"): $((bytes / 1024 / 1024)) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$bytes" -ge "$MAX_BYTES" ]; then
+              echo "::error title=APK too large::$(basename "$dest") is $bytes bytes (limit 80 MB, #75)"
+              exit 1
+            fi
+          done
 
       - name: Verify APK signature
         if: steps.plan.outputs.assemble == 'true'
