@@ -130,7 +130,7 @@ PHASES: tuple[tuple[str, str, bool], ...] = (
     ("5", "Cacao & banana", True),
     ("6", "Accounts & sync", True),
     ("7", "Gemini RAG", True),
-    ("8", "Field validation", False),
+    ("8", "Release & field check", False),
 )
 
 
@@ -552,15 +552,16 @@ def roadmap(y: float, p: Palette) -> tuple[str, float]:
         f'<g class="stp fb" style="animation-delay:4s">'
         f'<rect x="404" y="{sy - 4}" width="290" height="44" rx="5" fill="none" '
         f'stroke="{p.scan}" stroke-width="3"/>'
-        + t(549, sy + 25, "v1.0.0 · IN THE FIELD", "stamp", "middle", f' style="fill:{p.scan}"')
+        + t(549, sy + 25, "v1.0.0 · RELEASE PREP", "stamp", "middle", f' style="fill:{p.scan}"')
         + "</g>"
     )
     nxt = sy + 80
+    out += t(64, nxt, "Built ahead: plot maps, disease hotspots, weather risk alerts and", "m")
+    out += t(64, nxt + 24, "Google Sign-In (v1.1), plus satellite NDVI per plot (v1.2).", "m")
     out += t(
-        64, nxt, "Next season: plot maps, disease hotspots and weather risk alerts (v1.1),", "m"
+        64, nxt + 48, "Still to come: black Sigatoka thresholds and one more Costa Rican crop.", "m"
     )
-    out += t(64, nxt + 24, "then satellite NDVI and one more Costa Rican crop (v1.2).", "m")
-    return out, nxt + 70
+    return out, nxt + 94
 
 
 def monorepo(y: float, p: Palette) -> tuple[str, float]:
