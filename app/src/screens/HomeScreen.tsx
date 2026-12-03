@@ -33,6 +33,8 @@ export interface HomeScreenProps {
   onOpenPlot?: (plotId: string) => void;
   /** Bottom tab bar selection handler (uses router.replace in route wrappers). */
   onSelectTab?: (tab: MainTabKey) => void;
+  /** Changes every time the route regains focus, so the recent scans are read again. */
+  refreshKey?: number;
   testID?: string;
 }
 
@@ -76,6 +78,7 @@ export function HomeScreen({
   onOpenScanDetail,
   onOpenPlot,
   onSelectTab,
+  refreshKey,
   testID = 'home-screen',
 }: HomeScreenProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
@@ -92,7 +95,7 @@ export function HomeScreen({
     } catch {
       // Ignored if db not initialized yet in specific test contexts
     }
-  }, []);
+  }, [refreshKey]);
 
   const handleScanPress = () => {
     if (onScan) {
