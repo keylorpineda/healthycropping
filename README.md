@@ -97,6 +97,16 @@ Confusion matrices for each crop are in the table above and stored in [`docs/ass
 | `act now` | Treat, or call a technician |
 | `retake` | Confidence under the threshold; take a new photo |
 
+### Screens
+
+Release build of the v7 design on an Android 15 emulator, in Spanish (the default language).
+
+| Home | Camera | Settings |
+| :---: | :---: | :---: |
+| <img src="docs/assets/screenshots/home.png" width="240" alt="Home: crop tiles for coffee, cacao and banana, recent scans and the scan button"> | <img src="docs/assets/screenshots/camera.png" width="240" alt="Camera: framing guide, photo tips, gallery, shutter and torch"> | <img src="docs/assets/screenshots/settings.png" width="240" alt="Settings: theme, language, scan location, storage and account"> |
+
+Screenshots of a diagnosis result will be added with the field validation (#38), so they show a real farm photo.
+
 ### Where the project stands
 
 Work follows the phases in [`docs/PLAN.md`](docs/PLAN.md):
