@@ -496,7 +496,7 @@ This log documents what was built, key architectural decisions, and technical pr
 - Dependency: `expo-sharing` `~13.0.1` (the version `expo install` resolves for SDK 52) is the only new production dependency; it is needed to hand the exported file to another app, which `expo-file-system` alone cannot do.
 - Not done: reading the log on a real device.
 
-### Field Validation Status (`#176`) (2026-12-03)
+### Home Recent Scans Refresh (`#178`) (2026-12-03)
 
-- `docs/FIELD_VALIDATION.md` said the field validation was "completed in Phase 8"; no Costa Rican photo has been evaluated yet, so the intro now states the real status (protocol, template and analyzer ready; no results).
-- `docs/MODEL_CARD.md` section 5 adds the missing field validation as limitation 4: the classifier metrics come from public validation and test splits, and the confidence thresholds have not been checked on Costa Rican photos.
+- Found on a release build on the emulator: after finishing a scan, Home still showed the empty state while History listed the scan. `HomeScreen` read `scansRepository.getAll()` in a mount-only effect, and Home stays mounted under the scan flow.
+- `app/src/app/index.tsx` counts route focus with `useFocusEffect` (same pattern as `plot-detail.tsx`) and passes it as `refreshKey`; `HomeScreen` reloads the recent scans when it changes. A remount (`key`) was avoided so the selected crop survives the round trip.
