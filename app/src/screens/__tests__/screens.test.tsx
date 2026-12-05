@@ -208,6 +208,33 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       expect(onOpenHistory).toHaveBeenCalledTimes(1);
     });
 
+    it('reads the recent scans again when refreshKey changes (#178)', () => {
+      const { rerender } = renderWithTheme(<HomeScreen refreshKey={1} />);
+      expect(screen.getByTestId('home-empty-state')).toBeTruthy();
+      fireEvent.press(screen.getByTestId('crop-chip-cacao'));
+
+      const scan = scansRepository.create({
+        crop: 'coffee',
+        predicted_class: 'leaf_rust',
+        severity: 'watch',
+        confidence: 0.88,
+        threshold: 0.79,
+        is_low_confidence: false,
+        model_version: 'v0.1.0-coffee',
+        local_photo_uri: 'file:///mock/rust_leaf.jpg',
+      });
+      rerender(
+        <ThemeProvider>
+          <HomeScreen refreshKey={2} />
+        </ThemeProvider>,
+      );
+
+      expect(screen.queryByTestId('home-empty-state')).toBeNull();
+      expect(screen.getByTestId(`home-scan-card-${scan.id}`)).toBeTruthy();
+      // Refreshing does not remount Home, so the chosen crop survives the scan round trip.
+      expect(screen.getByTestId('crop-chip-cacao').props.accessibilityState.selected).toBe(true);
+    });
+
     it('disables crops without a bundled model and labels them as coming soon', () => {
       const spy = jest
         .spyOn(registry, 'isCropAvailable')
