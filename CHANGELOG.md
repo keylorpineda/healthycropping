@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Field validation status (`#176`): `docs/FIELD_VALIDATION.md` no longer says the Costa Rican field validation was completed; it states that it has not run yet, and `docs/MODEL_CARD.md` lists the missing field validation as a known limitation.
 - Preferences (`#154`): onboarding, the agronomic disclaimer, and the chosen language and theme were kept only in memory, so every restart showed onboarding again in Spanish. They are now saved in AsyncStorage and restored before the first screen; a missing or corrupted entry falls back to the defaults.
 
 - Scan geotagging (`#77`): locations with unknown or invalid accuracy are rejected, and a late GPS response from an earlier photo cannot replace the current result's scan identifier after a retake.

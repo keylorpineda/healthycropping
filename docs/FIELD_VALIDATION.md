@@ -1,6 +1,9 @@
 # HealthyCropping — Costa Rican Field Validation Protocol & Results
 
-This document specifies the real-world validation procedure and records empirical results for **HealthyCropping** (`com.keylorpineda.healthycropping`) using smartphone photos of Costa Rican coffee, cacao, and banana crops (completed in Phase 8 prior to the `v1.0.0` release).
+This document specifies the real-world validation procedure and records empirical results for **HealthyCropping** (`com.keylorpineda.healthycropping`) using smartphone photos of Costa Rican coffee, cacao, and banana crops.
+
+> [!IMPORTANT]
+> **Status (2026-12-03): not run yet.** The protocol, the results template and the analyzer (`ml/scripts/analyze_field_validation.py`) are ready, but no Costa Rican field photo has been evaluated (`#38`, `#51`). Until sections 3 and 4 hold real results, the crop classifiers' reported metrics come from public datasets, and field accuracy and the confidence thresholds are unverified on Costa Rican photos.
 
 ---
 

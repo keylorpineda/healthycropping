@@ -496,7 +496,7 @@ This log documents what was built, key architectural decisions, and technical pr
 - Dependency: `expo-sharing` `~13.0.1` (the version `expo install` resolves for SDK 52) is the only new production dependency; it is needed to hand the exported file to another app, which `expo-file-system` alone cannot do.
 - Not done: reading the log on a real device.
 
-### README Card v7 and Screenshots (`#53`, partial) (2026-12-03)
+### Field Validation Status (`#176`) (2026-12-03)
 
-- `ml/scripts/build_readme_card.py` now uses the v7 palette (Alabastro / Basalto, crop accents from `app/src/theme/colors.ts`) and lists Fraunces first in the serif stack (GitHub falls back to Georgia). Phase 8 reads "Release & field check" and the stamp "v1.0.0 · RELEASE PREP", since field validation has not started; the roadmap text names the v1.1 and v1.2 work already merged and what is still missing (black Sigatoka thresholds, a fourth crop).
-- Screenshots: Home, Camera and Settings from a release build on the Android 15 emulator (360 px wide, status and navigation bars cropped). No result screen yet: the only test photo at hand, a Commons coffee rust photo, was read as red spider mite at 84 % (above the 0.79 threshold), which belongs in the field-validation failure analysis (#51), not in the README.
+- `docs/FIELD_VALIDATION.md` said the field validation was "completed in Phase 8"; no Costa Rican photo has been evaluated yet, so the intro now states the real status (protocol, template and analyzer ready; no results).
+- `docs/MODEL_CARD.md` section 5 adds the missing field validation as limitation 4: the classifier metrics come from public validation and test splits, and the confidence thresholds have not been checked on Costa Rican photos.
