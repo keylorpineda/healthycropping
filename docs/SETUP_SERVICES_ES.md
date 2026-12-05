@@ -418,11 +418,11 @@ Debido a que **HealthyCropping** ejecuta modelos nativos TensorFlow Lite en C++/
 ### 10.4 Cómo Instalar el APK Descargado (desde EAS o GitHub Releases)
 - **Desde el teléfono**:
   1. Abre la página de [GitHub Releases de `keylorpineda/healthycropping`](https://github.com/keylorpineda/healthycropping/releases) en el navegador del teléfono.
-  2. Descarga el archivo `healthycropping-vX.Y.Z.apk`. Es un solo APK que funciona en teléfonos ARM de 64 y 32 bits con Android 7.0 o superior.
+  2. Descarga `healthycropping-vX.Y.Z-arm64-v8a.apk` (la mayoría de teléfonos desde 2019). Si Android dice que la app no es compatible, descarga `healthycropping-vX.Y.Z-armeabi-v7a.apk` (teléfonos de 32 bits o Android Go). Ambos requieren Android 7.0 o superior y pesan menos de 80 MB.
   3. Al abrirlo, si Android solicita permiso, activa **Permitir desde esta fuente** (*Install unknown apps*) y pulsa **Instalar**.
 - **Desde la computadora por USB (`adb`)**:
   ```powershell
-  adb install -r healthycropping-v1.0.0.apk
+  adb install -r healthycropping-v1.0.0-arm64-v8a.apk
   ```
   - **Cómo verificar que funciona**: Pon tu teléfono en **Modo Avión**, abre **HealthyCropping**, completa las 3 pantallas de introducción con el aviso agronómico, selecciona **Café**, y realiza un escaneo sin conexión.
 
@@ -452,9 +452,9 @@ El flujo `.github/workflows/release.yml` firma el APK con tu *upload keystore* p
    keytool -list -v -keystore healthycropping-upload.jks -alias healthycropping-upload
    ```
 
-Si los *secrets* no existen, el flujo usa la llave de depuración (*debug*), avisa con una advertencia y nombra el archivo `healthycropping-vX.Y.Z-debug-signed.apk`. Ese APK sirve para pruebas, pero no para publicar `v1.0.0`.
+Si los *secrets* no existen, el flujo usa la llave de depuración (*debug*), avisa con una advertencia y nombra los archivos `healthycropping-vX.Y.Z-<abi>-debug-signed.apk`. Ese APK sirve para pruebas, pero no para publicar `v1.0.0`.
 
-**`versionCode`**: el plugin `app/plugins/withReleaseSigning.js` lo calcula a partir de la versión (`0.5.0` -> `500`, `1.0.0` -> `10000`), así cada APK nuevo se puede instalar encima del anterior sin desinstalar.
+**`versionCode`**: el plugin `app/plugins/withReleaseSigning.js` lo calcula a partir de la versión (`1.0.0` -> `100000`; el último dígito es la arquitectura: `100001` para `armeabi-v7a` y `100002` para `arm64-v8a`), así cada APK nuevo se puede instalar encima del anterior sin desinstalar.
 
 ### 10.6 Modelos TFLite para el APK de Release
 Los pesos (`*.tflite`) **nunca** se suben a Git. El flujo `release.yml` los descarga de un *pre-release* de GitHub cuyo tag está en la variable `MODELS_RELEASE_TAG` del propio flujo (hoy `models-v0.1.0`), los coloca en `ml/models/<cultivo>/` y el plugin `app/plugins/withTfliteModels.js` verifica el SHA-256 de cada uno contra su `registry.json`. Si falta un modelo o el hash no coincide, el build falla en vez de publicar un APK que no puede diagnosticar.

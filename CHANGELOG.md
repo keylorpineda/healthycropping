@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Per-ABI release APKs (`#180`): `app/plugins/withApkSize.js` turns on R8 for release builds (resource shrinking stays off because the `.tflite` files in `res/raw` are looked up by name), keeps the JNI-bound TFLite and MapLibre classes, leaves ML Kit's unused barcode library (`libbarhopper_v3.so`, pulled in by `expo-camera`) out of the APK, and with `-Phealthycropping.abiSplits=true` builds one APK per ABI. `versionCode` is now `(major * 10000 + minor * 100 + patch) * 10` (`1.0.0` -> `100000`), plus 1 for armeabi-v7a and 2 for arm64-v8a. `release.yml` publishes `healthycropping-<tag>-arm64-v8a.apk` and `-armeabi-v7a.apk` plus the R8 `mapping.txt`, and fails if either APK reaches 80 MB. Measured locally with the coffee model only: 54.5 MB and 43.4 MB, down from 97.4 MB for the single APK.
+
 - Offline field diagnostics (`app/src/diagnostics/`): a sanitized JSONL log (no photos, names, tokens or coordinates) of startup, navigation, scan, sync, NDVI and weather events, kept on the phone with rotation, plus a hidden Settings > About block (tap the version 5 times) to pause, export through the share sheet or delete it; adds `expo-sharing` as a production dependency.
 
 - Release model assets (`#76`, CI part): `release.yml` downloads the `.tflite` weights from the pre-release named by `MODELS_RELEASE_TAG` (`models-v0.1.0`) and places each one where its `registry.json` expects it, so release builds no longer fail on missing models. `docs/SETUP_SERVICES_ES.md` §10.6 explains how to publish the weights.

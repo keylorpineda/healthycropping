@@ -203,6 +203,8 @@ The MIT license in [`LICENSE`](LICENSE) applies **solely to the source code** in
 
 **HealthyCropping** (`com.keylorpineda.healthycropping`) is strictly non-commercial. Starting with `v1.0.0`, it will be distributed free of charge as an installable Android `.apk` exclusively through [GitHub Releases](https://github.com/keylorpineda/healthycropping/releases), with no advertisements or paid subscriptions. Until then, releases only include the exported `.tflite` models.
 
+Each release will carry two APKs so each stays under 80 MB: download `healthycropping-<version>-arm64-v8a.apk` first (most phones from 2019 on); if Android says the app is not compatible, use `healthycropping-<version>-armeabi-v7a.apk` (older or 32-bit Android Go phones).
+
 ---
 
 ### How to Cite

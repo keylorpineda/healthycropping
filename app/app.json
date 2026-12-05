@@ -55,7 +55,8 @@
         }
       ],
       "./plugins/withTfliteModels",
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "./plugins/withApkSize"
     ],
     "experiments": {
       "typedRoutes": true
