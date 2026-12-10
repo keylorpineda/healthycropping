@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Cacao model `v0.1.1` replaces `v0.1.0` (`#192`): the `v0.1.0` weights file was lost, which blocked release builds. Retrained with the same recipe on the full CocoaMoniliaDataSet archive (`3,490` images): `89.35%` test accuracy and `0.8420` macro-F1 in float16 TFLite (`6.06 MB`), measured on a different test split than `v0.1.0`. The confidence threshold changes from `0.51` to `0.30`, so cacao scans no longer ask for a retake.
+
 ### Added
 
 - Per-ABI release APKs (`#180`): `app/plugins/withApkSize.js` turns on R8 for release builds (resource shrinking stays off because the `.tflite` files in `res/raw` are looked up by name), keeps the JNI-bound TFLite and MapLibre classes, leaves ML Kit's unused barcode library (`libbarhopper_v3.so`, pulled in by `expo-camera`) out of the APK, and with `-Phealthycropping.abiSplits=true` builds one APK per ABI. `versionCode` is now `(major * 10000 + minor * 100 + patch) * 10` (`1.0.0` -> `100000`), plus 1 for armeabi-v7a and 2 for arm64-v8a. `release.yml` publishes `healthycropping-<tag>-arm64-v8a.apk` and `-armeabi-v7a.apk` plus the R8 `mapping.txt`, and fails if either APK reaches 80 MB. Measured locally with the coffee model only: 54.5 MB and 43.4 MB, down from 97.4 MB for the single APK.

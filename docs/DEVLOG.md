@@ -505,3 +505,11 @@ This log documents what was built, key architectural decisions, and technical pr
 - Checked on the x86_64 Android 15 emulator with an R8 x86_64 build: onboarding, camera preview, gallery scan (same prediction and confidence as the build without R8), history, a new farm and plot, the MapLibre plot map and Settings, with no crash. An ARM-only APK cannot run on that emulator (`SoLoaderDSONotFoundError` under ARM translation), so the ARM APKs were only measured.
 - Windows note: `gradlew assembleRelease` needs `EXPO_NO_METRO_WORKSPACE_ROOT=1` locally; otherwise Metro bundles from the pnpm workspace root and cannot resolve `expo-router/entry.js`.
 - Review fixes (Antigravity, as Codex's fallback): split builds first multiplied `versionCode` by 10 while local single-APK builds did not, so a local build could never install over a release; `withReleaseSigning.js` now always leaves the last digit for the ABI (`1.0.0` -> `100000`, `100001` armeabi-v7a, `100002` arm64-v8a). The plugin's blocks sit between start and end markers so rules added after them survive a prebuild without `--clean`. `release.yml` replaces `/` in manual-run ref names and publishes the R8 `mapping.txt` (artifact and release asset) to decode Java stack traces. Google Sign-In under R8 was not checked: it needs `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, which this machine lacks.
+
+### Cacao Model Retrain as v0.1.1 (`#192`) (2026-12-10)
+
+- `release.yml` checks every `.tflite` against its `registry.json` hash, and `cacao_v0.1.0_fp16.tflite` could not be found anywhere, so `v1.0.0` could not be built. Training is not bit-reproducible, so the retrained file is `cacao_v0.1.1_fp16.tflite`.
+- Same config and recipe, seed `42`. The Zenodo archive gave `1,950` CocoaMonilia images against the `1,055` used in `v0.1.0` (probably an incomplete copy then), so the dataset grew to `3,490` images, mostly more `monilia`.
+- TFLite test: accuracy `89.35%`, macro-F1 `0.8420`, `6.06 MB`. Not comparable with `v0.1.0` (`91.73%`, `0.8502`) because the test split changed.
+- Open points: the calibrated threshold fell to the `0.30` floor, so cacao never abstains; the `monilia` Grad-CAM sample activates on the background. Both need a look during field validation.
+
