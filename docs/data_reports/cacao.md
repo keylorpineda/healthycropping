@@ -4,11 +4,11 @@
 
 - **Target Crop**: Cacao (*Theobroma cacao*)
 - **Sources Combined**: **CocoaMoniliaDataSet** (`10.5281/zenodo.17156051`, CC BY 4.0) + **UNAB Cocoa Diseases** (ODbL v1.0 / © Original Authors, YOLOv4 bounding-box pod crops)
-- **Total Candidate Pods Extracted**: `2651`
+- **Total Candidate Pods Extracted**: `3541`
 - **Unmapped / Low-Quality Labels Excluded**: `0`
 - **Unreadable / Corrupt Crops Dropped**: `0`
-- **Near-Duplicates Removed (`imagehash.phash`, Hamming distance <= `2`)**: `5`
-- **Final Clean Preprocessed Images (`224x224` RGB)**: **`2646`** across **`1367`** distinct tree/photograph `group_id`s
+- **Near-Duplicates Removed (`imagehash.phash`, Hamming distance <= `2`)**: `51`
+- **Final Clean Preprocessed Images (`224x224` RGB)**: **`3490`** across **`2210`** distinct tree/photograph `group_id`s
 - **Zero `group_id` Overlap Across Splits (`train` / `val` / `test`)**: **`True`** (`seed=42`)
 
 ---
@@ -17,10 +17,10 @@
 
 | Class (`label`) | Train (`70%`) | Val (`15%`) | Test (`15%`) | Total Images | Distinct `group_id`s | CocoaMonilia | UNAB |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `healthy` | 1282 | 294 | 287 | **1863** | 901 | 644 | 1219 |
-| `monilia` | 393 | 81 | 82 | **556** | 534 | 411 | 145 |
-| `black_pod` | 168 | 29 | 30 | **227** | 164 | 0 | 227 |
-| **Total** | **1843** | **404** | **399** | **2646** | **1367** | **1055** | **1591** |
+| `healthy` | 1284 | 292 | 287 | **1863** | 901 | 644 | 1219 |
+| `monilia` | 979 | 211 | 210 | **1400** | 1378 | 1255 | 145 |
+| `black_pod` | 171 | 27 | 29 | **227** | 164 | 0 | 227 |
+| **Total** | **2434** | **530** | **526** | **3490** | **2210** | **1899** | **1591** |
 
 ---
 
@@ -34,9 +34,9 @@ CocoaMoniliaDataSet annotates ordinal stages for monilia (*Moniliophthora roreri
 
 | Severity Level | Train | Val | Test | Total |
 |---|---:|---:|---:|---:|
-| Severity `1` | 266 | 56 | 50 | **372** |
-| Severity `2` | 80 | 19 | 20 | **119** |
-| Severity `3` | 47 | 6 | 12 | **65** |
+| Severity `1` | 403 | 81 | 85 | **569** |
+| Severity `2` | 264 | 63 | 59 | **386** |
+| Severity `3` | 312 | 67 | 66 | **445** |
 
 ---
 
@@ -50,7 +50,7 @@ CocoaMoniliaDataSet annotates ordinal stages for monilia (*Moniliophthora roreri
 
 ## 5. Perceptual-Hash Deduplication & Grouped Leakage Prevention
 
-- Perceptual hashes (`imagehash.phash`, Hamming distance `<= 2`) removed **`5` duplicate samples**.
+- Perceptual hashes (`imagehash.phash`, Hamming distance `<= 2`) removed **`51` duplicate samples**.
 - **UNAB Pod Grouping**: Multiple pods cropped from the same tree photograph share `group_id = unab_<image_stem>`, ensuring no multi-pod parent image leaks across `train`, `val`, and `test` splits.
 
 ---
