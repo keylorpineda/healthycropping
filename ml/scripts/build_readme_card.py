@@ -115,7 +115,7 @@ class CropFacts:
 
 
 # Test macro-F1 of the exported TFLite models, from docs/EXPERIMENTS.md (not in the registries).
-MACRO_F1 = {"coffee": 0.7222, "cacao": 0.8502, "banana": 0.9731}
+MACRO_F1 = {"coffee": 0.7222, "cacao": 0.8420, "banana": 0.9731}
 CROP_TEXT = {
     "coffee": ("Coffee", "Coffea arabica", "leaf, underside"),
     "cacao": ("Cacao", "Theobroma cacao", "pod"),
