@@ -62,7 +62,7 @@ Numbers are for the exported float16 TFLite models on held-out test splits of pu
 | Crop | Organ | Classes | Test accuracy | Test macro-F1 | Threshold | Documentation |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Coffee** | Leaf (underside) | `healthy`, `leaf_rust`, `leaf_miner`, `cercospora`, `brown_leaf_spot`, `red_spider_mite` | `81.1%` | `0.72` | `0.79` | [Model card](docs/MODEL_CARD.md#2-coffee-leaf-model-coffee) |
-| **Cacao** | Pod | `healthy`, `monilia`, `black_pod` | `91.7%` | `0.85` | `0.51` | [Model card](docs/MODEL_CARD.md#3-cacao-pod-model-cacao) |
+| **Cacao** | Pod | `healthy`, `monilia`, `black_pod` | `89.3%` | `0.84` | `0.30` | [Model card](docs/MODEL_CARD.md#3-cacao-pod-model-cacao) |
 | **Banana** | Leaf | `healthy`, `black_sigatoka`, `fusarium_wilt` | `97.5%` | `0.97` | `0.80` | [Model card](docs/MODEL_CARD.md#4-banana-leaf-model-banana) |
 
 Coffee is under the `0.80` macro-F1 target: `cercospora` and `red_spider_mite` have about 20 test leaves each, so one leaf moves their F1 by several points. The analysis and every run, including failed attempts, are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
@@ -70,7 +70,7 @@ Coffee is under the `0.80` macro-F1 target: `cercospora` and `red_spider_mite` h
 | Crop | Confusion matrix (fine-tuned) | Grad-CAM |
 | :--- | :--- | :--- |
 | Coffee | <img src="docs/assets/confusion_matrices/coffee_finetuned.png" width="320" alt="Coffee confusion matrix"> | <img src="docs/assets/gradcam/coffee_gradcam.png" width="320" alt="Coffee Grad-CAM samples"> |
-| Cacao | <img src="docs/assets/confusion_matrices/cacao_finetuned.png" width="320" alt="Cacao confusion matrix"> | <img src="docs/assets/gradcam/cacao_gradcam.png" width="320" alt="Cacao Grad-CAM samples"> |
+| Cacao | <img src="docs/assets/confusion_matrices/cacao_v0.1.1_finetuned.png" width="320" alt="Cacao confusion matrix"> | <img src="docs/assets/gradcam/cacao_gradcam.png" width="320" alt="Cacao Grad-CAM samples"> |
 | Banana | <img src="docs/assets/confusion_matrices/banana_finetuned.png" width="320" alt="Banana confusion matrix"> | <img src="docs/assets/gradcam/banana_gradcam.png" width="320" alt="Banana Grad-CAM samples"> |
 
 ### Model metrics
@@ -80,7 +80,7 @@ Float16 TFLite results on held-out test splits (grouped by plant or tree, seed `
 | Crop | Test images | Accuracy | Macro-F1 | Per-class F1 |
 | :--- | ---: | :---: | :---: | :--- |
 | Coffee | `429` | `81.12%` | `0.7222` | `healthy` `0.8904`, `leaf_rust` `0.7877`, `leaf_miner` `0.7733`, `cercospora` `0.4898`, `brown_leaf_spot` `0.9709`, `red_spider_mite` `0.4211` |
-| Cacao | `399` | `91.73%` | `0.8502` | `healthy` `0.9532`, `monilia` `0.8553`, `black_pod` `0.7419` |
+| Cacao | `526` | `89.35%` | `0.8420` | `healthy` `0.9142`, `monilia` `0.8905`, `black_pod` `0.7213` |
 | Banana | `200` | `97.50%` | `0.9731` | `healthy` `0.9839`, `black_sigatoka` `0.9780`, `fusarium_wilt` `0.9574` |
 
 Confusion matrices for each crop are in the table above and stored in [`docs/assets/confusion_matrices/`](docs/assets/confusion_matrices/).
