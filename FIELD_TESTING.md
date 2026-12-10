@@ -4,7 +4,7 @@ How to test the HealthyCropping Android build on a real phone before the `v1.0.0
 
 ## 0. Known blocker
 
-The cacao model (`cacao_v0.1.0_fp16.tflite`) is not in the repo or in a release yet. Until it exists, test coffee and banana only. Cacao scans will not diagnose.
+The banana model (`banana_v0.1.0_fp16.tflite`) is not in the `models-v0.1.0` pre-release yet. Without it, test coffee and cacao only. Download the weights with `gh release download models-v0.1.0` and place each file in `ml/models/<crop>/`.
 
 ## 1. Build the test APK (Windows)
 
