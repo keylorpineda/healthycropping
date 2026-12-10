@@ -86,7 +86,7 @@ This document provides the Model Cards (following Mitchell et al., 2019) for the
 
 ### 3.1 Overview
 - **Target Plant Organ**: Cacao pod / fruit (*Theobroma cacao*) attached to tree or freshly harvested.
-- **Model Identifier**: `cacao-v0.1.0` (`cacao_v0.1.0_fp16.tflite`, SHA-256 `c029ad5be683d98e98f7f73965102da97b7fa8f09b4500a36f743c480a9d4235`)
+- **Model Identifier**: `cacao-v0.1.1` (`cacao_v0.1.1_fp16.tflite`, SHA-256 `5f0aff26528210f04963222530d4d9a458c0cfe2b5de309a7bb2605693d73e85`). Replaces `v0.1.0`, whose weights file was lost (`#192`).
 - **Registry File**: [`ml/models/cacao/registry.json`](../ml/models/cacao/registry.json)
 - **Classes**:
   1. `healthy` (`h0` / `Sana`)
@@ -95,32 +95,40 @@ This document provides the Model Cards (following Mitchell et al., 2019) for the
 
 ### 3.2 Training & Evaluation Data
 - **Sources**: **CocoaMoniliaDataSet** (Zenodo DOI `10.5281/zenodo.17156051`, CC BY 4.0) and **UNAB Cocoa Diseases** (Kaggle `serranosebas/enfermedades-cacao-yolov4`, ODbL v1.0, cropped per labeled YOLO bounding box with `5%` margin).
-- **Split**: `2,646` deduplicated `224x224` RGB pod crops (`1,843` train / `404` validation / `399` test) across `1,367` distinct tree/photograph `group_id`s (`seed=42`, zero `group_id` overlap across splits; full report in [`docs/data_reports/cacao.md`](data_reports/cacao.md)).
+- **Split**: `3,490` deduplicated `224x224` RGB pod images (`2,434` train / `530` validation / `526` test) across `2,210` `group_id`s (`seed=42`, zero `group_id` overlap across splits; full report in [`docs/data_reports/cacao.md`](data_reports/cacao.md)).
 
-### 3.3 Quantitative Performance (`n = 399` Held-Out Test Pods)
+### 3.3 Quantitative Performance (`n = 526` Held-Out Test Pods)
 
 | Metric | Keras Test Set | Float16 TFLite Test Set | Delta | Target |
 | :--- | :--- | :--- | :--- | :--- |
-| **Macro-F1** | **`0.8502`** | **`0.8502`** | `0.0000` (`100.0%` top-1 agreement) | `>= 0.80` |
-| **Accuracy** | **`91.73%`** (`366/399`) | **`91.73%`** (`366/399`) | **`0.00 pp`** | Within `<= 1.0 pp` |
-| **Model Size** | `16.4 MB` (`.keras`) | **`6.06 MB`** (`6,055,744` B) | `-63.1%` | `< 10 MB` |
-| **Confidence Threshold** | — | **`0.51`** (`90.15%` val precision, `91.73%` test precision at `100.0%` coverage) | — | Validation-calibrated (`>= 0.90` precision) |
+| **Macro-F1** | **`0.8358`** | **`0.8420`** | `+0.0062` (`99.62%` top-1 agreement) | `>= 0.80` |
+| **Accuracy** | **`89.35%`** (`470/526`) | **`89.35%`** (`470/526`) | **`0.00 pp`** | Within `<= 1.0 pp` |
+| **Model Size** | `12.7 MB` (`.keras`) | **`6.06 MB`** (`6,060,084` B) | `-52.3%` | `< 10 MB` |
+| **Confidence Threshold** | — | **`0.30`** (`90.38%` val precision, `89.35%` test precision at `100.0%` coverage) | — | Validation-calibrated (`>= 0.90` precision) |
 
-#### Per-Class Held-Out Test Performance (`cacao_v0.1.0_fp16.tflite`)
+#### Per-Class Held-Out Test Performance (`cacao_v0.1.1_fp16.tflite`)
 
 | Class (`label`) | Precision | Recall | F1-Score | Test Support |
 | :--- | ---: | ---: | ---: | ---: |
-| `healthy` | `0.9483` | `0.9582` | **`0.9532`** | `287` |
-| `monilia` | `0.8831` | `0.8293` | **`0.8553`** | `82` |
-| `black_pod` | `0.7188` | `0.7667` | **`0.7419`** | `30` |
-| **Macro Average** | **`0.8500`** | **`0.8514`** | **`0.8502`** | **`399`** |
+| `healthy` | `0.9190` | `0.9094` | **`0.9142`** | `287` |
+| `monilia` | `0.8905` | `0.8905` | **`0.8905`** | `210` |
+| `black_pod` | `0.6875` | `0.7586` | **`0.7213`** | `29` |
+| **Macro Average** | **`0.8323`** | **`0.8528`** | **`0.8420`** | **`526`** |
 
-![Cacao Fine-Tuned Test Confusion Matrix](assets/confusion_matrices/cacao_finetuned.png)
+Accuracy by source on the same split: CocoaMoniliaDataSet `89.49%` (`314` images), UNAB `89.15%` (`212`).
+
+![Cacao Fine-Tuned Test Confusion Matrix](assets/confusion_matrices/cacao_v0.1.1_finetuned.png)
 
 ### 3.4 Interpretability (Grad-CAM)
-- Representative Grad-CAM heatmaps across `healthy`, `monilia`, and `black_pod` held-out test pods confirm localization onto white mycelial mats / chocolate spots (`monilia`) and dark necrotic pod lesions (`black_pod`):
+- One held-out test pod per class. Activation sits on the pod for `healthy` and `black_pod`; for the `monilia` example it falls on the background even though the prediction is correct:
 
 ![Cacao Grad-CAM Visual Explanations per Class](assets/gradcam/cacao_gradcam.png)
+
+### 3.5 Cacao-Specific Limitations
+- **No abstention**: the calibrated threshold (`0.30`) is below the lowest possible top-1 probability for 3 classes, so the app always shows a diagnosis for cacao, even for unclear photos.
+- **`black_pod` is the weakest class**: `29` test images, all from UNAB, F1 `0.72`.
+- **Possible near-duplicate leakage**: each CocoaMoniliaDataSet photo is its own `group_id`, so consecutive shots of the same pod can fall in different splits unless pHash catches them. Test metrics may be optimistic.
+- **Not comparable with `v0.1.0`** (macro-F1 `0.8502`): that model was evaluated on a smaller, different test split.
 
 ---
 
