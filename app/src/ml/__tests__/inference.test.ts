@@ -80,10 +80,10 @@ describe('Inference & Prediction Pipeline', () => {
     it('retrieves the cacao registry with its own model file and 3 classes', () => {
       const reg = getCropRegistry('cacao');
       expect(reg.crop).toBe('cacao');
-      expect(reg.model_file).toBe('cacao_v0.1.0_fp16.tflite');
+      expect(reg.model_file).toBe('cacao_v0.1.1_fp16.tflite');
       expect(reg.model_file).not.toBe(COFFEE_REGISTRY.model_file);
       expect(reg.labels).toEqual(['healthy', 'monilia', 'black_pod']);
-      expect(reg.confidence_threshold).toBe(0.51);
+      expect(reg.confidence_threshold).toBe(0.3);
     });
 
     it('keeps app registries identical to the ml/ exported registries', () => {
@@ -108,13 +108,13 @@ describe('Inference & Prediction Pipeline', () => {
 
     it('derives the persisted model version from the crop registry', () => {
       expect(getModelVersion('coffee')).toBe('v0.1.0-coffee-float16');
-      expect(getModelVersion('cacao')).toBe('v0.1.0-cacao-float16');
+      expect(getModelVersion('cacao')).toBe('v0.1.1-cacao-float16');
     });
 
     it('resolves bundled models by Android raw resource name', () => {
       expect(getModelResourceName(COFFEE_REGISTRY)).toBe('coffee_v0_1_0_fp16');
-      expect(getModelResourceName(CACAO_REGISTRY)).toBe('cacao_v0_1_0_fp16');
-      expect(getModelSource(CACAO_REGISTRY)).toEqual({ url: 'cacao_v0_1_0_fp16' });
+      expect(getModelResourceName(CACAO_REGISTRY)).toBe('cacao_v0_1_1_fp16');
+      expect(getModelSource(CACAO_REGISTRY)).toEqual({ url: 'cacao_v0_1_1_fp16' });
     });
 
     it('throws error on unsupported crop', () => {
@@ -242,7 +242,7 @@ describe('Inference & Prediction Pipeline', () => {
 
       const result = await runInference('file:///test/cacao_pod.jpg', 'cacao');
 
-      expect(loadTensorflowModel).toHaveBeenCalledWith({ url: 'cacao_v0_1_0_fp16' });
+      expect(loadTensorflowModel).toHaveBeenCalledWith({ url: 'cacao_v0_1_1_fp16' });
       expect(result.crop).toBe('cacao');
       expect(result.predictedClass).toBe('monilia');
       expect(result.isLowConfidence).toBe(false);

@@ -55,7 +55,7 @@ describe('withTfliteModels config plugin', () => {
   });
 
   it('uses the same resource name the app loads at runtime', () => {
-    const registry = { model_file: 'cacao_v0.1.0_fp16.tflite' } as ModelRegistry;
+    const registry = { model_file: 'cacao_v0.1.1_fp16.tflite' } as ModelRegistry;
     expect(plugin.toAndroidRawResourceName(registry.model_file)).toBe(
       getModelResourceName(registry),
     );
@@ -82,7 +82,7 @@ describe('withTfliteModels config plugin', () => {
   });
 
   it('warns about missing models by default and throws in strict mode', () => {
-    writeRegistry(root, 'cacao', 'cacao_v0.1.0_fp16.tflite', MODEL_SHA);
+    writeRegistry(root, 'cacao', 'cacao_v0.1.1_fp16.tflite', MODEL_SHA);
 
     expect(sync().missing).toHaveLength(1);
     expect(log.warn).toHaveBeenCalledWith(expect.stringMatching(/Missing TFLite models/));

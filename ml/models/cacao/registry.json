@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "crop": "cacao",
-  "version": "0.1.0",
-  "model_file": "cacao_v0.1.0_fp16.tflite",
-  "model_sha256": "c029ad5be683d98e98f7f73965102da97b7fa8f09b4500a36f743c480a9d4235",
-  "model_size_bytes": 6055744,
+  "version": "0.1.1",
+  "model_file": "cacao_v0.1.1_fp16.tflite",
+  "model_sha256": "5f0aff26528210f04963222530d4d9a458c0cfe2b5de309a7bb2605693d73e85",
+  "model_size_bytes": 6060084,
   "quantization": "float16",
   "labels": [
     "healthy",
@@ -31,25 +31,26 @@
       127.5
     ]
   },
-  "confidence_threshold": 0.51,
+  "confidence_threshold": 0.3,
   "metrics": {
     "threshold_calibration_val": {
-      "threshold": 0.51,
-      "accepted_precision": 0.9015,
-      "coverage": 0.9802,
+      "threshold": 0.3,
+      "accepted_precision": 0.9038,
+      "coverage": 1.0,
       "target_precision": 0.9,
       "target_met": true
     },
-    "keras_test_accuracy": 0.9173,
-    "tflite_val_accuracy": 0.896,
-    "tflite_test_accuracy": 0.9173,
+    "keras_test_accuracy": 0.8935,
+    "tflite_val_accuracy": 0.9038,
+    "tflite_test_accuracy": 0.8935,
     "tflite_test_accuracy_drop_pp": 0.0,
-    "keras_tflite_test_top1_agreement": 1.0,
+    "keras_tflite_test_top1_agreement": 0.9962,
     "threshold_test": {
-      "accepted_precision": 0.9173,
+      "accepted_precision": 0.8935,
       "coverage": 1.0
     },
-    "test_samples": 399,
-    "val_samples": 404
+    "threshold_floor": 0.3,
+    "test_samples": 526,
+    "val_samples": 530
   }
 }
