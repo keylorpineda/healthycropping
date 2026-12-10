@@ -2,9 +2,9 @@
 
 How to test the HealthyCropping Android build on a real phone before the `v1.0.0` release. Each section maps to a GitHub issue labeled `type: test` in milestone `v1.0.0 — Field Validation & Release`.
 
-## 0. Known blocker
+## 0. Model weights
 
-The banana model (`banana_v0.1.0_fp16.tflite`) is not in the `models-v0.1.0` pre-release yet. Without it, test coffee and cacao only. Download the weights with `gh release download models-v0.1.0` and place each file in `ml/models/<crop>/`.
+All three models are in the `models-v0.1.0` pre-release. Download them with `gh release download models-v0.1.0` and place each file in `ml/models/<crop>/` before building.
 
 ## 1. Build the test APK (Windows)
 
@@ -15,7 +15,7 @@ git switch develop; git pull
 corepack pnpm install
 cd app
 $env:EXPO_NO_METRO_WORKSPACE_ROOT = "1"
-$env:HEALTHYCROPPING_REQUIRE_MODELS = "0"   # set to "1" once all three models exist
+$env:HEALTHYCROPPING_REQUIRE_MODELS = "0"   # set to "1" once all three models are in ml/models/
 corepack pnpm exec expo prebuild --platform android --no-install --clean
 cd android
 .\gradlew assembleRelease -x lint -x test -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
