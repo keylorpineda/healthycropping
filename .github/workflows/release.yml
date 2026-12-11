@@ -180,6 +180,16 @@ jobs:
             echo "Release ${GITHUB_REF_NAME} of HealthyCropping." > release_notes.md
           fi
 
+      - name: Name each model registry after its crop
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          # Release asset names must be unique and every registry is called registry.json.
+          mkdir -p release-registries
+          for registry in ml/models/*/registry.json; do
+            crop="$(jq -r '.crop' "$registry")"
+            cp "$registry" "release-registries/${crop}_registry.json"
+          done
+
       - name: Create GitHub Release with APK and TFLite models
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
@@ -192,4 +202,4 @@ jobs:
             healthycropping-*.apk
             r8-mapping-*.txt
             ml/models/**/*.tflite
-            ml/models/**/registry.json
+            release-registries/*_registry.json
