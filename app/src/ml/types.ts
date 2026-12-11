@@ -44,4 +44,6 @@ export interface InferencePrediction {
   inferenceTimeMs: number;
   /** Model execution only (`model.run`), the figure compared with the < 300 ms target (#75). */
   modelRunMs?: number;
+  /** Set when the photo itself is unusable; `isLowConfidence` is then true. */
+  qualityIssue?: 'tooDark' | 'tooBlurry';
 }

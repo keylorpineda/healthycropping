@@ -22,8 +22,18 @@ jest.mock('@/services/auth', () => ({ getIdToken: jest.fn().mockResolvedValue(nu
 
 const mockDb = (SQLite as unknown as { __mockDb: { reset: () => void } }).__mockDb;
 
+/** A checkerboard: bright and sharp enough to pass the photo quality check (#198). */
+function texturedRgba(): Uint8Array {
+  const data = new Uint8Array(224 * 224 * 4);
+  for (let i = 0; i < 224 * 224; i++) {
+    const light = (((i % 224) >> 3) + (Math.floor(i / 224) >> 3)) % 2 === 0;
+    data.fill(light ? 200 : 60, i * 4, i * 4 + 4);
+  }
+  return data;
+}
+
 function createBase64Jpeg(): string {
-  const raw = new Uint8Array(224 * 224 * 4);
+  const raw = texturedRgba();
   const encoded = jpeg.encode({ width: 224, height: 224, data: raw }, 50);
   return Buffer.from(encoded.data).toString('base64');
 }

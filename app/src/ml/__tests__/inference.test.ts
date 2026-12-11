@@ -34,6 +34,16 @@ jest.mock('expo-image-manipulator', () => ({
   },
 }));
 
+/** A checkerboard: bright and sharp enough to pass the photo quality check (#198). */
+function texturedRgba(): Uint8Array {
+  const data = new Uint8Array(224 * 224 * 4);
+  for (let i = 0; i < 224 * 224; i++) {
+    const light = (((i % 224) >> 3) + (Math.floor(i / 224) >> 3)) % 2 === 0;
+    data.fill(light ? 200 : 60, i * 4, i * 4 + 4);
+  }
+  return data;
+}
+
 describe('Inference & Prediction Pipeline', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -203,7 +213,7 @@ describe('Inference & Prediction Pipeline', () => {
   describe('runInference with runner', () => {
     it('runs full pipeline through runner mock and returns structured prediction', async () => {
       // Create a mock JPEG base64 payload
-      const mockRaw = new Uint8Array(224 * 224 * 4);
+      const mockRaw = texturedRgba();
       const encoded = jpeg.encode({ width: 224, height: 224, data: mockRaw }, 50);
       const base64Jpeg = Buffer.from(encoded.data).toString('base64');
 
@@ -231,7 +241,7 @@ describe('Inference & Prediction Pipeline', () => {
 
   describe('runInference with bundled model', () => {
     it('loads the cacao model resource and maps its 3 outputs to cacao labels', async () => {
-      const mockRaw = new Uint8Array(224 * 224 * 4);
+      const mockRaw = texturedRgba();
       const encoded = jpeg.encode({ width: 224, height: 224, data: mockRaw }, 50);
       (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValueOnce({
         base64: Buffer.from(encoded.data).toString('base64'),

@@ -514,3 +514,9 @@ This log documents what was built, key architectural decisions, and technical pr
 - Calibration fell to the default `0.30` floor, where cacao would never abstain, so the registry uses a `0.80` floor as banana does: `94.35%` test precision at `87.5%` coverage.
 - Open points: the retake rate on real field photos and the `monilia` Grad-CAM sample, which activates on the background. Both need a look during field validation.
 
+### Retake for Dark or Blurry Photos (`#198`) (2026-12-10)
+
+- An emulator rehearsal of `#186` showed that the confidence threshold does not catch unusable input: a black photo was reported as coffee leaf rust at `99%`.
+- `app/src/ml/photoQuality.ts` measures the `224x224` input: mean luma under `20` or variance of the Laplacian under `5` forces the retake screen.
+- On the dataset photos resized to `224x224` the limits reject `0` of `2,824` coffee and `3` of `3,490` cacao photos. Banana photos were not available locally for this check.
+- Not covered: a sharp, well lit photo of something that is not a plant still gets a diagnosis.
