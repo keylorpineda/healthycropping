@@ -104,7 +104,7 @@ This document provides the Model Cards (following Mitchell et al., 2019) for the
 | **Macro-F1** | **`0.8358`** | **`0.8420`** | `+0.0062` (`99.62%` top-1 agreement) | `>= 0.80` |
 | **Accuracy** | **`89.35%`** (`470/526`) | **`89.35%`** (`470/526`) | **`0.00 pp`** | Within `<= 1.0 pp` |
 | **Model Size** | `12.7 MB` (`.keras`) | **`6.06 MB`** (`6,060,084` B) | `-52.3%` | `< 10 MB` |
-| **Confidence Threshold** | — | **`0.30`** (`90.38%` val precision, `89.35%` test precision at `100.0%` coverage) | — | Validation-calibrated (`>= 0.90` precision) |
+| **Confidence Threshold** | — | **`0.80`** (`94.10%` val precision at `86.4%` coverage, `94.35%` test precision at `87.5%` coverage) | — | `0.80` floor, validation precision `>= 0.90` |
 
 #### Per-Class Held-Out Test Performance (`cacao_v0.1.1_fp16.tflite`)
 
@@ -125,7 +125,7 @@ Accuracy by source on the same split: CocoaMoniliaDataSet `89.49%` (`314` images
 ![Cacao Grad-CAM Visual Explanations per Class](assets/gradcam/cacao_gradcam.png)
 
 ### 3.5 Cacao-Specific Limitations
-- **No abstention**: the calibrated threshold (`0.30`) is below the lowest possible top-1 probability for 3 classes, so the app always shows a diagnosis for cacao, even for unclear photos.
+- **Threshold set by a floor**: validation precision already reaches `90.38%` at full coverage, so the precision-target calibration would pick a chance-level threshold (`0.30`). A `0.80` floor was applied, so about 1 in 8 test photos asks for a retake; `27` of the `51` validation errors are still above it.
 - **`black_pod` is the weakest class**: `29` test images, all from UNAB, F1 `0.72`.
 - **Possible near-duplicate leakage**: each CocoaMoniliaDataSet photo is its own `group_id`, so consecutive shots of the same pod can fall in different splits unless pHash catches them. Test metrics may be optimistic.
 - **Not comparable with `v0.1.0`** (macro-F1 `0.8502`): that model was evaluated on a smaller, different test split.

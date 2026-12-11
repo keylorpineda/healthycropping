@@ -511,5 +511,6 @@ This log documents what was built, key architectural decisions, and technical pr
 - `release.yml` checks every `.tflite` against its `registry.json` hash, and `cacao_v0.1.0_fp16.tflite` could not be found anywhere, so `v1.0.0` could not be built. Training is not bit-reproducible, so the retrained file is `cacao_v0.1.1_fp16.tflite`.
 - Same config and recipe, seed `42`. The Zenodo archive gave `1,950` CocoaMonilia images against the `1,055` used in `v0.1.0` (probably an incomplete copy then), so the dataset grew to `3,490` images, mostly more `monilia`.
 - TFLite test: accuracy `89.35%`, macro-F1 `0.8420`, `6.06 MB`. Not comparable with `v0.1.0` (`91.73%`, `0.8502`) because the test split changed.
-- Open points: the calibrated threshold fell to the `0.30` floor, so cacao never abstains; the `monilia` Grad-CAM sample activates on the background. Both need a look during field validation.
+- Calibration fell to the default `0.30` floor, where cacao would never abstain, so the registry uses a `0.80` floor as banana does: `94.35%` test precision at `87.5%` coverage.
+- Open points: the retake rate on real field photos and the `monilia` Grad-CAM sample, which activates on the background. Both need a look during field validation.
 
