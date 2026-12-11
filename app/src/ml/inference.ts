@@ -2,6 +2,7 @@ import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tfl
 
 import { diag } from '@/diagnostics';
 import { type SupportedCrop } from '@/version';
+import { assessPhotoQuality } from './photoQuality';
 import { preprocessImageUri } from './preprocess';
 import {
   getCropRegistry,
@@ -204,6 +205,12 @@ export async function runInference(
       registry.normalization,
     );
     const preprocessMs = Math.max(0, Date.now() - preprocessStart);
+    const quality = assessPhotoQuality(
+      inputTensor,
+      registry.input.width,
+      registry.input.height,
+      registry.normalization,
+    );
 
     let rawOutput: Float32Array | number[];
     let modelRunMs: number;
@@ -229,8 +236,15 @@ export async function runInference(
     }
 
     const elapsedMs = Date.now() - startTime;
+    const evaluated = evaluatePrediction(crop, rawOutput, elapsedMs);
     const prediction: InferencePrediction = {
-      ...evaluatePrediction(crop, rawOutput, elapsedMs),
+      ...evaluated,
+      // An unusable photo gets the retake screen however confident the model is.
+      ...(quality.issue && {
+        isLowConfidence: true,
+        severity: getSeverityForClass(crop, evaluated.predictedClass, true),
+        qualityIssue: quality.issue,
+      }),
       modelRunMs: Math.round(modelRunMs),
     };
 
@@ -246,6 +260,9 @@ export async function runInference(
       confidence: prediction.confidence,
       threshold: prediction.threshold,
       abstained: prediction.isLowConfidence,
+      quality_issue: quality.issue,
+      brightness: Math.round(quality.brightness),
+      sharpness: Math.round(quality.sharpness * 10) / 10,
       top3: top3Probabilities(prediction.probabilities),
       custom_runner: Boolean(runner),
     });
