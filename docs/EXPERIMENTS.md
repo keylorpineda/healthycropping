@@ -245,14 +245,15 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 - **Conversion**: `ml/scripts/export_cacao_tflite.py --version 0.1.1` -> `cacao_v0.1.1_fp16.tflite` (`6,060,084` bytes, SHA-256 `5f0aff26528210f04963222530d4d9a458c0cfe2b5de309a7bb2605693d73e85`).
 - **Parity (test, `n = 526`)**: accuracy `89.35%` in both Keras and TFLite (`470/526`), top-1 agreement `99.62%`; TFLite macro-F1 `0.8420` (Keras `0.8358`).
-- **Threshold calibration (val, `n = 530`)**: accuracy already exceeds the `0.90` precision target at full coverage (`90.38%`), so the search returns the floor, **`0.30`**. With 3 classes the top probability is always at least `0.33`, so **this model never abstains**. On test, accepted precision is `89.35%`, just under the target.
-- **Higher thresholds, for reference (not applied)**:
+- **Threshold calibration (val, `n = 530`)**: accuracy already exceeds the `0.90` precision target at full coverage (`90.38%`), so with the default floor the search returns `0.30`. With 3 classes the top probability is always at least `0.33`, so the app would never abstain. As for banana, the registry uses a **`0.80`** floor (`--threshold-floor 0.80`): `94.10%` validation precision at `86.4%` coverage, and `94.35%` test precision at `87.5%` coverage. It rejects `24` of the `51` validation errors. The weights and their SHA-256 are the same at any threshold.
+- **Thresholds compared**:
 
 | Threshold | Val precision / coverage | Test precision / coverage |
 |---:|---|---|
+| `0.30` | `90.38%` / `100.0%` | `89.35%` / `100.0%` |
 | `0.60` | `91.29%` / `95.3%` | `90.89%` / `96.0%` |
 | `0.70` | `92.62%` / `92.1%` | `92.40%` / `92.6%` |
-| `0.80` | `94.10%` / `86.4%` | `94.35%` / `87.5%` |
+| **`0.80`** (applied) | `94.10%` / `86.4%` | `94.35%` / `87.5%` |
 
 ---
 

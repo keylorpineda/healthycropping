@@ -62,7 +62,7 @@ Numbers are for the exported float16 TFLite models on held-out test splits of pu
 | Crop | Organ | Classes | Test accuracy | Test macro-F1 | Threshold | Documentation |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Coffee** | Leaf (underside) | `healthy`, `leaf_rust`, `leaf_miner`, `cercospora`, `brown_leaf_spot`, `red_spider_mite` | `81.1%` | `0.72` | `0.79` | [Model card](docs/MODEL_CARD.md#2-coffee-leaf-model-coffee) |
-| **Cacao** | Pod | `healthy`, `monilia`, `black_pod` | `89.3%` | `0.84` | `0.30` | [Model card](docs/MODEL_CARD.md#3-cacao-pod-model-cacao) |
+| **Cacao** | Pod | `healthy`, `monilia`, `black_pod` | `89.3%` | `0.84` | `0.80` | [Model card](docs/MODEL_CARD.md#3-cacao-pod-model-cacao) |
 | **Banana** | Leaf | `healthy`, `black_sigatoka`, `fusarium_wilt` | `97.5%` | `0.97` | `0.80` | [Model card](docs/MODEL_CARD.md#4-banana-leaf-model-banana) |
 
 Coffee is under the `0.80` macro-F1 target: `cercospora` and `red_spider_mite` have about 20 test leaves each, so one leaf moves their F1 by several points. The analysis and every run, including failed attempts, are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
