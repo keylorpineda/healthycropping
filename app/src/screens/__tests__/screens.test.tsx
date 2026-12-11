@@ -303,9 +303,18 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
         'Photo credits listed in the project repository.',
       );
       expect(screen.getByTestId('settings-model-details')).toHaveTextContent(
-        /MobileNetV3-Large Float16/,
+        /MobileNetV3-Large Float16 \(Coffee v0\.1\.0, Cacao v0\.1\.1, Banana v0\.1\.0\)/,
       );
-      expect(screen.getByTestId('settings-dataset-details')).toHaveTextContent(/RoCoLe.*BRACOL/);
+      for (const dataset of [
+        /RoCoLe/,
+        /BRACOL/,
+        /CocoaMoniliaDataSet/,
+        /UNAB.*ODbL/,
+        /Banana Imagery Dataset/,
+        /BananaLSD/,
+      ]) {
+        expect(screen.getByTestId('settings-dataset-details')).toHaveTextContent(dataset);
+      }
 
       // Disclaimer present
       expect(screen.getByTestId('settings-disclaimer-box')).toHaveTextContent(

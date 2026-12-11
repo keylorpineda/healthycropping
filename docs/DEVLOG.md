@@ -518,5 +518,6 @@ This log documents what was built, key architectural decisions, and technical pr
 
 - `release.yml` attached `ml/models/**/registry.json`, three assets with one name. Each is now copied to `<crop>_registry.json` before publishing.
 - BRACOL is `CC BY 4.0` (Mendeley Data metadata and `docs/DATASETS.md`); the app said `CC BY-NC 4.0`.
+- Settings now credits the cacao and banana datasets too, as listed in `docs/DATASETS.md`, and reads the model versions from the registries.
 - The signing secrets are set in the repository, but no release run has assembled an APK yet: tags before `v1.0.0` only run prebuild.
 - Left before the tag: manual `Release` run to build and verify the signature, device tests (`#76`, `#183`-`#189`, `#75`), field validation (`#38`, `#51`), then the version bump from `0.5.0` to `1.0.0` and renaming `[Unreleased]` in `CHANGELOG.md` to `[1.0.0]`, which `release.yml` reads for the release notes.
