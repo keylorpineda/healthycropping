@@ -369,7 +369,7 @@ describe('DiagnosticsLogger', () => {
 
   it('collectSessionInfo reports app version, free disk, network and bundled model SHA-256s', async () => {
     const info = await collectSessionInfo();
-    expect(info.app_version).toBe('0.5.0');
+    expect(info.app_version).toBe('1.0.0');
     expect(typeof info.free_disk_bytes).toBe('number');
     const models = info.models as Record<string, { version: string; sha256: string | null }>;
     expect(models.coffee?.sha256).toMatch(/^[0-9a-f]{64}$/);
