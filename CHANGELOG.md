@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release build (`#196`): the APK job ran out of Java heap in R8 and lint; Gradle now gets 6 GB there.
 - Release assets (`#196`): the three model registries were all attached as `registry.json`, and asset names must be unique. They are now `coffee_registry.json`, `cacao_registry.json` and `banana_registry.json`.
-- Dataset credits (`#196`): Settings listed BRACOL as `CC BY-NC 4.0` (its license is `CC BY 4.0`), credited only the coffee datasets and model, and called the crop photos project artwork. It now credits all six datasets with authors and licenses, shows the three model versions and points to the Wikimedia Commons photo credits.
+- Dataset credits (`#196`): Settings listed BRACOL as `CC BY-NC 4.0` (its license is `CC BY 4.0`), and credited only the coffee datasets and model. It now credits all six datasets with authors and licenses and shows the three model versions.
 - Home recent scans (`#178`): Home read the recent scans only when it first mounted, so after a scan it still said there were none while History listed it. The Home route now reloads them every time it regains focus.
 - Preferences (`#154`): onboarding, the agronomic disclaimer, and the chosen language and theme were kept only in memory, so every restart showed onboarding again in Spanish. They are now saved in AsyncStorage and restored before the first screen; a missing or corrupted entry falls back to the defaults.
 
