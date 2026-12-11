@@ -181,12 +181,11 @@ jobs:
           fi
 
       - name: Name each model registry after its crop
-        if: startsWith(github.ref, 'refs/tags/')
         run: |
           # Release asset names must be unique and every registry is called registry.json.
           mkdir -p release-registries
           for registry in ml/models/*/registry.json; do
-            crop="$(jq -r '.crop' "$registry")"
+            crop="$(jq -er '.crop' "$registry")"
             cp "$registry" "release-registries/${crop}_registry.json"
           done
 
