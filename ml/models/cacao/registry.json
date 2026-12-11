@@ -31,12 +31,12 @@
       127.5
     ]
   },
-  "confidence_threshold": 0.3,
+  "confidence_threshold": 0.8,
   "metrics": {
     "threshold_calibration_val": {
-      "threshold": 0.3,
-      "accepted_precision": 0.9038,
-      "coverage": 1.0,
+      "threshold": 0.8,
+      "accepted_precision": 0.941,
+      "coverage": 0.8642,
       "target_precision": 0.9,
       "target_met": true
     },
@@ -46,10 +46,10 @@
     "tflite_test_accuracy_drop_pp": 0.0,
     "keras_tflite_test_top1_agreement": 0.9962,
     "threshold_test": {
-      "accepted_precision": 0.8935,
-      "coverage": 1.0
+      "accepted_precision": 0.9435,
+      "coverage": 0.8745
     },
-    "threshold_floor": 0.3,
+    "threshold_floor": 0.8,
     "test_samples": 526,
     "val_samples": 530
   }

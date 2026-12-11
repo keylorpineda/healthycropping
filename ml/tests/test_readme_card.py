@@ -42,6 +42,6 @@ def test_card_is_valid_svg_without_scripts(tmp_path: Path) -> None:
 def test_card_shows_registry_numbers(tmp_path: Path) -> None:
     _build(tmp_path)
     light = (tmp_path / "card-light.svg").read_text(encoding="utf-8")
-    for shown in ("81.1%", "89.3%", "97.5%", "threshold 0.79", "threshold 0.30"):
+    for shown in ("81.1%", "89.3%", "97.5%", "threshold 0.79", "threshold 0.80"):
         assert shown in light
     assert "prefers-reduced-motion" in light
