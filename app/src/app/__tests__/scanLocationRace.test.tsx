@@ -74,3 +74,28 @@ it('keeps the new result id when an earlier GPS capture finishes after a retake'
   expect(scansRepository.create).toHaveBeenCalledTimes(2);
   expect(jest.mocked(ResultScreen).mock.calls.at(-1)?.[0].scanId).toBe('new-scan');
 });
+
+it('shows the retake screen without saving a photo that is too dark (#198)', async () => {
+  jest.mocked(scansRepository.create).mockClear();
+  jest.mocked(captureScanLocation).mockResolvedValue(null);
+  jest.mocked(runInference).mockResolvedValue({
+    crop: 'coffee',
+    predictedClass: 'leaf_rust',
+    confidence: 0.99,
+    threshold: 0.79,
+    isLowConfidence: true,
+    severity: 'watch',
+    probabilities: { leaf_rust: 0.99 },
+    rawProbabilities: [0.99],
+    inferenceTimeMs: 50,
+    qualityIssue: 'tooDark',
+  });
+  render(<ScanScreen />);
+
+  await act(async () => {
+    jest.mocked(CameraScreen).mock.calls.at(-1)?.[0].onPhotoCaptured('black.jpg');
+  });
+
+  expect(jest.mocked(ResultScreen).mock.calls.at(-1)?.[0].prediction.isLowConfidence).toBe(true);
+  expect(scansRepository.create).not.toHaveBeenCalled();
+});

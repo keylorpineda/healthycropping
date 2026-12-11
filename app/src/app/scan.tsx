@@ -42,6 +42,12 @@ export default function ScanScreen(): React.JSX.Element {
       setPrediction(result);
       setStatus('result');
 
+      // The model's answer for an unusable photo means nothing, so it never reaches history (#198).
+      if (result.qualityIssue) {
+        diag.event('scan_rejected', { crop, quality_issue: result.qualityIssue });
+        return;
+      }
+
       // Copy the photo out of the volatile camera cache before persisting the scan
       let persistentUri = uri;
       const photoSaveStart = Date.now();
