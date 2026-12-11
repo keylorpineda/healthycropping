@@ -116,7 +116,9 @@ jobs:
           cd android
           # Phones are ARM; x86/x86_64 only serve emulators and nearly double the APK (#75).
           # One APK per ABI keeps each under 80 MB (app/plugins/withApkSize.js, #180).
+          # R8 and lint run out of memory with the 2 GB heap that prebuild writes.
           ./gradlew assembleRelease -x lint -x test --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
             -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
             -Phealthycropping.abiSplits=true
           MAX_BYTES=$((80 * 1024 * 1024))
