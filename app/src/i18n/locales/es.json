@@ -210,7 +210,7 @@
     "modelTitle": "Modelo TFLite activo",
     "modelDetails": "MobileNetV3-Large Float16 (Café v0.1.0)",
     "datasetsTitle": "Conjuntos de datos",
-    "datasetsDetails": "RoCoLe (CC BY 4.0) y BRACOL (CC BY-NC 4.0)",
+    "datasetsDetails": "RoCoLe (CC BY 4.0) y BRACOL (CC BY 4.0)",
     "assetsTitle": "Tipografías y recursos",
     "assetsDetails": "Tipografías OFL: Fraunces, Bricolage Grotesque y Figtree. Imágenes de cultivos: ilustraciones del proyecto. Datos del clima: Open-Meteo (CC BY 4.0).",
     "replayOnboarding": "Ver introducción",
