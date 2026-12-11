@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Highlights
+
+- On-device diagnosis for coffee leaves, cacao pods and banana leaves, with a retake prompt when the model is not confident.
+- Farms and plots with maps, disease hotspots, weather risk for coffee and cacao, and NDVI history.
+- Grounded explanations with cited sources, Google Sign-In and offline-first sync.
+- One APK per ABI, each under 80 MB.
+
 ### Changed
 
 - Cacao model `v0.1.1` replaces `v0.1.0` (`#192`): the `v0.1.0` weights file was lost, which blocked release builds. Retrained with the same recipe on the full CocoaMoniliaDataSet archive (`3,490` images): `89.35%` test accuracy and `0.8420` macro-F1 in float16 TFLite (`6.06 MB`), measured on a different test split than `v0.1.0`. The confidence threshold changes from `0.51` to `0.80`, so more unclear cacao photos ask for a retake (about 1 in 8 on the test split).
@@ -44,6 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Release build (`#196`): the APK job ran out of Java heap in R8 and lint; Gradle now gets 6 GB there.
+- Release assets (`#196`): the three model registries were all attached as `registry.json`, and asset names must be unique. They are now `coffee_registry.json`, `cacao_registry.json` and `banana_registry.json`.
+- Dataset credits (`#196`): Settings listed BRACOL as `CC BY-NC 4.0` (its license is `CC BY 4.0`), and credited only the coffee datasets and model. It now credits all six datasets with authors and licenses and shows the three model versions.
 - Home recent scans (`#178`): Home read the recent scans only when it first mounted, so after a scan it still said there were none while History listed it. The Home route now reloads them every time it regains focus.
 - Preferences (`#154`): onboarding, the agronomic disclaimer, and the chosen language and theme were kept only in memory, so every restart showed onboarding again in Spanish. They are now saved in AsyncStorage and restored before the first screen; a missing or corrupted entry falls back to the defaults.
 

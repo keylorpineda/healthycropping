@@ -30,11 +30,11 @@ This document records all training, hyperparameter, ablation, and quantization e
 | `coffee-v0.1.0-ft-uncal` | Phase 2 | Coffee | Top projection fine-tuned (uncalibrated) | `4` (`conv_1`, BN frozen) | `2e-3 / 3e-4` | `20 + 21` (best `E11`) | `0.7696` | `0.7240` | **`82.75%`** / — | — | Dihedral spatial aug + `conv_1` fine-tuning (`#17`) |
 | `coffee-v0.1.0-finetuned` | Phase 2 | Coffee | Top projection + `SpatialDropout2D` + `AdamW` + val logit calibration | `4` (`conv_1`, BN frozen) | `2e-3 / 3e-4` | `18 + 18` (best `E08`) | **`0.7911`** (`0.8150` peak trial) | **`0.7290`** (`0.7463` peak trial) | `81.35% / 81.12%` | `6.06 MB` | Best balanced checkpoint, Grad-CAM (`#17`), float16 export (`#18`) |
 | `cacao-v0.1.0-baseline` | Phase 5 | Cacao | Baseline (frozen backbone + val logit calibration) | `0` (frozen) | `2e-3 / —` | `22` (best `E14`) | `0.7748` | `0.7946` | `87.47% / —` | — | Initial frozen `MobileNetV3-Large` cacao baseline (`#28`) |
-| `cacao-v0.1.0-finetuned` | Phase 5 | Cacao | Top-30 block fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `30` (BN frozen) | `2e-3 / 2e-4` | `22 + 25` (best `E19`) | **`0.8233`** | **`0.8502`** (`>= 0.80`) | **`91.73% / 91.73%`** | `6.06 MB` | Exceeds `0.80` Macro-F1 target, Grad-CAM (`#28`), float16 export (`#70`) |
+| `cacao-v0.1.0-finetuned` | Phase 5 | Cacao | `conv_1` fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `conv_1` (flag `30`, BN frozen) | `2e-3 / 2e-4` | `22 + 25` (best `E19`) | **`0.8233`** | **`0.8502`** (`>= 0.80`) | **`91.73% / 91.73%`** | `6.06 MB` | Exceeds `0.80` Macro-F1 target, Grad-CAM (`#28`), float16 export (`#70`) |
 | `cacao-v0.1.1-baseline` | Phase 8 | Cacao | Baseline (frozen backbone) | `0` (frozen) | `2e-3 / —` | `22` (best `E14`) | `0.8140` | `0.8192` | `88.02% / —` | — | Retrain on the full CocoaMoniliaDataSet archive (`#192`) |
-| `cacao-v0.1.1-finetuned` | Phase 8 | Cacao | Top-30 block fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `30` (BN frozen) | `2e-3 / 2e-4` | `16 + 19` (best `E11`) | **`0.8423`** | **`0.8358`** Keras / **`0.8420`** TFLite | **`89.35% / 89.35%`** | `6.06 MB` | Replaces `v0.1.0`, whose weights were lost (`#192`) |
+| `cacao-v0.1.1-finetuned` | Phase 8 | Cacao | `conv_1` fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `conv_1` (flag `30`, BN frozen) | `2e-3 / 2e-4` | `16 + 19` (best `E11`) | **`0.8423`** | **`0.8358`** Keras / **`0.8420`** TFLite | **`89.35% / 89.35%`** | `6.06 MB` | Replaces `v0.1.0`, whose weights were lost (`#192`) |
 | `banana-v0.1.0-baseline` | Phase 5 | Banana | Baseline (frozen backbone + val logit calibration) | `0` (frozen) | `2e-3 / —` | `23` (best `E15`) | `0.9947` | `0.9676` | `97.00% / —` | — | Initial frozen `MobileNetV3-Large` banana baseline (`#30`) |
-| `banana-v0.1.0-finetuned` | Phase 5 | Banana | Top-30 block fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `30` (BN frozen) | `2e-3 / 2e-4` | `16 + 12` (best `E04`) | **`0.9947`** | **`0.9731`** (`>= 0.80`) | **`97.50% / 97.50%`** | `6.06 MB` | Grad-CAM (`#30`), float16 export with `0.80` threshold floor (`#71`) |
+| `banana-v0.1.0-finetuned` | Phase 5 | Banana | `conv_1` fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `conv_1` (flag `30`, BN frozen) | `2e-3 / 2e-4` | `16 + 12` (best `E04`) | **`0.9947`** | **`0.9731`** (`>= 0.80`) | **`97.50% / 97.50%`** | `6.06 MB` | Grad-CAM (`#30`), float16 export with `0.80` threshold floor (`#71`) |
 
 ---
 
@@ -130,7 +130,7 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 - **Fine-Tuning Protocol**:
   1. **Stage 1 (Frozen Head Warm-Up)**: `22` epochs at `lr = 2e-3` (`val_macro_f1 = 0.7607`).
-  2. **Stage 2 (Top-30 Backbone Fine-Tuning)**: Unfroze the top `30` layers (`expanded_conv_14_add` through `conv_1`, keeping `BatchNormalization` frozen in inference mode) with `SpatialDropout2D(0.20)` and `AdamW(lr = 2e-4, weight_decay = 1e-3)` for `25` epochs (`val_macro_f1 = 0.7917` uncalibrated).
+  2. **Stage 2 (`conv_1` Fine-Tuning)**: Ran with `--fine-tune-top-layers 30`, which trains only the `conv_1` block after `expanded_conv_14_add` (see the depth note in §3.11), keeping `BatchNormalization` frozen in inference mode, with `SpatialDropout2D(0.20)` and `AdamW(lr = 2e-4, weight_decay = 1e-3)` for `25` epochs (`val_macro_f1 = 0.7917` uncalibrated).
   3. **Stage 3 (Validation Logit Bias Calibration)**: Post-hoc validation logit adjustment lifted **validation Accuracy to `90.10%` and validation Macro-F1 to `0.8233`**.
 - **Held-Out Test Results (`n = 399`)**:
   - **Test Accuracy**: **`91.73%`** (`+4.26 pp` over frozen baseline)
@@ -180,7 +180,7 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 - **Fine-Tuning Protocol** (identical to `cacao-v0.1.0-finetuned`):
   1. **Stage 1 (Frozen Head Warm-Up)**: early stop at epoch `16` at `lr = 2e-3` (`val_macro_f1 = 0.9895`).
-  2. **Stage 2 (Top-30 Backbone Fine-Tuning)**: top `30` layers unfrozen (BatchNorm frozen), `SpatialDropout2D(0.20)`, `AdamW(lr = 2e-4, weight_decay = 1e-3)`; best validation Macro-F1 `0.9947` at epoch `4`, early stop at epoch `12`.
+  2. **Stage 2 (`conv_1` Fine-Tuning)**: `--fine-tune-top-layers 30`, which trains only `conv_1` (see the depth note in §3.11), BatchNorm frozen, `SpatialDropout2D(0.20)`, `AdamW(lr = 2e-4, weight_decay = 1e-3)`; best validation Macro-F1 `0.9947` at epoch `4`, early stop at epoch `12`.
   3. **Stage 3 (Validation Logit Bias Calibration)**: validation Macro-F1 unchanged at `0.9947` (saturated).
 - **Held-Out Test Results (`n = 200`)**: Accuracy **`97.50%`** (`+0.50 pp`), Macro-Precision `0.9686`, Macro-Recall `0.9784`, **Macro-F1 `0.9731`** (`+0.55 pp` over the baseline).
 
@@ -225,10 +225,11 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 ---
 
-### 3.11 `cacao-v0.1.1-finetuned` — Top-30 Fine-Tuning & Logit Calibration (`2026-12-10`, `#192`)
+### 3.11 `cacao-v0.1.1-finetuned` — `conv_1` Fine-Tuning & Logit Calibration (`2026-12-10`, `#192`)
 
 - **Command**: `ml/scripts/train_cacao.py --run-id cacao-v0.1.1-finetuned --fine-tune-epochs 25 --fine-tune-lr 2e-4 --fine-tune-top-layers 30` (CPU, `188 s`).
-- **Stages**: frozen head `16` epochs (best val macro-F1 `0.8095`), then top-30 fine-tuning with BatchNorm frozen, `SpatialDropout2D(0.20)` and `AdamW(2e-4, weight_decay = 1e-3)`, early stop at epoch `19` (best epoch `11`, `0.8369`), then validation logit bias calibration (`0.8423`).
+- **Stages**: frozen head `16` epochs (best val macro-F1 `0.8095`), then `conv_1` fine-tuning with BatchNorm frozen, `SpatialDropout2D(0.20)` and `AdamW(2e-4, weight_decay = 1e-3)`, early stop at epoch `19` (best epoch `11`, `0.8369`), then validation logit bias calibration (`0.8423`).
+- **Depth note**: the training code only goes deeper than `expanded_conv_14_add` when `--fine-tune-top-layers` is `34` or more. The `30` used here, and in the cacao `v0.1.0` and banana runs, therefore trains the same weights as `4`: the `conv_1` block and the classifier head.
 - **Results**: validation accuracy `90.57%`, macro-F1 `0.8423`; test accuracy `89.35%`, macro-precision `0.8291`, macro-recall `0.8429`, macro-F1 `0.8358` (target `>= 0.80`).
 
 | Class (`label`) | Precision | Recall | F1-Score | Test Support |

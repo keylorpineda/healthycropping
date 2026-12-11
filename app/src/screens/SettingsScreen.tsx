@@ -467,7 +467,11 @@ export function SettingsScreen({
               style={[theme.typography.cardBody, { color: theme.colors.textSecondary }]}
               testID="settings-model-details"
             >
-              {t('settings.modelDetails')}
+              {t('settings.modelDetails', {
+                coffee: MODEL_REGISTRIES.coffee?.version,
+                cacao: MODEL_REGISTRIES.cacao?.version,
+                banana: MODEL_REGISTRIES.banana?.version,
+              })}
             </Text>
           </View>
 
