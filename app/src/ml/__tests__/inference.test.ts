@@ -83,7 +83,7 @@ describe('Inference & Prediction Pipeline', () => {
       expect(reg.model_file).toBe('cacao_v0.1.1_fp16.tflite');
       expect(reg.model_file).not.toBe(COFFEE_REGISTRY.model_file);
       expect(reg.labels).toEqual(['healthy', 'monilia', 'black_pod']);
-      expect(reg.confidence_threshold).toBe(0.3);
+      expect(reg.confidence_threshold).toBe(0.8);
     });
 
     it('keeps app registries identical to the ml/ exported registries', () => {
