@@ -117,10 +117,20 @@ jobs:
           # Phones are ARM; x86/x86_64 only serve emulators and nearly double the APK (#75).
           # One APK per ABI keeps each under 80 MB (app/plugins/withApkSize.js, #180).
           # R8 and lint run out of memory with the 2 GB heap that prebuild writes.
-          ./gradlew assembleRelease -x lint -x test --no-daemon \
+          # Maven Central answers 429 to shared runner addresses now and then; a retry passes.
+          attempt=1
+          until ./gradlew assembleRelease -x lint -x test --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
             -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
-            -Phealthycropping.abiSplits=true
+            -Phealthycropping.abiSplits=true; do
+            if [ "$attempt" -ge 3 ]; then
+              echo "::error title=Gradle build failed::still failing after $attempt attempts"
+              exit 1
+            fi
+            echo "::warning title=Gradle retry::attempt $attempt failed; retrying in 60 s"
+            sleep 60
+            attempt=$((attempt + 1))
+          done
           MAX_BYTES=$((80 * 1024 * 1024))
           # Manual runs from a work branch have a "/" in the ref name.
           SAFE_REF="${GITHUB_REF_NAME//\//-}"
