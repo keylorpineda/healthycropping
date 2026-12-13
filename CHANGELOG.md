@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Release build retries (`#201`): the Gradle step is tried up to 3 times because Maven Central sometimes answers `429` to the runner and failed two builds in a row.
 - Release build (`#196`): the APK job ran out of Java heap in R8 and lint; Gradle now gets 6 GB there.
 - Release assets (`#196`): the three model registries were all attached as `registry.json`, and asset names must be unique. They are now `coffee_registry.json`, `cacao_registry.json` and `banana_registry.json`.
 - Dataset credits (`#196`): Settings listed BRACOL as `CC BY-NC 4.0` (its license is `CC BY 4.0`), and credited only the coffee datasets and model. It now credits all six datasets with authors and licenses and shows the three model versions.
