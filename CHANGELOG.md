@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Grounded explanations with cited sources, Google Sign-In and offline-first sync.
 - One APK per ABI, each under 80 MB.
 
+### Added
+
+- Launch video in the README, with the full-quality file and its credits in the `media-v1.0.0` pre-release (`#203`).
+
 ### Changed
 
 - Cacao model `v0.1.1` replaces `v0.1.0` (`#192`): the `v0.1.0` weights file was lost, which blocked release builds. Retrained with the same recipe on the full CocoaMoniliaDataSet archive (`3,490` images): `89.35%` test accuracy and `0.8420` macro-F1 in float16 TFLite (`6.06 MB`), measured on a different test split than `v0.1.0`. The confidence threshold changes from `0.51` to `0.80`, so more unclear cacao photos ask for a retake (about 1 in 8 on the test split).

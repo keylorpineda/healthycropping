@@ -16,6 +16,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D7A4F?style=flat-square" alt="MIT License"></a>
 </p>
 
+https://github.com/user-attachments/assets/18f831d2-b64c-44c4-a842-386354c3bce8
+
+<p align="center"><sub>Sample photos in the video are AI-generated; the diagnoses are the app's real results. Voice by <a href="https://elevenlabs.io">ElevenLabs</a>, music by Ivan_Luzan (Pixabay). <a href="https://github.com/keylorpineda/healthycropping/releases/tag/media-v1.0.0">Full quality and credits</a></sub></p>
+
 <details>
 <summary><b>Read this page as text</b></summary>
 
