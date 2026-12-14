@@ -528,3 +528,9 @@ This log documents what was built, key architectural decisions, and technical pr
 - `app/src/ml/photoQuality.ts` measures the `224x224` input: mean luma under `20` or variance of the Laplacian under `5` forces the retake screen.
 - On the dataset photos resized to `224x224` the limits reject `0` of `2,824` coffee and `3` of `3,490` cacao photos. Banana photos were not available locally for this check.
 - Not covered: a sharp, well lit photo of something that is not a plant still gets a diagnosis.
+
+### Launch Video (`#203`) (2026-12-13)
+
+- The video is built with Remotion outside this repository; only the published file is referenced here.
+- The README embeds a `9.4 MB` 1080p copy uploaded as a GitHub attachment. The `84.6 s` full-quality file is in the `media-v1.0.0` pre-release, not in git history.
+- Its photographs are AI-generated samples. The diagnoses shown are real on-device results for those images, which is not field validation.
