@@ -66,3 +66,40 @@ adb logcat -s ReactNativeJS:V | findstr HCDIAG
    ```
 3. Reveal the block again and try **Borrar registros** and the record switch.
 4. Save a raw copy for the devlog: `adb logcat -d -s ReactNativeJS:V *:E > logcat.txt`
+
+---
+
+## #187 Offline scan, sync and explanation after reconnecting
+
+### What was tested
+
+Airplane mode on (`adb shell cmd connectivity airplane-mode enable`), three scans from the Gallery (coffee, cacao, banana), then airplane mode off (`... airplane-mode disable`) and Wi-Fi/cellular back.
+
+| Check | Result |
+|-------|--------|
+| Scan works with no network | Yes. Coffee: leaf miner 90%, cacao: healthy 54% (below the 0.80 threshold, so it asks to retake), banana: black Sigatoka 100%. `ml_inference` logged `model_run_ms` 62 to 112 ms on the emulator. |
+| Scans are saved offline | History showed 3 records, each with crop, class, severity, confidence and time. Rejected photos (too dark) are NOT saved, by design. |
+| After reconnecting | The History still shows exactly **3** records, no duplicates, same order. Logcat recorded three `net_change` events (`cellular` not reachable, `cellular` reachable, `wifi` reachable). |
+| Explanation card, no connection | The card shows "Las explicaciones no están disponibles en esta versión de la app." and logcat shows `rag_explanation` with `error_type: "notConfigured"`, `offline: false`. This is the "no API configured" path, **not** the offline path. |
+
+### Defects
+
+None found in what could be exercised.
+
+### Not tested (and why)
+
+- **Real sync.** There is no account and no `app/.env`, so sign-in and the push/pull sync never ran. Whether pending scans upload exactly once after reconnecting is **unverified**.
+- **The RAG explanation with sources**, both online and its clear offline message ("You are offline. Connect to the internet to load the explanation; ..." in `en.json`, key `explanation.offline`). This build has no `EXPO_PUBLIC_API_URL`, so the app reports `notConfigured` before it checks connectivity. The offline message and the offline copy of a saved explanation need a build with the public API config (issue "Pass the public app configuration to the release build") and a signed-in user.
+- Sync conflict handling, token refresh, and recovery from a connection that drops mid-request.
+
+### Repeat on the phone
+
+Use the release APK that includes the public API config and an account.
+
+1. Airplane mode on: `adb shell cmd connectivity airplane-mode enable` (or the quick settings tile). Scan one photo of each crop, finish each, confirm History shows them.
+2. Open a scan and read the "Explicación con fuentes oficiales" card. Expected: the clear offline message, not a spinner that never ends.
+3. Airplane mode off: `adb shell cmd connectivity airplane-mode disable`. Wait 30 seconds, then:
+   - Open the same scan, the explanation should load and then stay available offline.
+   - History must keep the same number of records (no duplicates).
+   - Check the account on the server side that each scan arrived once.
+4. Evidence: `adb logcat -d -s ReactNativeJS:V | findstr "net_change rag_explanation sync"`.
