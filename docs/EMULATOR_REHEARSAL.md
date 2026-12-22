@@ -103,3 +103,62 @@ Use the release APK that includes the public API config and an account.
    - History must keep the same number of records (no duplicates).
    - Check the account on the server side that each scan arrived once.
 4. Evidence: `adb logcat -d -s ReactNativeJS:V | findstr "net_change rag_explanation sync"`.
+
+---
+
+## #188 v7 screens in light and dark themes
+
+Screenshots are in `docs/assets/emulator/` (540x1200 JPEG, under 100 KB each). Touch-target sizes come from `adb shell uiautomator dump` (every clickable node, 48 dp = 126 px on this 420 dpi screen).
+
+### What was tested
+
+Screens walked in each mode: Home, Camera, Result, retake ("La foto salió poco clara"), History, Scan detail, Farms, Plot detail, Settings. A farm and a plot were created on the emulator to reach the last two.
+
+| Mode | How | Result |
+|------|-----|--------|
+| Light, font 1.0 | `adb shell cmd uimode night no` | All screens readable, no clipped text. Two touch-target defects (below). |
+| Dark, font 1.0 | `adb shell cmd uimode night yes` | Home, Farms, Plot, History, Scan detail and Settings looked at: readable, contrast fine, same layout as light. Camera, Result and retake in dark were only checked together with large font. |
+| Font 1.3, light and dark | `adb shell settings put system font_scale 1.3` | **Broken**: labels, buttons, tabs and paragraphs are cut (#212). |
+| Reduced motion | `adb shell settings put global animator_duration_scale 0` (and `transition_animation_scale`, `window_animation_scale`) | App starts, splash ends, every screen opens, a scan runs to the retake screen, no crash and no `error` lines in `[HCDIAG]`. Looks identical, nothing stuck on an animation. The camera preview was black in this run (virtual camera, not conclusive). |
+
+### Defects found (separate issues, not fixed here)
+
+| Defect | Issue | Evidence |
+|--------|-------|----------|
+| Font 1.3 cuts text: "Escanear hoja de", "Tomar otra", "Volver al", "Galer", "Luz:", tab labels "Ini...", chips "Tod/Caf/Cac", "100" instead of "100%", step "0" instead of "01", clipped paragraphs. High priority. | #212 | [Home](assets/emulator/dark-large-home.jpg), [Camera](assets/emulator/dark-large-camera.jpg), [Retake](assets/emulator/dark-large-retake.jpg), [History](assets/emulator/dark-large-history.jpg), [Settings](assets/emulator/dark-large-settings.jpg), [Plot](assets/emulator/light-large-plot.jpg), [Detail](assets/emulator/light-large-detail.jpg) |
+| History and Settings chips are 34 dp tall (need 48 dp). | #211 | [History](assets/emulator/light-history.jpg), [Settings](assets/emulator/light-settings.jpg) |
+| Farm form: English placeholders in the Spanish UI, "Guardar" silently does nothing without a region, "1 lotes". | #213 | [Form](assets/emulator/farm-form-english-placeholders.jpg), [Farms](assets/emulator/farms-one-lote.jpg) |
+
+Other screenshots: [Home light](assets/emulator/light-home.jpg), [Home dark](assets/emulator/dark-home.jpg), [Result](assets/emulator/result-coffee.jpg), [Retake](assets/emulator/light-retake.jpg), [Retake, reduced motion](assets/emulator/reduced-motion-retake.jpg), [Diagnostics card](assets/emulator/diagnostics-card.jpg), [Export share sheet](assets/emulator/export-share-sheet.jpg).
+
+Observations that are not app defects but matter for the field:
+- Photos that do not belong to the selected crop are still classified. A cacao pod scanned as coffee returned "Minador de la hoja" at 90%, and a leaf photo scanned as cacao returned "Mazorca sana" at 54%. The model has no "wrong crop" outcome, so on the phone always scan the crop that is selected.
+- The version label in Settings (the 5-tap diagnostics trigger) is 48 x 18 dp; it is an intentionally hidden control, so it was not counted as a defect.
+
+### Not tested
+
+- A real camera (the emulator camera is a virtual scene), so the live camera screen, focus and flash were not exercised.
+- Outdoor legibility (sun glare, brightness), on-device performance of animations, and a small or low-density screen. Only a 1080x2400, 420 dpi screen was used.
+- Font sizes above 1.3, display size changes and TalkBack.
+- Plot map, boundary drawing, weather risk and NDVI (they need location, network and an account).
+
+### Repeat on the phone
+
+```powershell
+adb shell cmd uimode night yes     # then: night no
+adb shell settings put system font_scale 1.3     # then: 1.0 (also try 1.15 and 2.0 if the phone offers it)
+adb shell settings put global animator_duration_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global window_animation_scale 0
+adb exec-out screencap -p > capture.png
+```
+
+Reset when done: `night no`, `font_scale 1.0`, the three animation scales back to `1`.
+
+Walk the nine screens in each mode and record any clipped text, any control smaller than 48 dp and any unreadable text. Run the touch-target check on a screen:
+
+```powershell
+adb shell uiautomator dump /sdcard/ui.xml; adb pull /sdcard/ui.xml
+```
+
+and look for `clickable="true"` nodes whose `bounds` are smaller than 48 dp (about 126 px at 420 dpi, 144 px at 480 dpi).
