@@ -7,12 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
 ### Highlights
 
 - On-device diagnosis for coffee leaves, cacao pods and banana leaves, with a retake prompt when the model is not confident.
 - Farms and plots with maps, disease hotspots, weather risk for coffee and cacao, and NDVI history.
 - Grounded explanations with cited sources, Google Sign-In and offline-first sync.
 - One APK per ABI, each under 80 MB.
+
+### Known limitations
+
+- Costa Rican field validation (`#38`) and on-device latency and memory measurements on a real phone (`#75`) have not been run; the accuracy figures come from held-out dataset photos, not from field photos.
+- Test accuracy per crop: coffee `81.1%` (macro-F1 `0.72`, weakest on `red_spider_mite` and `cercospora`), cacao `89.35%` (macro-F1 `0.84`), banana `97.5%` (`200` test photos). See `docs/MODEL_CARD.md`.
+- Photos that are too dark or too blurry ask for a retake, but a sharp, well lit photo of something that is not a plant still gets a diagnosis.
+- Cited explanations need an internet connection; everything else works offline.
+- The app supports decisions and does not replace an agronomist.
 
 ### Added
 
