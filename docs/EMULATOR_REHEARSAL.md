@@ -162,3 +162,71 @@ adb shell uiautomator dump /sdcard/ui.xml; adb pull /sdcard/ui.xml
 ```
 
 and look for `clickable="true"` nodes whose `bounds` are smaller than 48 dp (about 126 px at 420 dpi, 144 px at 480 dpi).
+
+---
+
+## #75 Latency, memory and APK size
+
+### What was tested
+
+[`docs/field_validation/measure_device.ps1`](field_validation/measure_device.ps1) was written and proven on the emulator. It drives N gallery scans (Home, crop card, Scan, Gallery, photo, Crop, wait for the result), then reports:
+
+- `model_run_ms` (plus `preprocess_ms`, `model_load_ms`, `duration_ms`) from the `[HCDIAG]` `ml_inference` lines in logcat: p50, p95, min, max, with the first scan after a force-stop reported separately as **cold**;
+- memory after every scan: `TOTAL PSS` from `dumpsys meminfo` and `VmHWM` (the kernel's true peak RSS, read from `/proc/<pid>/status`);
+- the installed APK size (`pm path` + `stat`) and, with `-ApkPath`, the local file size.
+
+It saves a JSON file and prints a warning when it detects an emulator. It found its buttons by text, so no screen size is hard-coded. Three runs of 10 scans (coffee, cacao, banana) completed with 0 failed UI steps and 10 `ml_inference` lines each.
+
+### Emulator numbers (NOT phone numbers, do NOT close #75)
+
+Pixel 7 AVD, Android 15, x86_64 on a PC CPU, no GPU or NNAPI delegate, release build 1.0.0, 10 scans per crop, airplane mode on.
+
+| Crop | `model_run_ms` p50 | p95 | cold (1st scan) | `preprocess_ms` p50 | `duration_ms` p50 | PSS after scan 1 | PSS after scan 10 | peak RSS (VmHWM) |
+|------|------|------|------|------|------|------|------|------|
+| Coffee | 59 | 85 | 85 | 184 | 280 | 181 MB | 266 MB | 420 MB |
+| Cacao | 68 | 101 | 89 | 261 | 350 | 181 MB | 272 MB | 421 MB |
+| Banana | 61 | 88 | 67 | 261 | 391 | 178 MB | 268 MB | 414 MB |
+
+APK: the x86_64 emulator build installs as 66.3 MB (the all-ABI size is not comparable). The ARM-only size under 80 MB can only be measured with the ARM build.
+
+What these numbers mean, and do not:
+- They say the script works and the pipeline logs what it should. A PC CPU is much faster than a phone, so the 300 ms target for `model_run_ms` is **not** shown to be met.
+- Memory climbed by about 9 MB per scan in the same process (181 MB to 266 MB PSS over 10 scans, same in all three crops), past the 250 MB target by scan 7. The emulator's JVM and graphics allocator behave differently from a phone and the sample is taken right after the scan, before garbage collection, so this is **not** a confirmed leak. It is the first thing to check on the phone: run 10 scans in a row and see whether PSS keeps growing or levels off.
+- "RAM under 250 MB" is ambiguous: PSS (what `dumpsys meminfo` shows) and peak RSS (`VmHWM`, counts shared libraries and the mapped model files) differ by about 150 MB. The script reports both; decide which one the target uses before judging the phone.
+
+### Not tested
+
+- Any real ARM phone: latency, memory, thermal throttling, battery, cold start of the app itself (`startup_*` events exist but were not summarised).
+- The ARM-only APK size.
+- Scans through the live camera (the script uses the Gallery, so it measures inference but not camera capture time).
+- The script on a phone's photo picker: the Android photo picker differs by manufacturer. If tile detection fails, `-TileXY` sets the tap point by hand.
+
+### Repeat on the phone
+
+1. Build and install the ARM APK from `FIELD_TESTING.md` section 1, grant the camera permission once (`adb shell pm grant com.keylorpineda.healthycropping android.permission.CAMERA`), keep the phone unlocked and the screen on (`adb shell svc power stayon usb`), and push a few photos:
+   ```powershell
+   adb push C:\path\to\photos\. /sdcard/Pictures/hc/
+   ```
+2. Check that diagnostics recording is ON (it is by default; Settings, About, tap the version 5 times, "Registrar diagnóstico").
+3. Run the script once per crop (the first scan is cold because the app is force-stopped first):
+   ```powershell
+   cd docs\field_validation
+   .\measure_device.ps1 -Crop coffee -Runs 10 -Tiles "1,2,3" -ApkPath ..\..\app\android\app\build\outputs\apk\release\app-release.apk
+   .\measure_device.ps1 -Crop cacao  -Runs 10 -Tiles "1,2,3"
+   .\measure_device.ps1 -Crop banana -Runs 10 -Tiles "1,2,3"
+   ```
+   If Windows blocks the script: `powershell -ExecutionPolicy Bypass -File .\measure_device.ps1 ...`. With several devices attached add `-Serial <id from adb devices>`.
+4. Each run prints the table and saves `measure_<model>_<crop>_<time>.json` next to the script. Copy the p50, p95, cold value, peak PSS and APK size into `docs/DEVLOG.md` (issue #75 and #189) and mention the phone model.
+5. Targets for #75: `model_run_ms` p50 under 300 ms, RAM under 250 MB, ARM-only APK under 80 MB.
+
+---
+
+## What still needs the real phone
+
+| Issue | What the emulator could not settle |
+|-------|------------------------------------|
+| #184 | Contents of the exported file; a genuine crash |
+| #187 | Sync after reconnecting, the RAG explanation and its offline message (needs the API config and an account) |
+| #188 | Real camera, outdoor legibility, other screen densities; fix and re-test the large-font and touch-target defects first |
+| #75 | Every number: latency, memory and ARM APK size |
+| #186, #185, #183 | Smoke test, bad photos, install and boot of the ARM APK on the phone (emulator results for similar scenarios were reported earlier and are not repeated here) |
