@@ -270,7 +270,7 @@ describe('UI Component Library', () => {
       );
 
       const chip = screen.getByTestId('chip-coffee');
-      const chipStyle = flattenStyle(chip.props.style);
+      const chipStyle = flattenStyle(screen.getByTestId('chip-coffee-pill').props.style);
       expect(screen.getByText('Coffee')).toBeTruthy();
       expect(chip.props.accessibilityRole).toBe('radio');
       expect(chip.props.accessibilityState.selected).toBe(false);
@@ -291,11 +291,11 @@ describe('UI Component Library', () => {
         </>,
       );
 
-      const primaryChip = screen.getByTestId('chip-primary');
+      const primaryChip = screen.getByTestId('chip-primary-pill');
       expect(flattenStyle(primaryChip.props.style).backgroundColor).toBe(lightColors.primary);
       expect(flattenStyle(screen.getByText('Claro').props.style).color).toBe(lightColors.onPrimary);
 
-      const inverseChip = screen.getByTestId('chip-inverse');
+      const inverseChip = screen.getByTestId('chip-inverse-pill');
       expect(flattenStyle(inverseChip.props.style).backgroundColor).toBe(lightColors.textPrimary);
       expect(flattenStyle(screen.getByText('Todos').props.style).color).toBe(
         lightColors.background,
@@ -313,16 +313,12 @@ describe('UI Component Library', () => {
       expect(screen.getByTestId('chip-banana').props.accessibilityState.selected).toBe(true);
     });
 
-    it('enforces >= 48 dp effective vertical touch target via minHeight + hitSlop', () => {
+    it('gives the chip a 48 dp tall touch target while the pill stays compact (#211)', () => {
       renderWithTheme(<Chip label="Test" testID="chip-target" />);
-      const chip = screen.getByTestId('chip-target');
-      const flatStyle = flattenStyle(chip.props.style);
-      const hitSlop = chip.props.hitSlop as { top?: number; bottom?: number } | undefined;
-      const effectiveHeight =
-        (typeof flatStyle.minHeight === 'number' ? flatStyle.minHeight : 0) +
-        (hitSlop?.top ?? 0) +
-        (hitSlop?.bottom ?? 0);
-      expect(effectiveHeight).toBeGreaterThanOrEqual(48);
+      const touchTarget = flattenStyle(screen.getByTestId('chip-target').props.style);
+      const pill = flattenStyle(screen.getByTestId('chip-target-pill').props.style);
+      expect(touchTarget.minHeight).toBeGreaterThanOrEqual(48);
+      expect(pill.minHeight).toBeLessThan(48);
     });
   });
 
