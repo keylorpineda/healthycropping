@@ -301,7 +301,17 @@
     "latitudeRange": "La latitud debe ser un número entre -90 y 90.",
     "longitudeRange": "La longitud debe ser un número entre -180 y 180.",
     "selectCrop": "Cultivo",
-    "plotsCount": "lotes",
+    "requiredFarm": "Escriba el nombre de la finca y la región para guardar.",
+    "requiredPlot": "Escriba el nombre del lote para guardar.",
+    "placeholders": {
+      "farmName": "Ej. Finca El Cafetal",
+      "region": "Ej. Tarrazú, San José",
+      "altitude": "Ej. 1500",
+      "plotName": "Ej. Lote Las Nubes",
+      "area": "Ej. 2.5",
+      "latitude": "Ej. 9.6611",
+      "longitude": "Ej. -84.0225"
+    },
     "noFarms": "No hay fincas registradas",
     "noFarmsDescription": "Registre sus fincas y lotes para organizar los diagnósticos de campo.",
     "save": "Guardar",

@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Large system font (`#212`): at 130 % labels were cut ("Escanear hoja de", "Ini...", "Tod"). With React Native `0.76` and the new architecture, a `maxFontSizeMultiplier` below the system scale made Android measure text smaller than it drew it. The caps now sit above Android's largest scale.
+- Chips (`#211`): filter and setting chips were `34 dp` tall; the tappable area is now `48 dp` and the pill keeps its look.
+- Farm form (`#213`): placeholders are translated, a missing name or region now shows a message instead of doing nothing, and one plot reads "1 lote".
 - Release build retries (`#201`): the Gradle step is tried up to 3 times because Maven Central sometimes answers `429` to the runner and failed two builds in a row.
 - Release build (`#196`): the APK job ran out of Java heap in R8 and lint; Gradle now gets 6 GB there.
 - Release assets (`#196`): the three model registries were all attached as `registry.json`, and asset names must be unique. They are now `coffee_registry.json`, `cacao_registry.json` and `banana_registry.json`.

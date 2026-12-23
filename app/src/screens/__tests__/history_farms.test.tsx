@@ -154,20 +154,20 @@ describe('History, ScanDetail, and Farms Screens', () => {
       ).toBeTruthy();
 
       // Filter chips toggle clear active vs inactive states
+      const pillStyle = (id: string) =>
+        StyleSheet.flatten(screen.getByTestId(`${id}-pill`).props.style);
       const allChip = screen.getByTestId('filter-crop-all');
       const coffeeChip = screen.getByTestId('filter-crop-coffee');
       expect(allChip.props.accessibilityState.selected).toBe(true);
       expect(coffeeChip.props.accessibilityState.selected).toBe(false);
-      expect(StyleSheet.flatten(allChip.props.style).backgroundColor).toBe(lightColors.textPrimary);
-      expect(StyleSheet.flatten(coffeeChip.props.style).backgroundColor).toBe(lightColors.tonal);
+      expect(pillStyle('filter-crop-all').backgroundColor).toBe(lightColors.textPrimary);
+      expect(pillStyle('filter-crop-coffee').backgroundColor).toBe(lightColors.tonal);
 
       fireEvent.press(coffeeChip);
       expect(coffeeChip.props.accessibilityState.selected).toBe(true);
       expect(allChip.props.accessibilityState.selected).toBe(false);
-      expect(StyleSheet.flatten(coffeeChip.props.style).backgroundColor).toBe(
-        lightColors.textPrimary,
-      );
-      expect(StyleSheet.flatten(allChip.props.style).backgroundColor).toBe(lightColors.tonal);
+      expect(pillStyle('filter-crop-coffee').backgroundColor).toBe(lightColors.textPrimary);
+      expect(pillStyle('filter-crop-all').backgroundColor).toBe(lightColors.tonal);
     });
   });
 
@@ -246,6 +246,36 @@ describe('History, ScanDetail, and Farms Screens', () => {
   });
 
   describe('FarmsScreen', () => {
+    it('explains a missing field, uses Spanish placeholders and a singular plot count (#213)', () => {
+      renderWithTheme(<FarmsScreen onBack={jest.fn()} />);
+      fireEvent.press(screen.getByTestId('header-add-farm-btn'));
+
+      expect(screen.getByTestId('new-farm-name-input').props.placeholder).toBe(
+        'Ej. Finca El Cafetal',
+      );
+      expect(screen.queryByTestId('new-farm-required-error')).toBeNull();
+
+      fireEvent.changeText(screen.getByTestId('new-farm-name-input'), 'Finca Sola');
+      fireEvent.press(screen.getByTestId('submit-new-farm-btn'));
+      expect(screen.getByTestId('new-farm-required-error')).toBeTruthy();
+      expect(farmsRepository.getAll().length).toBe(0);
+
+      fireEvent.changeText(screen.getByTestId('new-farm-region-input'), 'Turrialba');
+      fireEvent.press(screen.getByTestId('submit-new-farm-btn'));
+      const farm = farmsRepository.getAll()[0];
+      expect(farm).toBeDefined();
+      if (!farm) return;
+
+      fireEvent.press(screen.getByTestId(`add-plot-btn-${farm.id}`));
+      fireEvent.press(screen.getByTestId('submit-new-plot-btn'));
+      expect(screen.getByTestId('new-plot-required-error')).toBeTruthy();
+      fireEvent.changeText(screen.getByTestId('new-plot-name-input'), 'Lote Uno');
+      fireEvent.press(screen.getByTestId('submit-new-plot-btn'));
+
+      expect(screen.getByText('1 lote')).toBeTruthy();
+      expect(screen.queryByText('1 lotes')).toBeNull();
+    });
+
     it('creates farm, adds plots, and manages them', () => {
       const onBack = jest.fn();
       renderWithTheme(<FarmsScreen onBack={onBack} />);
