@@ -169,13 +169,17 @@ export const lineHeights = {
 } as const;
 
 /**
- * Upper bounds for the system font scale (`maxFontSizeMultiplier`). Large Android font
- * settings stay readable without breaking rows: headings grow less than body text.
+ * Upper bounds for the system font scale (`maxFontSizeMultiplier`).
+ *
+ * They sit above Android's largest font scale (2.0) on purpose: with React Native 0.76 and the
+ * new architecture, a cap that is *below* the system scale makes Android measure the text
+ * smaller than it draws it, so labels were cut ("Escanear hoja de", "Ini...") at 130 % (#212).
+ * The roles stay so a real cap can come back once the renderer is fixed.
  */
 export const fontScaleLimits = {
-  heading: 1.2,
-  control: 1.3,
-  body: 1.45,
+  heading: 2.5,
+  control: 2.5,
+  body: 2.5,
 } as const;
 
 export interface TypographyTokens {

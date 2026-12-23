@@ -534,3 +534,11 @@ This log documents what was built, key architectural decisions, and technical pr
 - The video is built with Remotion outside this repository; only the published file is referenced here.
 - The README embeds a `9.4 MB` 1080p copy uploaded as a GitHub attachment. The `84.6 s` full-quality file is in the `media-v1.0.0` pre-release, not in git history.
 - Its photographs are AI-generated samples. The diagnoses shown are real on-device results for those images, which is not field validation.
+
+### Emulator Rehearsal Defects (`#211`-`#213`) (2026-12-22)
+
+- The emulator walkthrough of `#188` (PR `#214`) found three defects, fixed together.
+- `#212`: with the system font at `130%` text was cut. Removing `maxFontSizeMultiplier` removed the cut, so the cause was the cap, not the layouts; the caps are now `2.5`, above Android's maximum of `2.0`. Checked on the emulator at `1.3` (Home, History, Settings, Farms) and `2.0` (Home, History).
+- `#211`: the chip pressable is `48 dp` tall and the `34 dp` pill sits inside it; caller styles (background colour) go to the pill.
+- `#213`: farm form placeholders come from `es.json` / `en.json`, a missing field is explained, and the plot count uses the plural keys.
+- At `2.0` some list rows still show an ellipsis because they use `numberOfLines`; that is intended.

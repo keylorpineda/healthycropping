@@ -122,12 +122,7 @@ export function Chip({
       onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      style={[
-        styles.touchTarget,
-        { minHeight: layoutSpacing.chipTouchHeight },
-        animatedStyle,
-        ...(style ? [style] : []),
-      ]}
+      style={[styles.touchTarget, { minHeight: layoutSpacing.chipTouchHeight }, animatedStyle]}
     >
       <View
         testID={testID ? `${testID}-pill` : undefined}
@@ -140,6 +135,7 @@ export function Chip({
             borderRadius: theme.radii.pill,
             backgroundColor,
           },
+          ...(style ? [style] : []),
         ]}
       >
         <View style={[styles.contentRow, { gap: theme.spacing.xs }]}>
