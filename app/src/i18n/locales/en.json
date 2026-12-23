@@ -301,7 +301,17 @@
     "latitudeRange": "Latitude must be a number between -90 and 90.",
     "longitudeRange": "Longitude must be a number between -180 and 180.",
     "selectCrop": "Crop",
-    "plotsCount": "plots",
+    "requiredFarm": "Enter the farm name and the region to save.",
+    "requiredPlot": "Enter the plot name to save.",
+    "placeholders": {
+      "farmName": "e.g. El Cafetal farm",
+      "region": "e.g. Tarrazú, San José",
+      "altitude": "e.g. 1500",
+      "plotName": "e.g. Las Nubes plot",
+      "area": "e.g. 2.5",
+      "latitude": "e.g. 9.6611",
+      "longitude": "e.g. -84.0225"
+    },
     "noFarms": "No farms registered",
     "noFarmsDescription": "Register your farms and plots to organize field diagnoses.",
     "save": "Save",
