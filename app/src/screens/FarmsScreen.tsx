@@ -59,6 +59,7 @@ export function FarmsScreen({
   const [newFarmName, setNewFarmName] = useState<string>('');
   const [newFarmRegion, setNewFarmRegion] = useState<string>('');
   const [newFarmAltitude, setNewFarmAltitude] = useState<string>('');
+  const [farmSaveAttempted, setFarmSaveAttempted] = useState<boolean>(false);
 
   // Add Plot Sheet
   const [isAddPlotVisible, setIsAddPlotVisible] = useState<boolean>(false);
@@ -68,6 +69,7 @@ export function FarmsScreen({
   const [newPlotArea, setNewPlotArea] = useState<string>('');
   const [newPlotLatitude, setNewPlotLatitude] = useState<string>('');
   const [newPlotLongitude, setNewPlotLongitude] = useState<string>('');
+  const [plotSaveAttempted, setPlotSaveAttempted] = useState<boolean>(false);
   const [plotLocationError, setPlotLocationError] = useState<PlotLocationError | null>(null);
 
   const loadFarmsAndPlots = () => {
@@ -91,7 +93,10 @@ export function FarmsScreen({
   );
 
   const handleCreateFarm = () => {
-    if (!newFarmName.trim() || !newFarmRegion.trim()) return;
+    if (!newFarmName.trim() || !newFarmRegion.trim()) {
+      setFarmSaveAttempted(true);
+      return;
+    }
 
     const altitude = newFarmAltitude ? parseFloat(newFarmAltitude) : null;
     farmsRepository.create({
@@ -103,6 +108,7 @@ export function FarmsScreen({
     setNewFarmName('');
     setNewFarmRegion('');
     setNewFarmAltitude('');
+    setFarmSaveAttempted(false);
     setIsAddFarmVisible(false);
     loadFarmsAndPlots();
   };
@@ -123,6 +129,7 @@ export function FarmsScreen({
 
   const handleOpenAddPlot = (farm: Farm) => {
     setActiveFarmForPlot(farm);
+    setPlotSaveAttempted(false);
     setNewPlotName('');
     setNewPlotCrop('coffee');
     setNewPlotArea('');
@@ -133,7 +140,11 @@ export function FarmsScreen({
   };
 
   const handleCreatePlot = () => {
-    if (!activeFarmForPlot || !newPlotName.trim()) return;
+    if (!activeFarmForPlot) return;
+    if (!newPlotName.trim()) {
+      setPlotSaveAttempted(true);
+      return;
+    }
 
     const location = parsePlotLocation(newPlotLatitude, newPlotLongitude);
     if (!location.ok) {
@@ -218,7 +229,7 @@ export function FarmsScreen({
               maxFontSizeMultiplier={fontScaleLimits.control}
               style={[theme.typography.chipLabel, { color: theme.colors.textSecondary }]}
             >
-              {`${plots.length} ${t('farms.plotsCount')}`}
+              {t('farms.plotsTotal', { count: plots.length })}
             </Text>
             <Button
               title={t('farms.addPlot')}
@@ -349,7 +360,10 @@ export function FarmsScreen({
       {/* Add Farm Sheet */}
       <Sheet
         visible={isAddFarmVisible}
-        onClose={() => setIsAddFarmVisible(false)}
+        onClose={() => {
+          setFarmSaveAttempted(false);
+          setIsAddFarmVisible(false);
+        }}
         title={t('farms.addFarm')}
         testID="add-farm-sheet"
       >
@@ -368,7 +382,7 @@ export function FarmsScreen({
             value={newFarmName}
             onChangeText={setNewFarmName}
             accessibilityLabel={t('farms.farmName')}
-            placeholder="e.g. Finca El Cafetal"
+            placeholder={t('farms.placeholders.farmName')}
             placeholderTextColor={theme.colors.textTertiary}
             style={inputStyle}
             testID="new-farm-name-input"
@@ -388,7 +402,7 @@ export function FarmsScreen({
             value={newFarmRegion}
             onChangeText={setNewFarmRegion}
             accessibilityLabel={t('farms.region')}
-            placeholder="e.g. Tarrazú, San José"
+            placeholder={t('farms.placeholders.region')}
             placeholderTextColor={theme.colors.textTertiary}
             style={inputStyle}
             testID="new-farm-region-input"
@@ -408,12 +422,23 @@ export function FarmsScreen({
             value={newFarmAltitude}
             onChangeText={setNewFarmAltitude}
             accessibilityLabel={t('farms.altitude')}
-            placeholder="e.g. 1500"
+            placeholder={t('farms.placeholders.altitude')}
             keyboardType="numeric"
             placeholderTextColor={theme.colors.textTertiary}
             style={inputStyle}
             testID="new-farm-altitude-input"
           />
+
+          {farmSaveAttempted && (!newFarmName.trim() || !newFarmRegion.trim()) ? (
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              accessibilityLiveRegion="polite"
+              style={[theme.typography.eyebrow, { color: theme.colors.status.act.main }]}
+              testID="new-farm-required-error"
+            >
+              {t('farms.requiredFarm')}
+            </Text>
+          ) : null}
 
           <View style={styles.sheetSubmit}>
             <Button
@@ -450,7 +475,7 @@ export function FarmsScreen({
             value={newPlotName}
             onChangeText={setNewPlotName}
             accessibilityLabel={t('farms.plotName')}
-            placeholder="e.g. Lote Las Nubes"
+            placeholder={t('farms.placeholders.plotName')}
             placeholderTextColor={theme.colors.textTertiary}
             style={inputStyle}
             testID="new-plot-name-input"
@@ -504,7 +529,7 @@ export function FarmsScreen({
             value={newPlotArea}
             onChangeText={setNewPlotArea}
             accessibilityLabel={t('farms.areaHa')}
-            placeholder="e.g. 2.5"
+            placeholder={t('farms.placeholders.area')}
             keyboardType="decimal-pad"
             placeholderTextColor={theme.colors.textTertiary}
             style={inputStyle}
@@ -514,8 +539,13 @@ export function FarmsScreen({
           <View style={styles.locationRow}>
             {(
               [
-                ['latitude', newPlotLatitude, setNewPlotLatitude, 'e.g. 9.6611'],
-                ['longitude', newPlotLongitude, setNewPlotLongitude, 'e.g. -84.0225'],
+                ['latitude', newPlotLatitude, setNewPlotLatitude, t('farms.placeholders.latitude')],
+                [
+                  'longitude',
+                  newPlotLongitude,
+                  setNewPlotLongitude,
+                  t('farms.placeholders.longitude'),
+                ],
               ] as const
             ).map(([field, value, setValue, placeholder]) => (
               <View key={field} style={styles.locationField}>
@@ -561,6 +591,17 @@ export function FarmsScreen({
           >
             {t(plotLocationError ? `farms.${plotLocationError}` : 'farms.locationHint')}
           </Text>
+
+          {plotSaveAttempted && !newPlotName.trim() ? (
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              accessibilityLiveRegion="polite"
+              style={[theme.typography.eyebrow, { color: theme.colors.status.act.main }]}
+              testID="new-plot-required-error"
+            >
+              {t('farms.requiredPlot')}
+            </Text>
+          ) : null}
 
           <View style={styles.sheetSubmit}>
             <Button

@@ -55,7 +55,7 @@ export const layoutSpacing = {
   buttonGap: 9,
   chipPaddingHorizontal: 14,
   chipMinHeight: 34,
-  chipVerticalHitSlop: 7,
+  chipTouchHeight: 48,
   statusDotSm: 6,
   statusDotMd: 8,
   tabItemGap: 3,

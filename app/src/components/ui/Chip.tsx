@@ -122,39 +122,43 @@ export function Chip({
       onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      hitSlop={{
-        top: layoutSpacing.chipVerticalHitSlop,
-        bottom: layoutSpacing.chipVerticalHitSlop,
-        left: theme.spacing.xs,
-        right: theme.spacing.xs,
-      }}
-      style={[
-        styles.base,
-        {
-          minHeight: layoutSpacing.chipMinHeight,
-          paddingVertical: theme.spacing.sm,
-          paddingHorizontal: layoutSpacing.chipPaddingHorizontal,
-          borderRadius: theme.radii.pill,
-          backgroundColor,
-        },
-        animatedStyle,
-        ...(style ? [style] : []),
-      ]}
+      style={[styles.touchTarget, { minHeight: layoutSpacing.chipTouchHeight }, animatedStyle]}
     >
-      <View style={[styles.contentRow, { gap: theme.spacing.xs }]}>
-        {icon ?? null}
-        <Text style={[theme.typography.chipLabel, { color: textColor }, textStyle]}>{label}</Text>
+      <View
+        testID={testID ? `${testID}-pill` : undefined}
+        style={[
+          styles.pill,
+          {
+            minHeight: layoutSpacing.chipMinHeight,
+            paddingVertical: theme.spacing.sm,
+            paddingHorizontal: layoutSpacing.chipPaddingHorizontal,
+            borderRadius: theme.radii.pill,
+            backgroundColor,
+          },
+          ...(style ? [style] : []),
+        ]}
+      >
+        <View style={[styles.contentRow, { gap: theme.spacing.xs }]}>
+          {icon ?? null}
+          <Text style={[theme.typography.chipLabel, { color: textColor }, textStyle]}>{label}</Text>
+        </View>
       </View>
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
+  // The pressable fills the 48 dp touch target; the pill inside keeps the compact look.
+  touchTarget: {
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     alignSelf: 'flex-start',
+  },
+  pill: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
   },
   contentRow: {
     flexDirection: 'row',
