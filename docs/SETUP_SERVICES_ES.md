@@ -469,3 +469,10 @@ Los pesos (`*.tflite`) **nunca** se suben a Git. El flujo `release.yml` los desc
    gh release create models-v0.1.0 coffee_v0.1.0_fp16.tflite cacao_v0.1.1_fp16.tflite banana_v0.1.0_fp16.tflite --prerelease --title "Model weights v0.1.0" --notes "TFLite float16 weights used by release builds. SHA-256 values are in each registry.json."
    ```
 4. Cuando entrenes modelos nuevos: crea otro *pre-release* (por ejemplo `models-v0.2.0`), actualiza los `registry.json` y cambia `MODELS_RELEASE_TAG` en `.github/workflows/release.yml` en el mismo PR.
+
+### 10.7 Configuración pública en el APK de Release
+El APK que construye `release.yml` solo trae sesión, sincronización, subida de fotos y explicaciones con fuentes si el flujo recibe los valores públicos de `app/.env.example`. Ninguno es secreto (quedan dentro del APK), así que van como **variables** y no como *secrets*:
+
+1. En GitHub abre **Settings > Secrets and variables > Actions > Variables > New repository variable**.
+2. Crea una variable por cada nombre, con el mismo valor que usas en `app/.env`: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_FIREBASE_API_KEY`, `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, `EXPO_PUBLIC_FIREBASE_PROJECT_ID`, `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET`, `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `EXPO_PUBLIC_FIREBASE_APP_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME`.
+3. Lanza el flujo a mano (**Actions > Release > Run workflow**). Si `EXPO_PUBLIC_API_URL` está vacía, el resumen del job y una advertencia lo dicen y el APK sale con esas funciones apagadas.

@@ -19,6 +19,16 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       # Pre-release whose assets are the .tflite files named in app/src/ml/models/*/registry.json.
       MODELS_RELEASE_TAG: models-v0.1.0
+      # Public client settings that Expo inlines into the bundle (repository variables, not secrets).
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_FIREBASE_API_KEY: ${{ vars.EXPO_PUBLIC_FIREBASE_API_KEY }}
+      EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_PROJECT_ID }}
+      EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      EXPO_PUBLIC_FIREBASE_APP_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_APP_ID }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+      EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ vars.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,6 +57,13 @@ jobs:
 
       - name: Install JS dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Warn when the app configuration is missing
+        run: |
+          if [ -z "${EXPO_PUBLIC_API_URL}" ]; then
+            echo "::warning title=No API URL::EXPO_PUBLIC_API_URL is not set; this APK has sign-in, sync and cited explanations switched off."
+            echo "> **No API URL:** this APK has sign-in, sync and cited explanations switched off (set the repository variables in docs/SETUP_SERVICES_ES.md section 10.7)." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Decide whether to assemble the APK
         id: plan
