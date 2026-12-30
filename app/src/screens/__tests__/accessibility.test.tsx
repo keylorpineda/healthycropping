@@ -11,9 +11,11 @@ import { type InferencePrediction } from '@/ml/types';
 import {
   AccountScreen,
   CameraScreen,
+  DeleteAccountScreen,
   FarmsScreen,
   HistoryScreen,
   HomeScreen,
+  LicensesScreen,
   OnboardingScreen,
   PlotDetailScreen,
   PlotMapScreen,
@@ -328,13 +330,14 @@ describe('Accessibility Suite', () => {
     auditInteractive(screen.UNSAFE_root);
   });
 
-  it('audits SettingsScreen, SignInScreen, and AccountScreen including language and theme chips', () => {
+  it('audits SettingsScreen, LicensesScreen, SignInScreen, and AccountScreen including language and theme chips', () => {
     const { unmount: unmountSettings } = renderWithTheme(
       <SettingsScreen
         onBack={jest.fn()}
         onReplayOnboarding={jest.fn()}
         onSignIn={jest.fn()}
         onManageAccount={jest.fn()}
+        onOpenLicenses={jest.fn()}
       />,
     );
 
@@ -353,6 +356,10 @@ describe('Accessibility Suite', () => {
     }
     unmountSettings();
 
+    const { unmount: unmountLicenses } = renderWithTheme(<LicensesScreen onBack={jest.fn()} />);
+    auditInteractive(screen.UNSAFE_root);
+    unmountLicenses();
+
     const { unmount: unmountSignIn } = renderWithTheme(
       <SignInScreen onSuccess={jest.fn()} onSkip={jest.fn()} onSwitchMode={jest.fn()} />,
     );
@@ -364,10 +371,16 @@ describe('Accessibility Suite', () => {
       user: { uid: 'u1', email: 'ana@finca.cr', providers: ['password'] },
     });
     const { unmount: unmountAccount } = renderWithTheme(
-      <AccountScreen onBack={jest.fn()} onSignedOut={jest.fn()} />,
+      <AccountScreen onBack={jest.fn()} onSignedOut={jest.fn()} onDeleteAccount={jest.fn()} />,
     );
     auditInteractive(screen.UNSAFE_root);
     unmountAccount();
+
+    const { unmount: unmountDeleteAccount } = renderWithTheme(
+      <DeleteAccountScreen onBack={jest.fn()} onDone={jest.fn()} />,
+    );
+    auditInteractive(screen.UNSAFE_root);
+    unmountDeleteAccount();
 
     const farm = farmsRepository.create({ name: 'Finca Aquiares', region: 'Turrialba' });
     const plot = plotsRepository.create({

@@ -24,6 +24,8 @@ export interface AuthState {
   /** Adds Google to the signed-in account; resolves `false` when cancelled. */
   linkGoogle: () => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** Clears the in-memory signed-in state without calling Firebase (used after account deletion). */
+  clearSession: () => void;
 }
 
 function signedIn(user: AuthUser): Pick<AuthState, 'status' | 'user'> {
@@ -63,6 +65,10 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   signOut: async () => {
     await authSignOut();
+    set(SIGNED_OUT);
+  },
+
+  clearSession: () => {
     set(SIGNED_OUT);
   },
 }));

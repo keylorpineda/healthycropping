@@ -16,6 +16,7 @@ import {
   startPerformanceMonitor,
   useNavigationDiagnostics,
 } from '@/diagnostics';
+import { retryPendingPhotoCleanup } from '@/services/accountDeletion';
 import { startSyncTriggers } from '@/services/syncTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
@@ -71,6 +72,8 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
   useEffect(() => useAuthStore.getState().start(), []);
   // Push pending local changes on sign-in, reconnect and foreground.
   useEffect(() => startSyncTriggers(), []);
+  // Finish deleting the photos of an erased account when the first attempt failed (#222).
+  useEffect(() => void retryPendingPhotoCleanup(), []);
 
   return (
     <View style={styles.root}>
@@ -93,6 +96,8 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
         <Stack.Screen name="sign-in" options={{ title: 'Sign In' }} />
         <Stack.Screen name="sign-up" options={{ title: 'Sign Up' }} />
         <Stack.Screen name="account" options={{ title: 'Account' }} />
+        <Stack.Screen name="delete-account" options={{ title: 'Delete Account' }} />
+        <Stack.Screen name="licenses" options={{ title: 'Licenses' }} />
       </Stack>
       {splashVisible ? (
         <KineticSplash ready={fontsReady && preferencesHydrated} onFinish={handleSplashFinish} />

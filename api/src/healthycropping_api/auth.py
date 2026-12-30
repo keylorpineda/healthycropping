@@ -6,6 +6,8 @@ from typing import Annotated, Any, Literal, Protocol
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin import auth as firebase_auth
+from firebase_admin import exceptions as firebase_exceptions
+from google.auth.exceptions import GoogleAuthError
 
 from healthycropping_api.errors import ApiError
 from healthycropping_api.firebase import get_firebase_app
@@ -19,6 +21,8 @@ class AuthenticatedUser:
     email: str | None
     # `firebase.sign_in_provider` claim, e.g. "password" or "google.com" (#40).
     sign_in_provider: str | None = None
+    # Unix timestamp (seconds) of the last authentication event (`auth_time` claim, #218).
+    auth_time: int | None = None
 
 
 class InvalidTokenError(Exception):
@@ -50,12 +54,23 @@ class FirebaseTokenVerifier:
 
     def verify(self, id_token: str) -> AuthenticatedUser:
         try:
-            claims = firebase_auth.verify_id_token(id_token, app=self._get_app())
+            claims = firebase_auth.verify_id_token(
+                id_token, app=self._get_app(), check_revoked=True
+            )
         except firebase_auth.ExpiredIdTokenError as exc:
             raise InvalidTokenError("expired") from exc
-        except firebase_auth.InvalidIdTokenError as exc:
+        except (
+            firebase_auth.RevokedIdTokenError,
+            firebase_auth.InvalidIdTokenError,
+            firebase_auth.UserDisabledError,
+            firebase_auth.UserNotFoundError,
+        ) as exc:
             raise InvalidTokenError("invalid") from exc
-        except firebase_auth.CertificateFetchError as exc:
+        except (
+            firebase_auth.CertificateFetchError,
+            firebase_exceptions.FirebaseError,
+            GoogleAuthError,
+        ) as exc:
             raise VerifierUnavailableError() from exc
 
         uid = claims.get("uid")
@@ -66,10 +81,17 @@ class FirebaseTokenVerifier:
         provider = (
             firebase_claims.get("sign_in_provider") if isinstance(firebase_claims, dict) else None
         )
+        raw_auth_time = claims.get("auth_time")
+        auth_time = (
+            raw_auth_time
+            if isinstance(raw_auth_time, int) and not isinstance(raw_auth_time, bool)
+            else None
+        )
         return AuthenticatedUser(
             uid=uid,
             email=email if isinstance(email, str) else None,
             sign_in_provider=provider if isinstance(provider, str) else None,
+            auth_time=auth_time,
         )
 
 

@@ -47,6 +47,18 @@ class UserResponse(BaseModel):
     sign_in_provider: str | None = None
 
 
+ErasureStep = Literal["photos", "documents", "auth_user"]
+ErasureStatus = Literal["deleted", "partial"]
+
+
+class AccountDeleteResponse(BaseModel):
+    """Result of `DELETE /me`: lists completed steps and any steps left to retry."""
+
+    status: ErasureStatus
+    erased: list[ErasureStep]
+    pending: list[ErasureStep]
+
+
 class RequestModel(BaseModel):
     """Rejects unknown fields so clients cannot set server-owned ones such as `ownerUid`."""
 

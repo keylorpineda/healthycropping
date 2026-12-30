@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 
 import RISK_PAYLOAD from '../fixtures/weather_risk.json';
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { initDatabase, weatherRisksRepository, type Plot } from '@/db';
 import { ApiError, type ApiClient } from '@/services/api';
 import {
@@ -52,8 +53,13 @@ const deps = (request: jest.Mock, extra: object = {}) => ({
 
 describe('weather risk service', () => {
   beforeEach(() => {
+    setFeatureOverridesForTests({ weather: true });
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('parses the API payload and rejects one without the CC BY attribution', () => {
@@ -177,5 +183,19 @@ describe('weather risk service', () => {
       ['a', 'moderate'],
     ]);
     expect(load).toHaveBeenCalledTimes(4);
+  });
+
+  it('makes no network calls and returns empty alerts when the weather switch is off', async () => {
+    setFeatureOverridesForTests({ weather: false });
+    const request = jest.fn().mockResolvedValue(RISK_PAYLOAD);
+    store(NOW);
+
+    await expectFailure(loadWeatherRisk(PLOT, deps(request)), 'notConfigured');
+    expect(request).not.toHaveBeenCalled();
+
+    const load = jest.fn();
+    const plot = { id: 'a', name: 'a', crop: 'coffee', latitude: 9, longitude: -84 } as Plot;
+    expect(await loadWeatherAlerts([plot], load)).toEqual([]);
+    expect(load).not.toHaveBeenCalled();
   });
 });

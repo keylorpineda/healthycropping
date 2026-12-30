@@ -9,5 +9,7 @@ export * from './FarmsScreen';
 export * from './PlotDetailScreen';
 export * from './AuthScreen';
 export * from './AccountScreen';
+export * from './DeleteAccountScreen';
 export * from './PlotMapScreen';
+export * from './LicensesScreen';
 export * from './MainTabBar';

@@ -11,8 +11,8 @@
  *   HEALTHYCROPPING_KEY_ALIAS          key alias
  *   HEALTHYCROPPING_KEY_PASSWORD       key password
  *
- * Without HEALTHYCROPPING_KEYSTORE_PATH the release build keeps the debug key (local
- * builds keep working; CI warns). It also derives `versionCode` from the semantic
+ * Without HEALTHYCROPPING_KEYSTORE_PATH the release build keeps the debug key so local builds
+ * keep working; with HEALTHYCROPPING_REQUIRE_SIGNING=1 (set by release.yml) it fails instead. It also derives `versionCode` from the semantic
  * version ((major * 10000 + minor * 100 + patch) * 10, the last digit left for the ABI of
  * split APKs, see withApkSize.js) unless `android.versionCode` is set,
  * so every release can be installed over the previous one.
@@ -34,6 +34,8 @@ const RELEASE_SIGNING_CONFIG = `        release {
                 storePassword System.getenv('HEALTHYCROPPING_KEYSTORE_PASSWORD')
                 keyAlias System.getenv('HEALTHYCROPPING_KEY_ALIAS')
                 keyPassword System.getenv('HEALTHYCROPPING_KEY_PASSWORD')
+            } else if (System.getenv('HEALTHYCROPPING_REQUIRE_SIGNING') == '1') {
+                throw new GradleException('HEALTHYCROPPING_KEYSTORE_PATH is not set; refusing to sign a release with the debug key.')
             }
         }
 `;
@@ -51,7 +53,8 @@ function versionCodeFor(version) {
   if (minor > 99 || patch > 99) {
     throw new Error(`withReleaseSigning: minor and patch must be <= 99 (got ${version})`);
   }
-  // The last digit is the ABI of a split APK (withApkSize.js): 0 universal, 1 v7a, 2 arm64.
+  // The last digit is the ABI of a split APK (withApkSize.js): 0 universal, 1 v7a, 2 arm64,
+  // 3 the Google Play bundle.
   return (major * 10000 + minor * 100 + patch) * 10;
 }
 

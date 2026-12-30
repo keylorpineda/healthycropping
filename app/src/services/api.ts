@@ -16,6 +16,10 @@ export interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
   signal?: AbortSignal;
+  /** Explicit Bearer token to send instead of fetching one via `getToken`. */
+  token?: string;
+  /** Whether a 401 response triggers one token-refresh retry (default `true`). */
+  retryOn401?: boolean;
 }
 
 export type TokenProvider = (forceRefresh?: boolean) => Promise<string | null>;
@@ -30,12 +34,17 @@ export interface ApiClientOptions {
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  /** Parsed JSON response body when available (e.g. partial 503 payloads). */
+  readonly body?: unknown;
 
-  constructor(status: number, code: string, message?: string) {
+  constructor(status: number, code: string, message?: string, body?: unknown) {
     super(message ?? code);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    if (body !== undefined) {
+      this.body = body;
+    }
   }
 }
 
@@ -50,10 +59,13 @@ interface ErrorEnvelope {
 
 async function toApiError(response: Response): Promise<ApiError> {
   try {
-    const payload = (await response.json()) as ErrorEnvelope;
-    const code = typeof payload.error?.code === 'string' ? payload.error.code : 'http_error';
-    const message = typeof payload.error?.message === 'string' ? payload.error.message : undefined;
-    return new ApiError(response.status, code, message);
+    const payload: unknown = await response.json();
+    const envelope =
+      typeof payload === 'object' && payload !== null ? (payload as ErrorEnvelope) : null;
+    const code = typeof envelope?.error?.code === 'string' ? envelope.error.code : 'http_error';
+    const message =
+      typeof envelope?.error?.message === 'string' ? envelope.error.message : undefined;
+    return new ApiError(response.status, code, message, payload);
   } catch {
     return new ApiError(response.status, 'http_error');
   }
@@ -124,11 +136,12 @@ export function createApiClient({
 
       let response: Response;
       try {
-        const token = await getToken();
-        response = await send(path, options, token);
+        const hasExplicitToken = options.token !== undefined;
+        const token = hasExplicitToken ? options.token : await getToken();
+        response = await send(path, options, token ?? null);
 
-        // An ID token can expire between the SDK refresh and the request; retry once.
-        if (response.status === 401 && token) {
+        // An ID token can expire between the SDK refresh and the request; retry once unless disabled.
+        if (response.status === 401 && token && options.retryOn401 !== false && !hasExplicitToken) {
           const refreshed = await getToken(true);
           if (refreshed && refreshed !== token) {
             retries = 1;

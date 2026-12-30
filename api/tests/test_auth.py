@@ -9,7 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 from firebase_admin import auth as firebase_auth
 from firebase_admin import credentials
+from firebase_admin import exceptions as firebase_exceptions
 from google.auth.credentials import AnonymousCredentials
+from google.auth.exceptions import TransportError
 
 from healthycropping_api.auth import (
     FirebaseTokenVerifier,
@@ -60,8 +62,16 @@ def test_unreachable_verifier_returns_503(client: TestClient) -> None:
     assert response.json()["error"]["code"] == "auth_unavailable"
 
 
-def _stub_verify(monkeypatch: pytest.MonkeyPatch, outcome: dict[str, Any] | Exception) -> None:
-    def verify_id_token(id_token: str, app: object = None) -> dict[str, Any]:
+def _stub_verify(
+    monkeypatch: pytest.MonkeyPatch,
+    outcome: dict[str, Any] | Exception,
+    captured_calls: list[dict[str, Any]] | None = None,
+) -> None:
+    def verify_id_token(
+        id_token: str, app: object = None, check_revoked: bool = False
+    ) -> dict[str, Any]:
+        if captured_calls is not None:
+            captured_calls.append({"id_token": id_token, "check_revoked": check_revoked})
         if isinstance(outcome, Exception):
             raise outcome
         return outcome
@@ -71,12 +81,25 @@ def _stub_verify(monkeypatch: pytest.MonkeyPatch, outcome: dict[str, Any] | Exce
 
 
 def test_firebase_verifier_returns_user_from_claims(monkeypatch: pytest.MonkeyPatch) -> None:
-    _stub_verify(monkeypatch, {"uid": "user-b", "email": "b@example.com"})
+    calls: list[dict[str, Any]] = []
+    _stub_verify(
+        monkeypatch, {"uid": "user-b", "email": "b@example.com", "auth_time": 1_700_000_000}, calls
+    )
 
     user = FirebaseTokenVerifier("demo-project").verify("token")
 
-    assert (user.uid, user.email) == ("user-b", "b@example.com")
+    assert (user.uid, user.email, user.auth_time) == ("user-b", "b@example.com", 1_700_000_000)
     assert user.sign_in_provider is None
+    assert calls == [{"id_token": "token", "check_revoked": True}]
+
+
+@pytest.mark.parametrize("raw_auth_time", [None, "1700000000", True, 1700000000.5])
+def test_firebase_verifier_ignores_malformed_auth_time(
+    monkeypatch: pytest.MonkeyPatch, raw_auth_time: object
+) -> None:
+    _stub_verify(monkeypatch, {"uid": "user-b", "auth_time": raw_auth_time})
+
+    assert FirebaseTokenVerifier("demo-project").verify("token").auth_time is None
 
 
 def test_firebase_verifier_reads_the_google_sign_in_provider(
@@ -111,6 +134,8 @@ def test_firebase_verifier_ignores_malformed_provider_claims(
         (firebase_auth.ExpiredIdTokenError("Token expired", None), "expired"),
         (firebase_auth.RevokedIdTokenError("Token revoked"), "invalid"),
         (firebase_auth.InvalidIdTokenError("Bad signature"), "invalid"),
+        (firebase_auth.UserDisabledError("User disabled"), "invalid"),
+        (firebase_auth.UserNotFoundError("User deleted"), "invalid"),
     ],
 )
 def test_firebase_verifier_maps_token_errors(
@@ -130,10 +155,25 @@ def test_firebase_verifier_rejects_claims_without_uid(monkeypatch: pytest.Monkey
         FirebaseTokenVerifier("demo-project").verify("token")
 
 
-def test_firebase_verifier_maps_certificate_fetch_failure(
-    monkeypatch: pytest.MonkeyPatch,
+class _FakeTransportError(TransportError):
+    def __init__(self, message: str) -> None:
+        Exception.__init__(self, message)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        firebase_auth.CertificateFetchError("offline", None),
+        firebase_exceptions.UnavailableError("connection lost"),
+        firebase_exceptions.DeadlineExceededError("timeout"),
+        _FakeTransportError("network unreachable"),
+    ],
+    ids=["cert-fetch", "unavailable", "deadline-exceeded", "transport-error"],
+)
+def test_firebase_verifier_maps_backend_failures_to_unavailable(
+    monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
-    _stub_verify(monkeypatch, firebase_auth.CertificateFetchError("offline", None))
+    _stub_verify(monkeypatch, error)
 
     with pytest.raises(VerifierUnavailableError):
         FirebaseTokenVerifier("demo-project").verify("token")

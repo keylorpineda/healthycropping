@@ -114,4 +114,35 @@ describe('api client', () => {
     await expect(client.request('/me')).rejects.toMatchObject({ code: 'not-configured' });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
+
+  it('does not retry on 401 when retryOn401 is false or an explicit token is supplied', async () => {
+    const { client, fetchImpl, getToken } = setup(
+      'default-token',
+      jsonResponse(401, { error: { code: 'invalid_token', message: 'revoked' } }),
+    );
+
+    await expect(
+      client.request('/me', { method: 'DELETE', token: 'fresh-token', retryOn401: false }),
+    ).rejects.toMatchObject({ status: 401, code: 'invalid_token' });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(getToken).not.toHaveBeenCalled();
+    expect(headersOf(fetchImpl, 0).Authorization).toBe('Bearer fresh-token');
+  });
+
+  it('preserves non-envelope JSON bodies on 503 errors', async () => {
+    const partialPayload = {
+      status: 'partial',
+      erased: { scans: 3, photos: 2 },
+      pending: ['farms', 'auth'],
+    };
+    const { client } = setup('id-token', jsonResponse(503, partialPayload));
+
+    await expect(
+      client.request('/me', { method: 'DELETE', retryOn401: false }),
+    ).rejects.toMatchObject({
+      status: 503,
+      code: 'http_error',
+      body: partialPayload,
+    });
+  });
 });

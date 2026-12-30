@@ -14,6 +14,7 @@ import {
   Icon,
   Sheet,
 } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import {
   farmsRepository,
   parsePlotLocation,
@@ -257,7 +258,11 @@ export function FarmsScreen({
                 onPress={onOpenPlot ? () => onOpenPlot(p.id) : undefined}
                 disabled={!onOpenPlot}
                 accessibilityRole={onOpenPlot ? 'button' : undefined}
-                accessibilityHint={onOpenPlot ? t('farms.openPlotHint') : undefined}
+                accessibilityHint={
+                  onOpenPlot
+                    ? t(FEATURES.weather ? 'farms.openPlotHintWeather' : 'farms.openPlotHint')
+                    : undefined
+                }
                 android_ripple={onOpenPlot ? { color: theme.colors.hairline } : undefined}
                 style={styles.plotInfoRow}
                 testID={`open-plot-${p.id}`}
@@ -589,7 +594,13 @@ export function FarmsScreen({
             accessibilityLiveRegion={plotLocationError ? 'polite' : 'none'}
             testID="new-plot-location-hint"
           >
-            {t(plotLocationError ? `farms.${plotLocationError}` : 'farms.locationHint')}
+            {t(
+              plotLocationError
+                ? `farms.${plotLocationError}`
+                : FEATURES.weather
+                  ? 'farms.locationHintWeather'
+                  : 'farms.locationHint',
+            )}
           </Text>
 
           {plotSaveAttempted && !newPlotName.trim() ? (

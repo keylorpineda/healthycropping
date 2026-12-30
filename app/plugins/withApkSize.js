@@ -10,6 +10,8 @@
  *   `versionCode`: withReleaseSigning.js leaves the last digit at 0, and this adds 1 for
  *   armeabi-v7a and 2 for arm64-v8a, so the 64-bit APK can update a 32-bit install and the
  *   next version is higher than both.
+ * - With `healthycropping.playBundle=true` (the AAB for Google Play) the last digit is 3, so the
+ *   bundle never shares a `versionCode` with an APK published on GitHub.
  */
 const {
   withAppBuildGradle,
@@ -23,9 +25,14 @@ const MARKER = '// healthycropping: per-ABI release APKs';
 const END_MARKER = '// healthycropping: end of per-ABI release APKs';
 const PROGUARD_MARKER = '# healthycropping: keep JNI-bound packages';
 const PROGUARD_END_MARKER = '# healthycropping: end of JNI-bound packages';
+// Read by the generated app/build.gradle (renamed from enableProguard... in SDK 54).
+const MINIFY_PROPERTY = 'android.enableMinifyInReleaseBuilds';
 const BARCODE_LIBRARY = '**/libbarhopper_v3.so';
 
-const SPLITS_BODY = `if (findProperty('healthycropping.abiSplits') == 'true') {
+const SPLITS_BODY = `if (findProperty('healthycropping.playBundle') == 'true') {
+    android.defaultConfig.versionCode += 3
+}
+if (findProperty('healthycropping.abiSplits') == 'true') {
     android {
         splits {
             abi {
@@ -74,6 +81,11 @@ function upsertBlock(text, start, end, body) {
 
 /** Adds the ABI split block to the generated app/build.gradle. */
 function applyAbiSplits(gradle) {
+  if (!gradle.includes(MINIFY_PROPERTY)) {
+    throw new Error(
+      `withApkSize: build.gradle does not read ${MINIFY_PROPERTY}, so R8 would stay off; update the plugin.`,
+    );
+  }
   return upsertBlock(gradle, MARKER, END_MARKER, SPLITS_BODY);
 }
 
@@ -94,7 +106,7 @@ function setProperty(properties, key, value) {
 
 /** Turns on R8 and excludes the barcode library, keeping other packaging excludes. */
 function applyGradleProperties(properties) {
-  setProperty(properties, 'android.enableProguardInReleaseBuilds', 'true');
+  setProperty(properties, MINIFY_PROPERTY, 'true');
   const excludes = properties.find(
     (item) => item.type === 'property' && item.key === 'android.packagingOptions.excludes',
   );
@@ -139,5 +151,6 @@ module.exports.applyAbiSplits = applyAbiSplits;
 module.exports.applyProguardRules = applyProguardRules;
 module.exports.applyGradleProperties = applyGradleProperties;
 module.exports.MARKER = MARKER;
+module.exports.MINIFY_PROPERTY = MINIFY_PROPERTY;
 module.exports.PROGUARD_MARKER = PROGUARD_MARKER;
 module.exports.BARCODE_LIBRARY = BARCODE_LIBRARY;

@@ -3,6 +3,7 @@ import * as SQLite from 'expo-sqlite';
 import jpeg from 'jpeg-js';
 import { loadTensorflowModel } from 'react-native-fast-tflite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import {
   closeDatabase,
   farmsRepository,
@@ -56,6 +57,7 @@ describe('Phase 3 diagnostics instrumentation', () => {
   });
 
   afterEach(() => {
+    resetFeatureOverridesForTests();
     eventSpy.mockRestore();
     warnSpy.mockRestore();
     errorSpy.mockRestore();
@@ -225,6 +227,7 @@ describe('Phase 3 diagnostics instrumentation', () => {
   });
 
   it('emits rag_explanation, ndvi_load, and weather_risk_load events without coordinates', async () => {
+    setFeatureOverridesForTests({ weather: true, ndvi: true });
     const offlineClient: ApiClient = {
       isConfigured: true,
       request: jest.fn().mockRejectedValue(new ApiError(0, 'network')),

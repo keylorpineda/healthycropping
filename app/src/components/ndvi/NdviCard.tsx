@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Badge, Button, Card, Skeleton, type BadgeVariant } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import { type Plot } from '@/db';
 import {
   plotGeometryKey,
@@ -48,11 +49,16 @@ export function NdviCard({
   plot,
   testID = 'ndvi-card',
   ...options
-}: NdviCardProps): React.JSX.Element {
+}: NdviCardProps): React.JSX.Element | null {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const ndviEnabled = FEATURES.ndvi;
   const located = plotGeometryKey(plot) !== null;
-  const { query, refresh } = usePlotNdvi(located ? plot : null, options);
+  const { query, refresh } = usePlotNdvi(ndviEnabled && located ? plot : null, options);
+
+  if (!ndviEnabled) {
+    return null;
+  }
   const locale = i18n.language === 'en' ? 'en-US' : 'es-CR';
 
   const muted = [theme.typography.cardBody, { color: theme.colors.textSecondary }];

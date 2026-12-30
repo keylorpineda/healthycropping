@@ -5,15 +5,19 @@ import {
   AuthError,
   getIdToken,
   isAuthConfigured,
+  isDeletedUserAuthError,
   isGoogleSignInConfigured,
   linkGoogleAccount,
   pendingGoogleLinkEmail,
   readFirebaseConfig,
   readGoogleWebClientId,
+  reauthenticateWithGoogle,
+  reauthenticateWithPassword,
   resetAuthForTests,
   signIn,
   signInWithGoogle,
   signOut,
+  signOutQuietly,
   signUp,
   subscribeToAuthChanges,
   toAuthError,
@@ -31,7 +35,9 @@ jest.mock('firebase/app', () => ({
   initializeApp: jest.fn(() => ({ name: '[DEFAULT]' })),
 }));
 
-const mockAuth: { currentUser: { getIdToken: jest.Mock } | null } = { currentUser: null };
+const mockAuth: {
+  currentUser: { email?: string | null; getIdToken: jest.Mock } | null;
+} = { currentUser: null };
 
 jest.mock('firebase/auth', () => ({
   initializeAuth: jest.fn(() => mockAuth),
@@ -40,6 +46,10 @@ jest.mock('firebase/auth', () => ({
   signInWithEmailAndPassword: jest.fn(),
   signInWithCredential: jest.fn(),
   linkWithCredential: jest.fn(),
+  reauthenticateWithCredential: jest.fn(),
+  EmailAuthProvider: {
+    credential: jest.fn((email: string, password: string) => ({ email, password })),
+  },
   GoogleAuthProvider: { credential: jest.fn((idToken: string) => ({ idToken })) },
   signOut: jest.fn(),
   onAuthStateChanged: jest.fn(() => jest.fn()),
@@ -357,6 +367,51 @@ describe('auth service', () => {
 
       jest.mocked(GoogleSignin.signOut).mockRejectedValueOnce(new Error('native-signout-failed'));
       await expect(signOut()).resolves.toBeUndefined();
+      expect(jest.mocked(GoogleSignin.signOut)).toHaveBeenCalledTimes(1);
+    });
+
+    it('reauthenticates with password and returns a force-refreshed ID token', async () => {
+      mockAuth.currentUser = {
+        email: 'ana@finca.cr',
+        getIdToken: jest.fn().mockResolvedValue('fresh-id-token'),
+      };
+      mocked.reauthenticateWithCredential.mockResolvedValueOnce({} as never);
+
+      await expect(reauthenticateWithPassword('secret1')).resolves.toBe('fresh-id-token');
+      expect(jest.mocked(firebaseAuth.EmailAuthProvider.credential)).toHaveBeenCalledWith(
+        'ana@finca.cr',
+        'secret1',
+      );
+      expect(mocked.reauthenticateWithCredential).toHaveBeenCalledWith(mockAuth.currentUser, {
+        email: 'ana@finca.cr',
+        password: 'secret1',
+      });
+      expect(mockAuth.currentUser.getIdToken).toHaveBeenCalledWith(true);
+    });
+
+    it('reauthenticates with Google and returns null when cancelled', async () => {
+      mockAuth.currentUser = {
+        email: 'ana@gmail.com',
+        getIdToken: jest.fn().mockResolvedValue('fresh-google-token'),
+      };
+      jest.mocked(GoogleSignin.signIn).mockResolvedValueOnce({ type: 'cancelled', data: null });
+      await expect(reauthenticateWithGoogle()).resolves.toBeNull();
+      expect(mocked.reauthenticateWithCredential).not.toHaveBeenCalled();
+
+      jest.mocked(GoogleSignin.signIn).mockResolvedValueOnce(GOOGLE_SUCCESS);
+      mocked.reauthenticateWithCredential.mockResolvedValueOnce({} as never);
+      await expect(reauthenticateWithGoogle()).resolves.toBe('fresh-google-token');
+      expect(mockAuth.currentUser.getIdToken).toHaveBeenCalledWith(true);
+    });
+
+    it('detects deleted-user Firebase errors and swallows signOutQuietly failures', async () => {
+      expect(isDeletedUserAuthError(toAuthError({ code: 'auth/user-not-found' }))).toBe(true);
+      expect(isDeletedUserAuthError(toAuthError({ code: 'auth/user-token-expired' }))).toBe(true);
+      expect(isDeletedUserAuthError(toAuthError({ code: 'auth/wrong-password' }))).toBe(false);
+
+      mocked.signOut.mockRejectedValueOnce(new Error('firebase-signout-failed'));
+      jest.mocked(GoogleSignin.signOut).mockRejectedValueOnce(new Error('google-signout-failed'));
+      await expect(signOutQuietly(true)).resolves.toBeUndefined();
       expect(jest.mocked(GoogleSignin.signOut)).toHaveBeenCalledTimes(1);
     });
   });

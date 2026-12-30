@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `DELETE /me` erases the caller's Cloudinary photos, Firestore documents and Firebase account, in that order (`#218`). It needs a sign-in from the last 5 minutes and can be repeated after a partial failure.
+- Delete the account from the Account screen: the server erases the account, photos, farms, plots and diagnoses, and the farmer chooses separately whether to keep the data on the phone (`#222`, needs the API from `#218`).
+- Offline "Licenses and attributions" screen in Settings: datasets, photos, fonts, services and every open-source package with its license text (`#220`).
+- Build switches for weather risk, NDVI and online map tiles. All three are off by default until their providers are licensed for a commercial channel; plots are drawn on a plain local map (`#220`).
+- The release workflow also builds the Google Play bundle (AAB) from the same commit as the APKs, publishes SHA-256 sums and checks models, 16 KB libraries, permissions and signatures (`#221`).
+
+### Changed
+
+- If some photos cannot be deleted from the phone while erasing an account, the app says so and tries again on the next start (`#222`).
+- The API rejects revoked tokens and tokens of deleted or disabled users on every authenticated endpoint (`#218`).
+- A release without the signing key fails instead of falling back to the debug key (`#221`).
+- The app runs on Expo SDK 54, React Native 0.81 and React 19.1 and targets Android 16, API 36 (`#216`, `#217`).
+- On-device inference uses `react-native-fast-tflite` 2.0, built for 16 KB memory pages (`#217`).
+
+### Removed
+
+- Storage, microphone, phone state and overlay permissions; libraries requested them and the app does not need them (`#221`).
+
 ## [1.0.0] - 2026-12-22
 
 ### Highlights

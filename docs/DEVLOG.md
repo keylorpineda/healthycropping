@@ -553,3 +553,25 @@ This log documents what was built, key architectural decisions, and technical pr
 
 - Google shut down `gemini-2.5-flash` on 2026-12-01 and routes its requests to `gemini-3.5-flash-lite`, which has a free tier. The model is a setting (`GEMINI_MODEL`), so no code changed. The new model deprecates `temperature`, which `rag/gemini.py` still sends; it has not been called with a real key yet.
 - The app reads the Firebase *Web* config because it uses the Firebase JS SDK; the Android registration only serves Google Sign-In, by SHA-1. Nothing reads `google-services.json` or `EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME`.
+
+### Account Deletion in the API (`#218`) (2026-12-30)
+
+- `DELETE /me` runs three steps in a fixed order and stops at the first failure: photos, documents, Firebase user. The scan documents are the only record that photos exist, so they are kept until the photos are gone; the account is kept until last so the user can sign in and retry.
+- Deletion is physical, including documents already marked as deleted, across `farms`, `plots`, `scans` and `ndviCache`. A new collection with user data must be added to `USER_COLLECTIONS`.
+- `verify_id_token` now uses `check_revoked=True`: a token outlives its account by up to an hour and could have recreated data. The cost is one Firebase Auth lookup per authenticated request.
+- Tested with fakes only; it has not run against real Firebase and Cloudinary accounts yet.
+
+### Expo SDK 53 (`#216`) (2026-12-30)
+
+- First of two single-version hops toward API 36. No app code changed; the target API of the release build went from 34 to 35.
+- `expo-font` now hides its build files behind `exports`, so `jest.config.js` maps the font loader that `jest.setup.ts` mocks.
+- `jest.setup.ts` no longer swallows errors while registering the Reanimated matchers: a cold run once failed later with a misleading "`toHaveAnimatedStyle` is not a function".
+- The three config plugins still match the generated Gradle project.
+- In the arm64 release build only `libVisionCameraTflite.so` (`react-native-fast-tflite`) still has 4 KB segments; before the upgrade 24 of 30 libraries did.
+
+### Expo SDK 54 (`#217`) (2026-12-30)
+
+- Second hop. Reanimated 4 moves its Babel plugin to Worklets, which `babel-preset-expo` adds on its own.
+- The app keeps the previous file API through `expo-file-system/legacy`. Its types point at library sources that fail our strict flags, so `pnpm typecheck` uses `tsconfig.typecheck.json` to map them to the declaration files. That mapping must stay out of `tsconfig.json`, which Metro reads at run time.
+- SDK 54 renamed the Gradle property that turns R8 on. `withApkSize.js` kept setting the old name and the build would have shipped unminified without a warning; the plugin now fails if the generated `build.gradle` does not read the property it sets.
+- `react-native-fast-tflite` 2.0.0 keeps the 1.x API and adds 16 KB alignment. Version 3 moves to Nitro modules and is not needed for this.

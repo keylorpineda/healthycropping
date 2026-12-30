@@ -62,7 +62,7 @@ function summarizeConsoleErrorArgs(args: unknown[]): {
 /**
  * Installs global JS diagnostics handlers:
  * 1. `ErrorUtils.setGlobalHandler` (chains to the previous handler after logging)
- * 2. Unhandled promise rejections via Hermes `enablePromiseRejectionTracker` (RN 0.76.7)
+ * 2. Unhandled promise rejections via Hermes `enablePromiseRejectionTracker`
  *    with a fallback to `globalThis.addEventListener('unhandledrejection', ...)`
  * 3. `console.error` wrapper (logs `console_error` then delegates to original)
  *
@@ -102,7 +102,7 @@ export function installGlobalErrorHandlers(logger: DiagnosticsLogger = diag): ()
     // Ignore if ErrorUtils is unavailable.
   }
 
-  // 2. Unhandled promise rejection tracking (Hermes in RN 0.76.7, or standard DOM event fallback)
+  // 2. Unhandled promise rejection tracking (Hermes, or standard DOM event fallback)
   let usedHermesTracker = false;
   let domRejectionListener: ((event: { reason?: unknown }) => void) | null = null;
   try {

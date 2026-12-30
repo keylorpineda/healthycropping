@@ -3,7 +3,14 @@ import { create } from 'zustand';
 import { countPending } from '@/db';
 import { apiClient } from '@/services/api';
 import { SyncInterruptedError, syncAll } from '@/services/sync';
-import { loadLastSyncedAt, saveLastSyncedAt } from '@/services/syncMeta';
+import {
+  clearDeletionPendingUid,
+  loadDeletionPendingUid,
+  loadLastSyncedAt,
+  releaseAbandonedLocalData,
+  saveDeletionPendingUid,
+  saveLastSyncedAt,
+} from '@/services/syncMeta';
 
 import { useAuthStore } from './auth';
 
@@ -28,6 +35,15 @@ export interface SyncState {
   setOnline: (online: boolean) => void;
   /** Run a sync now if signed in and online; concurrent calls share one run. */
   requestSync: () => Promise<void>;
+  /**
+   * Blocks all new sync runs for `uid`, awaits any in-flight sync run to settle, and
+   * persists `hc.account.deletionPending` so restarts also keep sync paused (#222).
+   */
+  pauseSyncForDeletion: (uid: string) => Promise<void>;
+  /** Removes the deletion marker and lifts the sync block after a non-destructive abort. */
+  resumeSyncAfterDeletionAbort: () => Promise<void>;
+  /** Clears the persisted deletion marker and lifts the in-memory sync block on completion. */
+  clearDeletionPending: () => Promise<void>;
   reset: () => void;
 }
 
@@ -40,6 +56,8 @@ const INITIAL = {
 
 let running: Promise<void> | null = null;
 let rerunRequested = false;
+let deletionBlocked = false;
+let deletionPendingUid: string | null = null;
 
 function safeCountPending(): number {
   try {
@@ -71,7 +89,13 @@ export const useSyncStore = create<SyncState>((set, get) => {
     refreshPending: () => set({ pendingCount: safeCountPending() }),
 
     hydrate: async () => {
-      const lastSyncedAt = await loadLastSyncedAt();
+      const [lastSyncedAt, pendingUid] = await Promise.all([
+        loadLastSyncedAt(),
+        loadDeletionPendingUid(),
+      ]);
+      if (pendingUid) {
+        deletionPendingUid = pendingUid;
+      }
       if (lastSyncedAt && !get().lastSyncedAt) {
         set({ lastSyncedAt });
       }
@@ -88,7 +112,12 @@ export const useSyncStore = create<SyncState>((set, get) => {
 
     requestSync: () => {
       get().refreshPending();
-      if (useAuthStore.getState().status !== 'signedIn' || !apiClient.isConfigured) {
+      const auth = useAuthStore.getState();
+      if (auth.status !== 'signedIn' || !auth.user || !apiClient.isConfigured) {
+        return Promise.resolve();
+      }
+      const uid = auth.user.uid;
+      if (deletionBlocked || deletionPendingUid === uid) {
         return Promise.resolve();
       }
       if (!get().isOnline) {
@@ -100,19 +129,69 @@ export const useSyncStore = create<SyncState>((set, get) => {
         rerunRequested = true;
         return running;
       }
+      rerunRequested = false;
+      const prevPhase = get().phase;
+      set({ phase: 'syncing' });
       running = (async () => {
-        do {
-          rerunRequested = false;
+        const persistedPendingUid = await loadDeletionPendingUid();
+        if (persistedPendingUid) {
+          deletionPendingUid = persistedPendingUid;
+        }
+        if (deletionBlocked || persistedPendingUid === uid || deletionPendingUid === uid) {
+          if (get().phase === 'syncing') {
+            set({ phase: prevPhase });
+          }
+          return;
+        }
+        try {
+          // Also here because a foreground event can request a sync before the claim finishes.
+          await releaseAbandonedLocalData(uid);
+        } catch {
+          set({ phase: 'error' });
+          return;
+        }
+        let runAgain = true;
+        while (runAgain) {
           await runOnce();
-        } while (rerunRequested && get().phase === 'synced');
+          runAgain =
+            rerunRequested &&
+            get().phase === 'synced' &&
+            !deletionBlocked &&
+            deletionPendingUid !== uid;
+          rerunRequested = false;
+        }
       })().finally(() => {
         running = null;
       });
       return running;
     },
 
+    pauseSyncForDeletion: async (uid) => {
+      deletionBlocked = true;
+      deletionPendingUid = uid;
+      rerunRequested = false;
+      if (running) {
+        await running.catch(() => undefined);
+      }
+      await saveDeletionPendingUid(uid);
+    },
+
+    resumeSyncAfterDeletionAbort: async () => {
+      await clearDeletionPendingUid();
+      deletionBlocked = false;
+      deletionPendingUid = null;
+    },
+
+    clearDeletionPending: async () => {
+      await clearDeletionPendingUid();
+      deletionBlocked = false;
+      deletionPendingUid = null;
+    },
+
     reset: () => {
       rerunRequested = false;
+      deletionBlocked = false;
+      deletionPendingUid = null;
       set(INITIAL);
     },
   };
