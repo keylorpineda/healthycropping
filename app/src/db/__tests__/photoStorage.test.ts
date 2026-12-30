@@ -1,6 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
-import { persistScanPhoto } from '../photoStorage';
+import { deleteAllScanPhotos, persistScanPhoto } from '../photoStorage';
 
 describe('persistScanPhoto', () => {
   beforeEach(() => {
@@ -28,5 +28,13 @@ describe('persistScanPhoto', () => {
   it('propagates copy failures so the caller can fall back', async () => {
     (FileSystem.copyAsync as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
     await expect(persistScanPhoto('file:///cache/photo.jpg')).rejects.toThrow('disk full');
+  });
+
+  it('deletes only the dedicated scan photos directory', async () => {
+    await deleteAllScanPhotos();
+    expect(FileSystem.deleteAsync).toHaveBeenCalledTimes(1);
+    expect(FileSystem.deleteAsync).toHaveBeenCalledWith('file:///mock/documents/scans/', {
+      idempotent: true,
+    });
   });
 });

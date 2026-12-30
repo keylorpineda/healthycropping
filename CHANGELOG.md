@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `DELETE /me` erases the caller's Cloudinary photos, Firestore documents and Firebase account, in that order (`#218`). It needs a sign-in from the last 5 minutes and can be repeated after a partial failure.
+- Delete the account from the Account screen: the server erases the account, photos, farms, plots and diagnoses, and the farmer chooses separately whether to keep the data on the phone (`#222`, needs the API from `#218`).
+- Offline "Licenses and attributions" screen in Settings: datasets, photos, fonts, services and every open-source package with its license text (`#220`).
+- Build switches for weather risk, NDVI and online map tiles. All three are off by default until their providers are licensed for a commercial channel; plots are drawn on a plain local map (`#220`).
 
 ### Changed
 

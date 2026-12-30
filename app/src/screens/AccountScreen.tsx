@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppBar, Button, Card } from '@/components/ui';
+import { AppBar, Button, Card, Divider } from '@/components/ui';
 import { GOOGLE_PROVIDER_ID, isGoogleSignInConfigured, toAuthError } from '@/services/auth';
 import { useAuthStore } from '@/stores/auth';
 import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
@@ -13,13 +13,15 @@ import { confirmSignOut } from './confirmSignOut';
 export interface AccountScreenProps {
   onBack?: () => void;
   onSignedOut?: () => void;
+  onDeleteAccount?: () => void;
   testID?: string;
 }
 
-/** Minimal account management: shows the signed-in email and signs out. */
+/** Minimal account management: shows the signed-in email, signs out, and opens account deletion. */
 export function AccountScreen({
   onBack,
   onSignedOut,
+  onDeleteAccount,
   testID = 'account-screen',
 }: AccountScreenProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -66,14 +68,16 @@ export function AccountScreen({
     >
       <AppBar title={t('auth.accountTitle')} onBack={onBack} backTestID="account-back-btn" />
 
-      <View
-        style={[
+      <ScrollView
+        contentContainerStyle={[
           styles.content,
           {
             paddingHorizontal: layoutSpacing.screenHorizontal,
             paddingTop: layoutSpacing.scrollTop,
+            paddingBottom: layoutSpacing.scrollBottom,
           },
         ]}
+        showsVerticalScrollIndicator={false}
       >
         <Card variant="tonal" style={styles.card}>
           <Text
@@ -151,7 +155,41 @@ export function AccountScreen({
           style={{ marginTop: theme.spacing.xxl }}
           testID="account-sign-out-btn"
         />
-      </View>
+
+        {user ? (
+          <View style={{ marginTop: theme.spacing.xxl }} testID="account-delete-section">
+            <Divider style={{ marginBottom: theme.spacing.xl }} />
+            <Card variant="tonal" style={styles.card}>
+              <Text
+                accessibilityRole="header"
+                maxFontSizeMultiplier={fontScaleLimits.heading}
+                style={[theme.typography.sectionTitle, { color: theme.colors.status.act.text }]}
+              >
+                {t('deleteAccount.sectionTitle')}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={fontScaleLimits.body}
+                style={[
+                  theme.typography.cardBody,
+                  { color: theme.colors.textSecondary, marginTop: theme.spacing.xs },
+                ]}
+              >
+                {t('deleteAccount.sectionDescription')}
+              </Text>
+              <Button
+                title={t('deleteAccount.openButton')}
+                onPress={() => onDeleteAccount?.()}
+                variant="danger"
+                size="md"
+                disabled={busy}
+                fullWidth
+                style={{ marginTop: theme.spacing.md }}
+                testID="account-delete-btn"
+              />
+            </Card>
+          </View>
+        ) : null}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -161,7 +199,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
   },
   card: {
     padding: 16,

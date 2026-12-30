@@ -40,6 +40,10 @@ jest.mock('firebase/auth', () => ({
   signInWithEmailAndPassword: jest.fn(),
   signInWithCredential: jest.fn(),
   linkWithCredential: jest.fn(),
+  reauthenticateWithCredential: jest.fn(),
+  EmailAuthProvider: {
+    credential: jest.fn((email: string, password: string) => ({ email, password })),
+  },
   GoogleAuthProvider: { credential: jest.fn((idToken: string) => ({ idToken })) },
   signOut: jest.fn(),
   onAuthStateChanged: jest.fn(() => jest.fn()),
@@ -282,11 +286,11 @@ class MockSQLiteDatabase {
     }
 
     // UPDATE
-    const updateMatch = clean.match(/UPDATE (\w+)\s+SET\s+(.+?)\s+WHERE\s+(.+)/i);
+    const updateMatch = clean.match(/UPDATE (\w+)\s+SET\s+(.+?)(?:\s+WHERE\s+(.+))?$/i);
     if (updateMatch) {
       const table = updateMatch[1]!;
       const setPart = updateMatch[2]!;
-      const wherePart = updateMatch[3]!;
+      const wherePart = updateMatch[3];
       const flatParams = params.flat();
 
       let paramIdx = 0;
@@ -313,26 +317,30 @@ class MockSQLiteDatabase {
 
       for (const row of rows) {
         let match = false;
-        const conditions = wherePart.split(/\s+AND\s+/i).map((c) => c.trim());
-        const simple = /^(\w+) = (\?|'[^']*')$/;
-        if (
-          (conditions.length > 1 || /'/.test(wherePart)) &&
-          conditions.every((c) => simple.test(c))
-        ) {
-          // e.g. `id = ? AND updated_at = ?` or `sync_status = 'failed'`
-          let paramIdx = 0;
-          match = conditions.every((c) => {
-            const [, col, value] = simple.exec(c)!;
-            const expected = value === '?' ? whereVals[paramIdx++] : value!.slice(1, -1);
-            return row[col!] === expected;
-          });
-        } else if (wherePart.includes('id = ?')) {
-          match = row.id === whereVals[0];
-        } else if (wherePart.includes('id=')) {
-          const idVal = wherePart.split('id=')[1]!.trim().replace(/['"]/g, '');
-          match = row.id === idVal;
-        } else {
+        if (!wherePart) {
           match = true;
+        } else {
+          const conditions = wherePart.split(/\s+AND\s+/i).map((c) => c.trim());
+          const simple = /^(\w+) = (\?|'[^']*')$/;
+          if (
+            (conditions.length > 1 || /'/.test(wherePart)) &&
+            conditions.every((c) => simple.test(c))
+          ) {
+            // e.g. `id = ? AND updated_at = ?` or `sync_status = 'failed'`
+            let whereParamIdx = 0;
+            match = conditions.every((c) => {
+              const [, col, value] = simple.exec(c)!;
+              const expected = value === '?' ? whereVals[whereParamIdx++] : value!.slice(1, -1);
+              return row[col!] === expected;
+            });
+          } else if (wherePart.includes('id = ?')) {
+            match = row.id === whereVals[0];
+          } else if (wherePart.includes('id=')) {
+            const idVal = wherePart.split('id=')[1]!.trim().replace(/['"]/g, '');
+            match = row.id === idVal;
+          } else {
+            match = true;
+          }
         }
 
         if (match) {
@@ -354,6 +362,13 @@ class MockSQLiteDatabase {
         const changes = (this.tables[table] || []).length;
         this.tables[table] = [];
         return { changes, lastInsertRowId: 0 };
+      }
+      if (/^deleted_at\s+IS\s+NOT\s+NULL$/i.test(wherePart.trim())) {
+        const before = (this.tables[table] || []).length;
+        this.tables[table] = (this.tables[table] || []).filter(
+          (r) => r.deleted_at === null || r.deleted_at === undefined,
+        );
+        return { changes: before - this.tables[table].length, lastInsertRowId: 0 };
       }
       if (wherePart.includes('id = ?')) {
         const targetId = flatParams[0];

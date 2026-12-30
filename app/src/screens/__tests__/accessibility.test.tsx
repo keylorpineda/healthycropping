@@ -11,6 +11,7 @@ import { type InferencePrediction } from '@/ml/types';
 import {
   AccountScreen,
   CameraScreen,
+  DeleteAccountScreen,
   FarmsScreen,
   HistoryScreen,
   HomeScreen,
@@ -370,10 +371,16 @@ describe('Accessibility Suite', () => {
       user: { uid: 'u1', email: 'ana@finca.cr', providers: ['password'] },
     });
     const { unmount: unmountAccount } = renderWithTheme(
-      <AccountScreen onBack={jest.fn()} onSignedOut={jest.fn()} />,
+      <AccountScreen onBack={jest.fn()} onSignedOut={jest.fn()} onDeleteAccount={jest.fn()} />,
     );
     auditInteractive(screen.UNSAFE_root);
     unmountAccount();
+
+    const { unmount: unmountDeleteAccount } = renderWithTheme(
+      <DeleteAccountScreen onBack={jest.fn()} onDone={jest.fn()} />,
+    );
+    auditInteractive(screen.UNSAFE_root);
+    unmountDeleteAccount();
 
     const farm = farmsRepository.create({ name: 'Finca Aquiares', region: 'Turrialba' });
     const plot = plotsRepository.create({

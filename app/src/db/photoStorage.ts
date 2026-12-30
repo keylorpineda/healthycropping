@@ -29,3 +29,16 @@ export async function persistScanPhoto(sourceUri: string): Promise<string> {
   await FileSystem.copyAsync({ from: sourceUri, to: destination });
   return destination;
 }
+
+/**
+ * Deletes every photo stored in the app's dedicated scan photos directory.
+ * Never touches files outside `${documentDirectory}${SCAN_PHOTOS_DIRECTORY}`.
+ */
+export async function deleteAllScanPhotos(): Promise<void> {
+  const { documentDirectory } = FileSystem;
+  if (!documentDirectory) {
+    return;
+  }
+  const directory = `${documentDirectory}${SCAN_PHOTOS_DIRECTORY}`;
+  await FileSystem.deleteAsync(directory, { idempotent: true });
+}

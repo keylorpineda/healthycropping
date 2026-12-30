@@ -2,7 +2,7 @@ import { type SupportedCrop } from '@/version';
 
 import { type BoundaryPoint } from './plotBoundary';
 
-export type SyncStatus = 'pending' | 'synced' | 'failed';
+export type SyncStatus = 'pending' | 'synced' | 'failed' | 'local';
 export type DiagnosisSeverity = 'healthy' | 'watch' | 'actNow';
 
 export interface Farm {

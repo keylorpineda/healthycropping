@@ -18,6 +18,8 @@ describe('diagnostics sanitizer', () => {
       Authorization: 'Bearer abc',
       email: 'farmer@example.com',
       password: 'secret',
+      uid: 'firebase-uid-123',
+      owner_uid: 'firebase-uid-123',
       farm_name: 'Finca Santa Elena',
       farmName: 'Finca Santa Elena',
       plot_name: 'Lote Norte',

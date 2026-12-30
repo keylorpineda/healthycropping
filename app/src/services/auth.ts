@@ -10,10 +10,12 @@ import * as FirebaseAuth from 'firebase/auth';
 import {
   type Auth,
   type AuthCredential,
+  EmailAuthProvider,
   GoogleAuthProvider,
   linkWithCredential,
   type Persistence,
   type ReactNativeAsyncStorage,
+  reauthenticateWithCredential,
   type User,
   createUserWithEmailAndPassword,
   initializeAuth,
@@ -40,6 +42,9 @@ export interface AuthUser {
 }
 
 export const GOOGLE_PROVIDER_ID = 'google.com';
+export const PASSWORD_PROVIDER_ID = 'password';
+
+const DELETED_USER_FIREBASE_CODES = new Set(['auth/user-not-found', 'auth/user-token-expired']);
 
 export type AuthErrorCode =
   | 'invalid-email'
@@ -51,17 +56,23 @@ export type AuthErrorCode =
   | 'not-configured'
   | 'account-exists'
   | 'google-in-use'
+  | 'user-mismatch'
   | 'play-services'
   | 'in-progress'
   | 'unknown';
 
 export class AuthError extends Error {
   readonly code: AuthErrorCode;
+  /** Original Firebase SDK error code when available (e.g. `auth/user-not-found`). */
+  readonly firebaseCode?: string;
 
-  constructor(code: AuthErrorCode, message?: string) {
+  constructor(code: AuthErrorCode, message?: string, firebaseCode?: string) {
     super(message ?? code);
     this.name = 'AuthError';
     this.code = code;
+    if (firebaseCode !== undefined) {
+      this.firebaseCode = firebaseCode;
+    }
   }
 }
 
@@ -89,7 +100,20 @@ const FIREBASE_ERROR_MAP: Record<string, AuthErrorCode> = {
   'auth/network-request-failed': 'network',
   'auth/account-exists-with-different-credential': 'account-exists',
   'auth/credential-already-in-use': 'google-in-use',
+  'auth/user-mismatch': 'user-mismatch',
 };
+
+/** True when Firebase reports the account no longer exists or its token was revoked on deletion. */
+export function isDeletedUserAuthError(error: unknown): boolean {
+  if (error instanceof AuthError && error.firebaseCode) {
+    return DELETED_USER_FIREBASE_CODES.has(error.firebaseCode);
+  }
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = String((error as { code: unknown }).code);
+    return DELETED_USER_FIREBASE_CODES.has(code);
+  }
+  return false;
+}
 
 /** Map a Firebase SDK error to a stable app-level error code for i18n. */
 export function toAuthError(error: unknown): AuthError {
@@ -108,7 +132,7 @@ export function toAuthError(error: unknown): AuthError {
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code: unknown }).code)
       : '';
-  return new AuthError(FIREBASE_ERROR_MAP[code] ?? 'unknown', code || undefined);
+  return new AuthError(FIREBASE_ERROR_MAP[code] ?? 'unknown', code || undefined, code || undefined);
 }
 
 /**
@@ -359,6 +383,76 @@ export async function signOut(): Promise<void> {
   }
   if (googleConfigured) {
     // Lets the next Google sign-in show the account picker again.
+    await GoogleSignin.signOut().catch(() => null);
+  }
+}
+
+/**
+ * Re-authenticates the signed-in password user and returns a fresh Firebase ID token
+ * (`getIdToken(true)`). Used before sensitive operations such as account deletion (#222).
+ */
+export async function reauthenticateWithPassword(password: string): Promise<string> {
+  const user = requireAuth().currentUser;
+  if (!user || !user.email) {
+    throw new AuthError('invalid-credential');
+  }
+  try {
+    const credential = EmailAuthProvider.credential(user.email, password);
+    await reauthenticateWithCredential(user, credential);
+    return await user.getIdToken(true);
+  } catch (error) {
+    throw toAuthError(error);
+  }
+}
+
+/**
+ * Re-authenticates the signed-in Google user and returns a fresh Firebase ID token
+ * (`getIdToken(true)`), or `null` when the user cancels the Google picker (#222).
+ */
+export async function reauthenticateWithGoogle(): Promise<string | null> {
+  const user = requireAuth().currentUser;
+  if (!user) {
+    throw new AuthError('invalid-credential');
+  }
+  const google = await requestGoogleCredential();
+  if (!google) {
+    return null;
+  }
+  try {
+    await reauthenticateWithCredential(user, google.credential);
+    return await user.getIdToken(true);
+  } catch (error) {
+    throw toAuthError(error);
+  }
+}
+
+/**
+ * True when Firebase refuses to refresh the signed-in user's token because the account is gone.
+ * A password change elsewhere gives the same answer, so callers must not present it as proof.
+ */
+export async function isSignedInAccountGone(): Promise<boolean> {
+  const user = getFirebaseAuth()?.currentUser;
+  if (!user) {
+    return false;
+  }
+  try {
+    await user.getIdToken(true);
+    return false;
+  } catch (error) {
+    return isDeletedUserAuthError(error);
+  }
+}
+
+/**
+ * Best-effort local sign-out from Firebase and Google that never throws.
+ * Used after server-side account deletion so a sign-out hiccup cannot mask a completed deletion.
+ */
+export async function signOutQuietly(wasGoogleUser = false): Promise<void> {
+  const auth = getFirebaseAuth();
+  if (auth) {
+    await firebaseSignOut(auth).catch(() => null);
+  }
+  if (googleConfigured || (wasGoogleUser && isGoogleSignInConfigured())) {
     await GoogleSignin.signOut().catch(() => null);
   }
 }
