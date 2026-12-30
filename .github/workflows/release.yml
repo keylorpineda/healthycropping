@@ -29,6 +29,12 @@ jobs:
       EXPO_PUBLIC_FIREBASE_APP_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_APP_ID }}
       EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
       EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ vars.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME }}
+      # Build switches: a feature stays off unless its variable is exactly "1" (app/src/constants/features.ts).
+      EXPO_PUBLIC_FEATURE_ACCOUNTS: ${{ vars.EXPO_PUBLIC_FEATURE_ACCOUNTS }}
+      EXPO_PUBLIC_FEATURE_EXPLANATIONS: ${{ vars.EXPO_PUBLIC_FEATURE_EXPLANATIONS }}
+      EXPO_PUBLIC_FEATURE_WEATHER: ${{ vars.EXPO_PUBLIC_FEATURE_WEATHER }}
+      EXPO_PUBLIC_FEATURE_NDVI: ${{ vars.EXPO_PUBLIC_FEATURE_NDVI }}
+      EXPO_PUBLIC_FEATURE_MAP_TILES: ${{ vars.EXPO_PUBLIC_FEATURE_MAP_TILES }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
