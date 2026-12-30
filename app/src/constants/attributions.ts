@@ -236,9 +236,11 @@ export const ICON_ATTRIBUTIONS: readonly IconAttribution[] = [
 export const PHOTO_ATTRIBUTIONS: readonly PhotoAttribution[] = PHOTO_CREDITS.map((credit) => ({
   ...credit,
   modifications:
-    credit.id === 'rust-leaf'
-      ? 'Resized (longest edge 720 px) and recompressed as JPEG. The blurry example image is a resized and artificially blurred (Gaussian blur, radius 9) derivative under CC BY-SA 3.0.'
-      : 'Resized (longest edge 720 px) and recompressed as JPEG.',
+    credit.id === 'coffee'
+      ? 'Cropped, resized (longest edge 720 px) and recompressed as JPEG.'
+      : credit.id === 'rust-leaf'
+        ? 'Resized (longest edge 720 px) and recompressed as JPEG. The blurry example image is a resized and artificially blurred (Gaussian blur, radius 9) derivative under CC BY-SA 3.0.'
+        : 'Resized (longest edge 720 px) and recompressed as JPEG.',
 }));
 
 /** Pretrained third-party models bundled in the app. */
@@ -256,7 +258,7 @@ export const MODEL_ATTRIBUTIONS: readonly ModelAttribution[] = [
 
 /**
  * Six training datasets from `docs/DATASETS.md` with verified licenses, links,
- * and processing notes (all training images were resized and are not redistributed).
+ * and processing notes (all training images were resized; only two example photos ship with the app).
  */
 export const DATASET_ATTRIBUTIONS: readonly DatasetAttribution[] = [
   {
@@ -279,7 +281,7 @@ export const DATASET_ATTRIBUTIONS: readonly DatasetAttribution[] = [
     url: 'https://doi.org/10.17632/yy2k5y8mxg.1',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     modifications:
-      'Whole-leaf photos were EXIF-transposed and resized to 224x224 RGB for model training; original images are not redistributed.',
+      'Whole-leaf photos were EXIF-transposed and resized to 224x224 RGB for model training. One cropped and resized photo is shown in the app as an example; the rest are not redistributed.',
   },
   {
     id: 'dataset-cocoa-monilia',
@@ -314,7 +316,7 @@ export const DATASET_ATTRIBUTIONS: readonly DatasetAttribution[] = [
     url: 'https://doi.org/10.5281/zenodo.7670326',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     modifications:
-      'Photos were EXIF-transposed and resized to 224x224 RGB for model training; original images are not redistributed.',
+      'Photos were EXIF-transposed and resized to 224x224 RGB for model training. One resized photo is shown in the app as an example; the rest are not redistributed.',
   },
   {
     id: 'dataset-bananalsd',

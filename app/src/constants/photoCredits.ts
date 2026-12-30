@@ -13,11 +13,10 @@ export interface PhotoCredit {
 export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   {
     id: 'coffee',
-    title: 'Coffea arabica-fruit and leaves-Enchanting Floral Gardens of Kula-Maui',
-    author: 'Forest and Kim Starr',
-    license: 'CC BY 2.0',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Coffea_arabica-fruit_and_leaves-Enchanting_Floral_Gardens_of_Kula-Maui.jpg',
+    title: 'BRACOL, whole-leaf image 629',
+    author: 'Krohling, R. A., Esgario, J. G. M., & Ventura, J. A.',
+    license: 'CC BY 4.0',
+    source: 'https://doi.org/10.17632/yy2k5y8mxg.1',
   },
   {
     id: 'cacao',
@@ -28,10 +27,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     id: 'banana',
-    title: 'Banana leaf green',
-    author: 'Jon Sullivan',
-    license: 'Public domain',
-    source: 'https://commons.wikimedia.org/wiki/File:Banana_leaf_green.jpg',
+    title: 'Banana Imagery Dataset - Tanzania, image HEALTHY_398',
+    author: 'Mduma, N., & Elinisa, C.',
+    license: 'CC BY 4.0',
+    source: 'https://doi.org/10.5281/zenodo.7670326',
   },
   {
     id: 'rust-leaf',

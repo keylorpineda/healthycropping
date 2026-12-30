@@ -547,7 +547,7 @@
       "services": "Servicios de datos",
       "packages": "Bibliotecas de código abierto"
     },
-    "datasetsNote": "Las fotografías de entrenamiento se redimensionaron (224×224 RGB) para entrenar los modelos locales; las imágenes originales no se redistribuyen en la app.",
+    "datasetsNote": "Las fotografías de entrenamiento se redimensionaron (224×224 RGB) para entrenar los modelos locales; solo dos de ellas vienen en la app, como fotos de ejemplo.",
     "photosNote": "Todas las fotografías provienen de Wikimedia Commons y fueron redimensionadas (lado mayor 720 px) y recomprimidas en JPEG. El ejemplo borroso es un derivado redimensionado y desenfocado de la foto de roya del café (CC BY-SA 3.0).",
     "viewDetailsHint": "Abre el texto completo de la licencia o atribución.",
     "licenseLabel": "Licencia",

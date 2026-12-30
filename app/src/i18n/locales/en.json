@@ -547,7 +547,7 @@
       "services": "Data services",
       "packages": "Open-source libraries"
     },
-    "datasetsNote": "Training photographs were resized (224×224 RGB) to train the on-device models; original images are not redistributed in the app.",
+    "datasetsNote": "Training photographs were resized (224×224 RGB) to train the on-device models; only two of them ship with the app, as example photos.",
     "photosNote": "All photographs come from Wikimedia Commons and were resized (longest edge 720 px) and recompressed as JPEG. The blurry example is a resized and blurred derivative of the coffee leaf rust photo (CC BY-SA 3.0).",
     "viewDetailsHint": "Opens the full license or attribution text.",
     "licenseLabel": "License",
