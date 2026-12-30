@@ -8,6 +8,7 @@ import {
   type ExplanationKey,
   type ExplanationsRepository,
 } from '@/db';
+import { diag } from '@/diagnostics';
 import { useAuthStore } from '@/stores/auth';
 
 import { apiClient, ApiError, type ApiClient } from './api';
@@ -226,13 +227,45 @@ export async function loadExplanation(
   deps: LoadExplanationDeps = {},
 ): Promise<ExplanationResult> {
   const { repository = explanationsRepository, scanId } = deps;
+  const startMs = Date.now();
   let result: ExplanationResult;
   try {
     result = await cachedOrFetched(key, deps);
   } catch (error) {
     const copy = scanId ? readScanCopy(repository, scanId) : null;
     if (copy) {
+      diag.event('rag_explanation', {
+        crop: key.crop,
+        disease_class: key.disease_class,
+        severity: key.severity,
+        language: key.language,
+        scan_id: scanId ?? null,
+        success: true,
+        source: copy.source,
+        cache_hit: true,
+        covered: copy.explanation.covered,
+        declined_reason: copy.explanation.declined_reason,
+        citations_count: copy.explanation.citations.length,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
       return copy;
+    }
+    const reason = error instanceof ExplanationError ? error.reason : 'unavailable';
+    const payload = {
+      crop: key.crop,
+      disease_class: key.disease_class,
+      severity: key.severity,
+      language: key.language,
+      scan_id: scanId ?? null,
+      success: false,
+      error_type: reason,
+      offline: reason === 'offline',
+      duration_ms: Math.max(0, Date.now() - startMs),
+    };
+    if (reason === 'offline' || reason === 'signedOut' || reason === 'notConfigured') {
+      diag.warn('rag_explanation', payload);
+    } else {
+      diag.error('rag_explanation', payload);
     }
     throw error;
   }
@@ -243,6 +276,20 @@ export async function loadExplanation(
       console.error('Failed to link explanation to scan', error);
     }
   }
+  diag.event('rag_explanation', {
+    crop: key.crop,
+    disease_class: key.disease_class,
+    severity: key.severity,
+    language: key.language,
+    scan_id: scanId ?? null,
+    success: true,
+    source: result.source,
+    cache_hit: result.source !== 'network',
+    covered: result.explanation.covered,
+    declined_reason: result.explanation.declined_reason,
+    citations_count: result.explanation.citations.length,
+    duration_ms: Math.max(0, Date.now() - startMs),
+  });
   return result;
 }
 

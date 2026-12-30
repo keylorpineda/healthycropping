@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { AnalyzingOverlay } from '@/components/camera';
 import { Toast } from '@/components/ui';
-import { persistScanPhoto, scansRepository } from '@/db';
+import { persistScanPhoto, plotsRepository, scansRepository } from '@/db';
+import { diag } from '@/diagnostics';
 import { getModelVersion, runInference } from '@/ml';
 import { type InferencePrediction } from '@/ml/types';
 import { CameraScreen, ResultScreen } from '@/screens';
+import { captureScanLocation, plotContaining } from '@/services/scanLocation';
+import { overlay } from '@/theme';
 import { type SupportedCrop } from '@/version';
 
 export default function ScanScreen(): React.JSX.Element {
@@ -22,26 +25,63 @@ export default function ScanScreen(): React.JSX.Element {
   const [prediction, setPrediction] = useState<InferencePrediction | null>(null);
   const [scanId, setScanId] = useState<string | null>(null);
   const [errorVisible, setErrorVisible] = useState<boolean>(false);
+  const captureVersion = useRef(0);
 
   const handlePhotoCaptured = async (uri: string) => {
+    const version = ++captureVersion.current;
     setImageUri(uri);
     setStatus('analyzing');
+    // Started alongside inference so a GPS fix does not delay the result (#77).
+    const gpsStart = Date.now();
+    const locating = captureScanLocation();
 
     try {
       const result = await runInference(uri, crop);
+      // The user cancelled or retook while inference was running.
+      if (version !== captureVersion.current) return;
       setPrediction(result);
       setStatus('result');
 
+      // The model's answer for an unusable photo means nothing, so it never reaches history (#198).
+      if (result.qualityIssue) {
+        diag.event('scan_rejected', { crop, quality_issue: result.qualityIssue });
+        return;
+      }
+
       // Copy the photo out of the volatile camera cache before persisting the scan
       let persistentUri = uri;
+      const photoSaveStart = Date.now();
+      let photoSavedOk = true;
       try {
         persistentUri = await persistScanPhoto(uri);
       } catch (error) {
+        photoSavedOk = false;
         console.error('Failed to persist scan photo', error);
       }
+      diag.event('scan_photo_save', {
+        crop,
+        ok: photoSavedOk,
+        duration_ms: Math.max(0, Date.now() - photoSaveStart),
+      });
+
+      // Opt-in point; a scan inside exactly one boundary of this crop is filed under that plot.
+      const location = await locating;
+      const gpsDurationMs = Math.max(0, Date.now() - gpsStart);
+      const plot = location ? plotContaining(location, crop, plotsRepository.getAll()) : null;
+      diag.event('scan_gps', {
+        crop,
+        gps_fix: location !== null,
+        plot_matched: plot !== null,
+        duration_ms: gpsDurationMs,
+      });
 
       // Persist scan to SQLite offline database
+      const dbSaveStart = Date.now();
       const scan = scansRepository.create({
+        farm_id: plot?.farm_id ?? null,
+        plot_id: plot?.id ?? null,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
         crop,
         predicted_class: result.predictedClass,
         severity: result.severity,
@@ -53,17 +93,59 @@ export default function ScanScreen(): React.JSX.Element {
         explanation_json: JSON.stringify({
           probabilities: result.probabilities,
           inferenceTimeMs: result.inferenceTimeMs,
+          modelRunMs: result.modelRunMs,
         }),
       });
-      setScanId(scan.id);
+      diag.event('scan_db_save', {
+        crop,
+        scan_id: scan.id,
+        farm_id: plot?.farm_id ?? null,
+        plot_id: plot?.id ?? null,
+        duration_ms: Math.max(0, Date.now() - dbSaveStart),
+      });
+
+      const top3 = Object.entries(result.probabilities)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([label, prob]) => ({ label, prob }));
+      diag.event('scan_result', {
+        scan_id: scan.id,
+        crop,
+        predicted_class: result.predictedClass,
+        severity: result.severity,
+        confidence: result.confidence,
+        threshold: result.threshold,
+        abstained: result.isLowConfidence,
+        top3,
+        inference_ms: result.inferenceTimeMs,
+        model_run_ms: result.modelRunMs ?? null,
+        gps_fix: location !== null,
+        farm_id: plot?.farm_id ?? null,
+        plot_id: plot?.id ?? null,
+      });
+
+      // A GPS fix can finish after a retake. Keep the saved scan, but never attach
+      // its id to a newer result that is currently being shown.
+      if (version === captureVersion.current) setScanId(scan.id);
     } catch (error) {
+      diag.error('scan_pipeline_error', error, { crop });
       console.error('On-device inference failed', error);
-      setErrorVisible(true);
-      setStatus('camera');
+      if (version === captureVersion.current) {
+        setErrorVisible(true);
+        setStatus('camera');
+      }
     }
   };
 
   const handleRetake = () => {
+    if (status === 'analyzing') {
+      diag.event('scan_result_action', {
+        action: 'cancel_analyzing',
+        crop,
+        scan_id: scanId,
+      });
+    }
+    captureVersion.current += 1;
     setImageUri(null);
     setPrediction(null);
     setScanId(null);
@@ -71,6 +153,7 @@ export default function ScanScreen(): React.JSX.Element {
   };
 
   const handleDone = () => {
+    captureVersion.current += 1;
     router.back();
   };
 
@@ -95,7 +178,12 @@ export default function ScanScreen(): React.JSX.Element {
       )}
 
       {status === 'analyzing' && (
-        <AnalyzingOverlay imageUri={imageUri ?? undefined} testID="scan-analyzing-overlay" />
+        <AnalyzingOverlay
+          imageUri={imageUri ?? undefined}
+          crop={crop}
+          onCancel={handleRetake}
+          testID="scan-analyzing-overlay"
+        />
       )}
 
       {status === 'result' && prediction && imageUri && (
@@ -115,6 +203,6 @@ export default function ScanScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: overlay.cameraBackground,
   },
 });

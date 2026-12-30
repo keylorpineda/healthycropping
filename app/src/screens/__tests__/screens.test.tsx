@@ -1,14 +1,22 @@
 import React from 'react';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, StyleSheet, type AlertButton } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as SQLite from 'expo-sqlite';
 
+import { initDatabase, scansRepository } from '@/db';
 import i18n from '@/i18n';
 import * as registry from '@/ml/registry';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
 import { useSyncStore } from '@/stores/sync';
-import { ThemeProvider } from '@/theme';
+import { lightColors, ThemeProvider } from '@/theme';
 import { HomeScreen, OnboardingScreen, SettingsScreen } from '../index';
+
+interface MockSQLiteModule {
+  __mockDb: SQLite.SQLiteDatabase & { reset: () => void };
+}
+
+const mockSQLite = SQLite as unknown as MockSQLiteModule;
 
 function renderWithTheme(ui: React.ReactElement) {
   return render(<ThemeProvider>{ui}</ThemeProvider>);
@@ -16,6 +24,8 @@ function renderWithTheme(ui: React.ReactElement) {
 
 describe('Screen Suite: Onboarding, Home & Settings', () => {
   beforeEach(async () => {
+    mockSQLite.__mockDb.reset();
+    initDatabase(mockSQLite.__mockDb);
     usePreferencesStore.getState().resetPreferences();
     await i18n.changeLanguage('es');
   });
@@ -80,43 +90,72 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
   });
 
   describe('HomeScreen', () => {
-    it('renders header, crop selector chips, scan CTA, and empty state', () => {
-      const onOpenSettingsMock = jest.fn();
+    it('renders brand-only header, photographic crop selector, thumb-zone CTA, tab bar, and empty state', () => {
+      const onSelectTabMock = jest.fn();
       const onScanMock = jest.fn();
 
-      renderWithTheme(<HomeScreen onOpenSettings={onOpenSettingsMock} onScan={onScanMock} />);
+      renderWithTheme(<HomeScreen onSelectTab={onSelectTabMock} onScan={onScanMock} />);
 
+      // Brand-only header with no offline badges or tagline
       expect(screen.getByTestId('home-title')).toHaveTextContent('HealthyCropping');
-      expect(screen.getByTestId('home-tagline')).toHaveTextContent(
-        'Diagnóstico de cultivos fuera de línea',
-      );
-      expect(screen.getByTestId('home-offline-badge')).toHaveTextContent('100% Fuera de línea');
+      expect(screen.getByTestId('home-brand-badge')).toBeTruthy();
+      expect(screen.queryByTestId('home-tagline')).toBeNull();
+      expect(screen.queryByTestId('home-settings-btn')).toBeNull();
+      expect(screen.queryByTestId('home-offline-badge')).toBeNull();
+      expect(screen.queryByTestId('home-sync-pill')).toBeNull();
+      expect(screen.queryByText(/En el teléfono/i)).toBeNull();
+      expect(screen.queryByText(/Fuera de línea/i)).toBeNull();
 
-      // Settings button
-      const settingsBtn = screen.getByTestId('home-settings-btn');
-      fireEvent.press(settingsBtn);
-      expect(onOpenSettingsMock).toHaveBeenCalledTimes(1);
+      // Bottom tab bar replaces Home shortcut buttons
+      expect(screen.getByTestId('bottom-tab-bar')).toBeTruthy();
+      expect(screen.getByTestId('bottom-tab-bar-item-home').props.accessibilityState).toEqual({
+        selected: true,
+      });
+      fireEvent.press(screen.getByTestId('bottom-tab-bar-item-settings'));
+      expect(onSelectTabMock).toHaveBeenCalledWith('settings');
 
-      // Crop selector chips: Coffee is selected by default
+      // Crop selector tiles: Coffee is selected by default with check ring and plant-part sub-label
       const coffeeChip = screen.getByTestId('crop-chip-coffee');
       const cacaoChip = screen.getByTestId('crop-chip-cacao');
-      expect(coffeeChip.props.accessibilityState.selected).toBe(true);
-      expect(cacaoChip.props.accessibilityState.selected).toBe(false);
+      const bananaChip = screen.getByTestId('crop-chip-banana');
+      expect(coffeeChip.props.accessibilityRole).toBe('radio');
+      expect(coffeeChip.props.accessibilityState).toEqual({
+        selected: true,
+        checked: true,
+        disabled: false,
+      });
+      expect(cacaoChip.props.accessibilityState).toEqual({
+        selected: false,
+        checked: false,
+        disabled: false,
+      });
+      expect(screen.getByTestId('crop-chip-coffee-check')).toBeTruthy();
+      expect(screen.queryByTestId('crop-chip-cacao-check')).toBeNull();
+      expect(screen.getByTestId('crop-chip-cacao-dim')).toBeTruthy();
+      expect(coffeeChip).toHaveTextContent(/Café\s*Hoja/);
+      expect(cacaoChip).toHaveTextContent(/Cacao\s*Mazorca/);
+      expect(bananaChip).toHaveTextContent(/Banano\s*Hoja/);
 
-      // Select Cacao
+      // Primary CTA reflects selected crop in Spanish
+      const scanBtn = screen.getByTestId('home-scan-cta-btn');
+      expect(scanBtn).toHaveTextContent(/Escanear hoja de café/);
+      expect(scanBtn.props.accessibilityLabel).toBe('Escanear hoja de café');
+
+      // Select Cacao -> CTA updates & triggers scan for cacao
       fireEvent.press(cacaoChip);
       expect(cacaoChip.props.accessibilityState.selected).toBe(true);
-
-      // Scan CTA with Cacao
-      const scanBtn = screen.getByTestId('home-scan-cta-btn');
+      expect(screen.getByTestId('crop-chip-cacao-check')).toBeTruthy();
+      expect(scanBtn).toHaveTextContent(/Escanear mazorca de cacao/);
+      expect(scanBtn.props.accessibilityLabel).toBe('Escanear mazorca de cacao');
       fireEvent.press(scanBtn);
       expect(onScanMock).toHaveBeenCalledWith('cacao');
 
-      // Select Banana and scan with it
-      const bananaChip = screen.getByTestId('crop-chip-banana');
+      // Select Banana -> CTA updates & triggers scan for banana
       expect(bananaChip.props.accessibilityState.disabled).toBe(false);
       fireEvent.press(bananaChip);
       expect(bananaChip.props.accessibilityState.selected).toBe(true);
+      expect(scanBtn).toHaveTextContent(/Escanear hoja de banano/);
+      expect(scanBtn.props.accessibilityLabel).toBe('Escanear hoja de banano');
       fireEvent.press(scanBtn);
       expect(onScanMock).toHaveBeenLastCalledWith('banana');
 
@@ -129,6 +168,73 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       );
     });
 
+    it('renders recent scan rows with 60x60 thumbnails, urgency dot, and tabular percentages', () => {
+      const scan = scansRepository.create({
+        crop: 'coffee',
+        predicted_class: 'leaf_rust',
+        severity: 'actNow',
+        confidence: 0.94,
+        threshold: 0.79,
+        is_low_confidence: false,
+        model_version: 'v0.1.0-coffee',
+        local_photo_uri: 'file:///mock/rust_leaf.jpg',
+      });
+      const onOpenScanDetail = jest.fn();
+      const onOpenHistory = jest.fn();
+
+      renderWithTheme(
+        <HomeScreen onOpenScanDetail={onOpenScanDetail} onOpenHistory={onOpenHistory} />,
+      );
+
+      expect(screen.getByTestId('home-recent-scans-title')).toHaveTextContent('Recientes');
+      const row = screen.getByTestId(`home-scan-card-${scan.id}`);
+      expect(row).toHaveTextContent(/Roya del café/);
+      expect(row).toHaveTextContent(/Actuar ahora/);
+      expect(screen.getByTestId(`home-scan-thumb-${scan.id}`)).toBeTruthy();
+      expect(
+        screen.getByTestId(`home-scan-dot-${scan.id}`, { includeHiddenElements: true }),
+      ).toBeTruthy();
+
+      const pct = screen.getByTestId(`home-scan-pct-${scan.id}`);
+      expect(pct).toHaveTextContent('94%');
+      const pctStyle = StyleSheet.flatten(pct.props.style);
+      expect(pctStyle.color).toBe(lightColors.status.act.main);
+      expect(pctStyle.fontVariant).toEqual(['tabular-nums']);
+
+      fireEvent.press(row);
+      expect(onOpenScanDetail).toHaveBeenCalledWith(scan.id);
+
+      fireEvent.press(screen.getByTestId('home-view-history-btn'));
+      expect(onOpenHistory).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the recent scans again when refreshKey changes (#178)', () => {
+      const { rerender } = renderWithTheme(<HomeScreen refreshKey={1} />);
+      expect(screen.getByTestId('home-empty-state')).toBeTruthy();
+      fireEvent.press(screen.getByTestId('crop-chip-cacao'));
+
+      const scan = scansRepository.create({
+        crop: 'coffee',
+        predicted_class: 'leaf_rust',
+        severity: 'watch',
+        confidence: 0.88,
+        threshold: 0.79,
+        is_low_confidence: false,
+        model_version: 'v0.1.0-coffee',
+        local_photo_uri: 'file:///mock/rust_leaf.jpg',
+      });
+      rerender(
+        <ThemeProvider>
+          <HomeScreen refreshKey={2} />
+        </ThemeProvider>,
+      );
+
+      expect(screen.queryByTestId('home-empty-state')).toBeNull();
+      expect(screen.getByTestId(`home-scan-card-${scan.id}`)).toBeTruthy();
+      // Refreshing does not remount Home, so the chosen crop survives the scan round trip.
+      expect(screen.getByTestId('crop-chip-cacao').props.accessibilityState.selected).toBe(true);
+    });
+
     it('disables crops without a bundled model and labels them as coming soon', () => {
       const spy = jest
         .spyOn(registry, 'isCropAvailable')
@@ -137,7 +243,8 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
         renderWithTheme(<HomeScreen />);
         const bananaChip = screen.getByTestId('crop-chip-banana');
         expect(bananaChip.props.accessibilityState.disabled).toBe(true);
-        expect(bananaChip).toHaveTextContent('Banano (Próximamente)');
+        expect(bananaChip).toHaveTextContent(/Banano\s*Próximamente/);
+        expect(bananaChip.props.accessibilityLabel).toBe('Banano, Próximamente');
         fireEvent.press(bananaChip);
         expect(bananaChip.props.accessibilityState.selected).toBe(false);
       } finally {
@@ -145,11 +252,22 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       }
     });
 
-    it('displays English text when language is switched', async () => {
+    it('displays English copy and dynamic CTA labels when language is switched', async () => {
       await i18n.changeLanguage('en');
       renderWithTheme(<HomeScreen />);
 
-      expect(screen.getByTestId('home-offline-badge')).toHaveTextContent('100% Offline');
+      expect(screen.getByTestId('home-crop-selector-title')).toHaveTextContent(
+        'Which crop are you checking?',
+      );
+      expect(screen.queryByTestId('home-offline-badge')).toBeNull();
+      expect(screen.getByTestId('home-scan-cta-btn')).toHaveTextContent(/Scan coffee leaf/);
+
+      fireEvent.press(screen.getByTestId('crop-chip-cacao'));
+      expect(screen.getByTestId('home-scan-cta-btn')).toHaveTextContent(/Scan cacao pod/);
+
+      fireEvent.press(screen.getByTestId('crop-chip-banana'));
+      expect(screen.getByTestId('home-scan-cta-btn')).toHaveTextContent(/Scan banana leaf/);
+
       expect(screen.getByTestId('home-disclaimer-box')).toHaveTextContent(
         /does not replace the judgment/i,
       );
@@ -177,11 +295,26 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       expect(usePreferencesStore.getState().language).toBe('en');
       expect(i18n.language).toBe('en');
 
-      // Model and Dataset Credits displayed
-      expect(screen.getByTestId('settings-model-details')).toHaveTextContent(
-        /MobileNetV3-Large Float16/,
+      // Model, Dataset, Storage, and Photo Credits displayed in English without filler
+      expect(screen.getByTestId('settings-storage-title')).toHaveTextContent('Storage');
+      expect(screen.queryByText(/Local Storage/i)).toBeNull();
+      expect(screen.getByTestId('settings-photo-credits-title')).toHaveTextContent('Photo credits');
+      expect(screen.getByTestId('settings-photo-credits-note')).toHaveTextContent(
+        'Photo credits listed in the project repository.',
       );
-      expect(screen.getByTestId('settings-dataset-details')).toHaveTextContent(/RoCoLe.*BRACOL/);
+      expect(screen.getByTestId('settings-model-details')).toHaveTextContent(
+        /MobileNetV3-Large Float16 \(Coffee v0\.1\.0, Cacao v0\.1\.1, Banana v0\.1\.0\)/,
+      );
+      for (const dataset of [
+        /RoCoLe/,
+        /BRACOL/,
+        /CocoaMoniliaDataSet/,
+        /UNAB.*ODbL/,
+        /Banana Imagery Dataset/,
+        /BananaLSD/,
+      ]) {
+        expect(screen.getByTestId('settings-dataset-details')).toHaveTextContent(dataset);
+      }
 
       // Disclaimer present
       expect(screen.getByTestId('settings-disclaimer-box')).toHaveTextContent(
@@ -189,13 +322,23 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       );
     });
 
-    it('offers sign-in while signed out and keeps local mode', () => {
+    it('offers sign-in while signed out without local-mode filler', () => {
       useAuthStore.setState({ status: 'signedOut', user: null });
       const onSignIn = jest.fn();
       renderWithTheme(<SettingsScreen onSignIn={onSignIn} onManageAccount={jest.fn()} />);
 
       expect(screen.getByTestId('settings-account-status')).toHaveTextContent(
-        'Modo local activo (no requiere cuenta)',
+        'Sin sesión iniciada. Inicia sesión para sincronizar tus fincas y diagnósticos.',
+      );
+      expect(screen.getByTestId('settings-storage-title')).toHaveTextContent('Almacenamiento');
+      expect(screen.queryByText(/Almacenamiento local/i)).toBeNull();
+      expect(screen.queryByText(/Local Storage/i)).toBeNull();
+      expect(screen.queryByText(/Modo local activo/i)).toBeNull();
+      expect(screen.getByTestId('settings-photo-credits-title')).toHaveTextContent(
+        'Créditos de fotografía',
+      );
+      expect(screen.getByTestId('settings-photo-credits-note')).toHaveTextContent(
+        'Los créditos fotográficos figuran en el repositorio del proyecto.',
       );
       expect(screen.queryByTestId('settings-manage-account-btn')).toBeNull();
       fireEvent.press(screen.getByTestId('settings-sign-in-btn'));
@@ -209,7 +352,10 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
         });
 
       beforeEach(() => {
-        useAuthStore.setState({ status: 'signedIn', user: { uid: 'u1', email: 'ana@finca.cr' } });
+        useAuthStore.setState({
+          status: 'signedIn',
+          user: { uid: 'u1', email: 'ana@finca.cr', providers: ['password'] },
+        });
         useSyncStore.setState({
           phase: 'synced',
           pendingCount: 2,
@@ -264,7 +410,10 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
     });
 
     it('shows the signed-in email and links to account management', () => {
-      useAuthStore.setState({ status: 'signedIn', user: { uid: 'u1', email: 'ana@finca.cr' } });
+      useAuthStore.setState({
+        status: 'signedIn',
+        user: { uid: 'u1', email: 'ana@finca.cr', providers: ['password'] },
+      });
       const onManageAccount = jest.fn();
       renderWithTheme(<SettingsScreen onSignIn={jest.fn()} onManageAccount={onManageAccount} />);
 

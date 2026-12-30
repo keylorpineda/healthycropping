@@ -1,14 +1,17 @@
 import {
   attachCloudinaryPublicId,
+  type BoundaryPoint,
   type Farm,
   getPendingFarms,
   getPendingPlots,
   getPendingScans,
   markSyncResult,
+  parseBoundaryGeoJson,
   type Plot,
   type Scan,
   type SyncTable,
 } from '@/db';
+import { diag } from '@/diagnostics';
 
 import { type ApiClient, ApiError, apiClient } from './api';
 import { uploadScanPhoto, UploadError } from './cloudinary';
@@ -44,6 +47,10 @@ export interface PlotPayload {
   name: string;
   crop: string;
   area_ha: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  /** Open ring of the GeoJSON boundary (#41); Firestore cannot store nested arrays. */
+  boundary: BoundaryPoint[] | null;
 }
 
 /** One item of `POST /scans/sync`; mirrors `ScanIn` (no device-only columns). */
@@ -59,6 +66,8 @@ export interface ScanPayload {
   is_low_confidence: boolean;
   model_version: string;
   cloudinary_public_id: string | null;
+  latitude: number | null;
+  longitude: number | null;
   scanned_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -85,6 +94,9 @@ export function toPlotPayload(plot: Plot): PlotPayload {
     name: plot.name,
     crop: plot.crop,
     area_ha: plot.area_ha,
+    latitude: plot.latitude ?? null,
+    longitude: plot.longitude ?? null,
+    boundary: parseBoundaryGeoJson(plot.boundary_geojson),
   };
 }
 
@@ -108,6 +120,8 @@ export function toScanPayload(scan: Scan): ScanPayload {
     is_low_confidence: scan.is_low_confidence === 1,
     model_version: scan.model_version,
     cloudinary_public_id: scan.cloudinary_public_id,
+    latitude: scan.latitude ?? null,
+    longitude: scan.longitude ?? null,
     scanned_at: scan.scanned_at,
     updated_at: scan.updated_at,
     deleted_at: scan.deleted_at,
@@ -182,6 +196,7 @@ async function upsertRemote(
   api: ApiClient,
   collection: '/farms' | '/plots',
   payload: FarmPayload | PlotPayload,
+  onRetry?: () => void,
 ): Promise<Outcome> {
   try {
     await api.request(collection, { method: 'POST', body: payload });
@@ -193,6 +208,7 @@ async function upsertRemote(
     }
   }
   // 409: the record already exists (an earlier run or an edit after sync).
+  onRetry?.();
   try {
     await api.request(`${collection}/${payload.id}`, {
       method: 'PATCH',
@@ -231,7 +247,9 @@ export async function syncAll({
   api = apiClient,
   uploadPhoto = uploadScanPhoto,
 }: SyncDeps = {}): Promise<SyncReport> {
+  const startMs = Date.now();
   const report: SyncReport = { synced: 0, failed: 0, photosUploaded: 0 };
+  let retries = 0;
 
   const record = (table: SyncTable, id: string, outcome: Outcome, updatedAt: string) => {
     if (markSyncResult(table, id, outcome, updatedAt)) {
@@ -240,67 +258,110 @@ export async function syncAll({
   };
 
   const farms = getPendingFarms();
-  for (const farm of farms.filter((f) => !f.deleted_at)) {
-    record(
-      'farms',
-      farm.id,
-      await upsertRemote(api, '/farms', toFarmPayload(farm)),
-      farm.updated_at,
-    );
-  }
-
   const plots = getPendingPlots();
-  for (const plot of plots.filter((p) => !p.deleted_at)) {
-    record(
-      'plots',
-      plot.id,
-      await upsertRemote(api, '/plots', toPlotPayload(plot)),
-      plot.updated_at,
-    );
-  }
-
   const pendingScans = getPendingScans();
-  for (let start = 0; start < pendingScans.length; start += SCAN_BATCH_SIZE) {
-    const batch: Scan[] = [];
-    for (const pending of pendingScans.slice(start, start + SCAN_BATCH_SIZE)) {
-      const { scan, uploaded } = await ensurePhotoUploaded(pending, uploadPhoto, api);
-      report.photosUploaded += uploaded ? 1 : 0;
-      batch.push(scan);
+  const itemCount = farms.length + plots.length + pendingScans.length;
+
+  diag.event('sync_start', {
+    item_count: itemCount,
+    farms_count: farms.length,
+    plots_count: plots.length,
+    scans_count: pendingScans.length,
+  });
+
+  try {
+    for (const farm of farms.filter((f) => !f.deleted_at)) {
+      record(
+        'farms',
+        farm.id,
+        await upsertRemote(api, '/farms', toFarmPayload(farm), () => {
+          retries += 1;
+        }),
+        farm.updated_at,
+      );
     }
 
-    let results: ScanSyncResult[];
-    try {
-      const response = await api.request<{ results: ScanSyncResult[] }>('/scans/sync', {
-        method: 'POST',
-        body: { scans: batch.map(toScanPayload) },
-      });
-      results = response.results;
-    } catch (error) {
-      classify(error);
-      // A 422 for the whole batch: keep the rows pending rather than guessing which one.
-      throw new SyncInterruptedError('server');
+    for (const plot of plots.filter((p) => !p.deleted_at)) {
+      record(
+        'plots',
+        plot.id,
+        await upsertRemote(api, '/plots', toPlotPayload(plot), () => {
+          retries += 1;
+        }),
+        plot.updated_at,
+      );
     }
 
-    const sent = new Map(batch.map((scan) => [scan.id, scan]));
-    for (const result of results) {
-      const scan = sent.get(result.id);
-      if (scan) {
-        record(
-          'scans',
-          scan.id,
-          result.status === 'rejected' ? 'failed' : 'synced',
-          scan.updated_at,
-        );
+    for (let start = 0; start < pendingScans.length; start += SCAN_BATCH_SIZE) {
+      const batch: Scan[] = [];
+      for (const pending of pendingScans.slice(start, start + SCAN_BATCH_SIZE)) {
+        const { scan, uploaded } = await ensurePhotoUploaded(pending, uploadPhoto, api);
+        report.photosUploaded += uploaded ? 1 : 0;
+        batch.push(scan);
+      }
+
+      let results: ScanSyncResult[];
+      try {
+        const response = await api.request<{ results: ScanSyncResult[] }>('/scans/sync', {
+          method: 'POST',
+          body: { scans: batch.map(toScanPayload) },
+        });
+        results = response.results;
+      } catch (error) {
+        classify(error);
+        // A 422 for the whole batch: keep the rows pending rather than guessing which one.
+        throw new SyncInterruptedError('server');
+      }
+
+      const sent = new Map(batch.map((scan) => [scan.id, scan]));
+      for (const result of results) {
+        const scan = sent.get(result.id);
+        if (scan) {
+          record(
+            'scans',
+            scan.id,
+            result.status === 'rejected' ? 'failed' : 'synced',
+            scan.updated_at,
+          );
+        }
       }
     }
-  }
 
-  for (const plot of plots.filter((p) => p.deleted_at)) {
-    record('plots', plot.id, await deleteRemote(api, `/plots/${plot.id}`), plot.updated_at);
-  }
-  for (const farm of farms.filter((f) => f.deleted_at)) {
-    record('farms', farm.id, await deleteRemote(api, `/farms/${farm.id}`), farm.updated_at);
-  }
+    for (const plot of plots.filter((p) => p.deleted_at)) {
+      record('plots', plot.id, await deleteRemote(api, `/plots/${plot.id}`), plot.updated_at);
+    }
+    for (const farm of farms.filter((f) => f.deleted_at)) {
+      record('farms', farm.id, await deleteRemote(api, `/farms/${farm.id}`), farm.updated_at);
+    }
 
-  return report;
+    diag.event('sync_end', {
+      ok: true,
+      item_count: itemCount,
+      synced: report.synced,
+      failed: report.failed,
+      photos_uploaded: report.photosUploaded,
+      retries,
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
+
+    return report;
+  } catch (error) {
+    const reason = error instanceof SyncInterruptedError ? error.reason : 'unexpected';
+    const payload = {
+      ok: false,
+      reason,
+      item_count: itemCount,
+      synced: report.synced,
+      failed: report.failed,
+      photos_uploaded: report.photosUploaded,
+      retries,
+      duration_ms: Math.max(0, Date.now() - startMs),
+    };
+    if (reason === 'offline') {
+      diag.warn('sync_end', payload);
+    } else {
+      diag.error('sync_end', payload);
+    }
+    throw error;
+  }
 }

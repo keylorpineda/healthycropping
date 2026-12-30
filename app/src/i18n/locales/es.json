@@ -27,6 +27,15 @@
     "cacao": "Cacao",
     "banana": "Banano"
   },
+  "cropParts": {
+    "coffee": "Hoja",
+    "cacao": "Mazorca",
+    "banana": "Hoja"
+  },
+  "splash": {
+    "subtitle": "Salud del cultivo",
+    "accessibilityLabel": "HealthyCropping — Salud del cultivo"
+  },
   "status": {
     "healthy": "Sano",
     "watch": "Observación",
@@ -64,29 +73,53 @@
     "slide2Description": "Modelos de aprendizaje profundo ejecutados localmente con evaluación de confianza y umbrales de abstención.",
     "slide3Title": "Herramienta de apoyo al productor",
     "slide3Description": "HealthyCropping apoya sus decisiones de manejo integrado pero no reemplaza la inspección de un agrónomo certificado.",
-    "progress": "Paso {{current}} de {{total}}"
+    "progress": "Paso {{current}} de {{total}}",
+    "slide1Badge": "100% sin conexión",
+    "slide2Badge": "Inteligencia en el teléfono",
+    "slide3Badge": "Aviso fitosanitario",
+    "calibratedConfidence": "Confianza calibrada"
   },
   "home": {
-    "selectCrop": "Cultivo a diagnosticar",
+    "selectCrop": "¿Qué cultivo vas a revisar?",
     "scanAction": "Escanear cultivo",
     "scanHint": "Tome una foto clara y enfocada de la hoja",
-    "recentScans": "Diagnósticos recientes",
+    "recentScans": "Recientes",
     "noScansTitle": "Sin diagnósticos registrados",
     "noScansDescription": "Presione el botón de escaneo para evaluar el estado fitosanitario de su cultivo.",
-    "offlinePill": "100% Fuera de línea",
-    "syncPill": "Almacenamiento local",
     "cropComingSoon": "Próximamente",
-    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, confianza {{confidence}} %"
+    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, confianza {{confidence}} %",
+    "scanTitle": "Escanear {{crop}}",
+    "scanCta": {
+      "coffee": "Escanear hoja de café",
+      "cacao": "Escanear mazorca de cacao",
+      "banana": "Escanear hoja de banano"
+    },
+    "seeAllScans": "Ver todos",
+    "takePhoto": "Tomar foto",
+    "dateToday": "Hoy",
+    "dateYesterday": "Ayer"
   },
   "camera": {
     "tipsTitle": "Consejos de captura",
-    "tipsUnderstood": "Entendido, tomar foto",
+    "viewTips": "Ver consejos de foto",
+    "tipsUnderstood": "Entendido",
     "shutter": "Capturar foto",
+    "takePhoto": "Tomar foto",
     "gallery": "Elegir de galería",
+    "galleryShort": "Galería",
+    "torchOn": "Luz: On",
+    "torchOff": "Luz: Off",
+    "torchEnableLabel": "Encender linterna",
+    "torchDisableLabel": "Apagar linterna",
     "permissionTitle": "Permiso de cámara requerido",
     "permissionMessage": "HealthyCropping necesita acceso a la cámara para diagnosticar sus plantas directamente en campo.",
     "grantPermission": "Conceder permiso",
     "framingHint": "Encuadre la hoja dentro del marco guía",
+    "framingHints": {
+      "coffee": "Centra una sola hoja a 15–20 cm",
+      "cacao": "Encuadra la mazorca completa",
+      "banana": "Encuadra las manchas de la hoja"
+    },
     "analysisFailed": "No se pudo analizar la foto. Intente de nuevo."
   },
   "photoTips": {
@@ -112,20 +145,42 @@
   "analyzing": {
     "title": "Analizando cultivo...",
     "subtitle": "Ejecutando modelo de red neuronal en el dispositivo...",
-    "offline": "Procesamiento 100% local sin internet"
+    "offline": "Procesamiento 100% local sin internet",
+    "checkingLeaf": "Revisando tu hoja…",
+    "checkingPod": "Revisando tu mazorca…"
   },
   "result": {
     "title": "Resultado del diagnóstico",
+    "headerDiagnosis": "Diagnóstico",
+    "lowConfidenceHeader": "Resultado",
     "confidence": "Nivel de confianza",
+    "confidenceHigh": "Seguridad alta",
+    "confidenceMedium": "Seguridad media",
+    "confidenceLow": "Seguridad baja",
     "statusHealthy": "Cultivo sano",
     "statusWatch": "En observación",
     "statusActNow": "Acción fitosanitaria requerida",
-    "lowConfidenceTitle": "Confianza baja — repita la captura",
+    "lowConfidenceTitle": "La foto salió poco clara",
+    "lowConfidenceSubtitle": "No pudimos distinguir los síntomas con seguridad. Comparemos:",
     "lowConfidenceAdvice": "La imagen no tiene suficiente nitidez o el encuadre no permite una clasificación confiable. Tome otra foto más cerca de la hoja y con buena iluminación.",
+    "comparisonBad": "Muy lejos o movida",
+    "comparisonGood": "Cerca y enfocada",
+    "lowConfidenceSteps": {
+      "step1Title": "Acércate a 15–20 cm",
+      "step1Subtitle": "Que la hoja ocupe casi todo el cuadro",
+      "step2Title": "Busca luz natural pareja",
+      "step2Subtitle": "Haz sombra con tu cuerpo si hay sol fuerte",
+      "step3Title": "Mantén firme un segundo",
+      "step3Subtitle": "Evita mover el teléfono al disparar"
+    },
     "retake": "Tomar otra foto",
+    "retakeShort": "Repetir",
+    "backToHome": "Volver al inicio",
     "save": "Guardar en historial",
     "done": "Finalizar",
     "nextSteps": "Próximos pasos recomendados",
+    "whatToDoToday": "Qué hacer hoy",
+    "otherPossibilities": "Ver otras posibilidades",
     "probabilities": "Distribución de probabilidades",
     "adviceHealthy": "Mantenga las prácticas culturales habituales y continúe el monitoreo periódico del lote.",
     "adviceWatch": "Aumente la frecuencia de inspección y evalúe la dispersión de síntomas en plantas vecinas.",
@@ -134,31 +189,63 @@
   },
   "settings": {
     "title": "Ajustes",
+    "appearance": "Apariencia",
     "language": "Idioma",
     "theme": "Tema de visualización",
-    "themeSystem": "Automático (sistema)",
+    "themeSystem": "Sistema",
     "themeLight": "Claro",
     "themeDark": "Oscuro",
+    "storageTitle": "Almacenamiento",
+    "storageWithSize": "Modelos instalados ({{size}}) y diagnósticos guardados en tu dispositivo.",
+    "storageWithoutSize": "Modelos instalados y diagnósticos guardados en tu dispositivo.",
     "accountSection": "Cuenta y sincronización",
-    "accountPlaceholder": "Modo local activo (no requiere cuenta)",
+    "accountPlaceholder": "Sin sesión iniciada. Inicia sesión para sincronizar tus fincas y diagnósticos.",
     "about": "Acerca de HealthyCropping",
+    "aboutTitle": "Acerca de",
     "version": "Versión",
     "credits": "Créditos y licencias de datos",
+    "photoCreditsTitle": "Créditos de fotografía",
+    "photoCreditsEmpty": "Los créditos fotográficos figuran en el repositorio del proyecto.",
     "author": "Autor",
     "modelTitle": "Modelo TFLite activo",
-    "modelDetails": "MobileNetV3-Large Float16 (Café v0.1.0)",
+    "modelDetails": "MobileNetV3-Large Float16 (Café v{{coffee}}, Cacao v{{cacao}}, Banano v{{banana}})",
     "datasetsTitle": "Conjuntos de datos",
-    "datasetsDetails": "RoCoLe (CC BY 4.0) y BRACOL (CC BY-NC 4.0)",
+    "datasetsDetails": "Café: RoCoLe, Parraga-Alava et al. (CC BY 4.0); BRACOL, Krohling et al. (CC BY 4.0).\nCacao: CocoaMoniliaDataSet, Alvarado Molina et al. (CC BY 4.0); UNAB Cocoa Diseases, Heredia Gómez & Serrano (ODbL 1.0).\nBanano: Banana Imagery Dataset - Tanzania, Mduma & Elinisa (CC BY 4.0); BananaLSD, Arman et al. (CC BY 4.0).",
+    "assetsTitle": "Tipografías y recursos",
+    "assetsDetails": "Tipografías OFL: Fraunces, Bricolage Grotesque y Figtree. Imágenes de cultivos: ilustraciones del proyecto. Datos del clima: Open-Meteo (CC BY 4.0).",
+    "replayOnboarding": "Ver introducción",
     "accountSignIn": "Iniciar sesión para sincronizar",
     "accountSignedIn": "Sesión iniciada como {{email}}",
     "accountManage": "Administrar cuenta",
     "lastSynced": "Última sincronización: {{time}}",
     "neverSynced": "Aún no se ha sincronizado",
     "nothingPending": "Todo está sincronizado",
-    "syncNow": "Sincronizar ahora"
+    "syncNow": "Sincronizar ahora",
+    "scanLocation": "Ubicación de los escaneos",
+    "scanLocationDescription": "Guarda dónde se tomó cada foto para ubicar focos de enfermedad en el mapa del lote. Solo se guarda el punto, nunca la foto con sus metadatos.",
+    "scanLocationOff": "Desactivada",
+    "scanLocationOn": "Activada",
+    "scanLocationDenied": "Sin permiso de ubicación. Puede darlo en los ajustes de Android.",
+    "diagnostics": {
+      "title": "Diagnóstico",
+      "description": "Registro técnico guardado en este teléfono. No incluye fotos, nombres ni ubicaciones y solo se comparte si usted lo exporta.",
+      "record": "Registrar diagnóstico",
+      "export": "Exportar registros",
+      "delete": "Borrar registros",
+      "deleteConfirmTitle": "¿Borrar registros?",
+      "deleteBody": "Se borrarán los registros de diagnóstico guardados en este teléfono.",
+      "deleted": "Registros borrados.",
+      "result": {
+        "empty": "Todavía no hay registros para exportar.",
+        "unavailable": "Compartir no está disponible en este dispositivo.",
+        "error": "No se pudieron exportar los registros."
+      }
+    }
   },
   "history": {
-    "title": "Historial de diagnósticos",
+    "title": "Historial",
+    "records_one": "{{count}} registro",
+    "records_other": "{{count}} registros",
     "filterAll": "Todos",
     "filterCrops": "Cultivos",
     "filterSeverity": "Severidad",
@@ -181,12 +268,22 @@
     "noFarmAssigned": "Sin finca asignada",
     "assignFarm": "Asignar finca y lote",
     "modelInfo": "Modelo",
-    "inferenceTime": "Tiempo de inferencia",
+    "inferenceTime": "Tiempo del modelo en el teléfono: {{ms}} ms",
     "deleteScan": "Eliminar diagnóstico",
-    "deleteConfirm": "¿Desea eliminar este diagnóstico?"
+    "deleteConfirm": "¿Desea eliminar este diagnóstico?",
+    "inferenceTimeSplit": "Tiempo en el teléfono: {{ms}} ms (modelo: {{model}} ms)"
   },
   "farms": {
-    "title": "Fincas y Lotes",
+    "title": "Fincas",
+    "farmsTotal_one": "{{count}} finca",
+    "farmsTotal_other": "{{count}} fincas",
+    "plotsTotal_one": "{{count}} lote",
+    "plotsTotal_other": "{{count}} lotes",
+    "riskLevels": {
+      "low": "Riesgo bajo",
+      "moderate": "Riesgo moderado",
+      "high": "Riesgo alto"
+    },
     "addFarm": "Nueva finca",
     "editFarm": "Editar finca",
     "deleteFarm": "Eliminar finca",
@@ -196,8 +293,25 @@
     "addPlot": "Nuevo lote",
     "plotName": "Nombre del lote",
     "areaHa": "Área (ha)",
+    "openPlotHint": "Abre la ubicación y el riesgo climático del lote.",
+    "latitude": "Latitud",
+    "longitude": "Longitud",
+    "locationHint": "Opcional: un punto dentro del lote, en grados decimales, para el riesgo climático.",
+    "locationPair": "Ingrese latitud y longitud, o deje ambas vacías.",
+    "latitudeRange": "La latitud debe ser un número entre -90 y 90.",
+    "longitudeRange": "La longitud debe ser un número entre -180 y 180.",
     "selectCrop": "Cultivo",
-    "plotsCount": "lotes",
+    "requiredFarm": "Escriba el nombre de la finca y la región para guardar.",
+    "requiredPlot": "Escriba el nombre del lote para guardar.",
+    "placeholders": {
+      "farmName": "Ej. Finca El Cafetal",
+      "region": "Ej. Tarrazú, San José",
+      "altitude": "Ej. 1500",
+      "plotName": "Ej. Lote Las Nubes",
+      "area": "Ej. 2.5",
+      "latitude": "Ej. 9.6611",
+      "longitude": "Ej. -84.0225"
+    },
     "noFarms": "No hay fincas registradas",
     "noFarmsDescription": "Registre sus fincas y lotes para organizar los diagnósticos de campo.",
     "save": "Guardar",
@@ -236,10 +350,17 @@
       "too-many-requests": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
       "network": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
       "not-configured": "Las cuentas no están configuradas en esta versión de la app.",
-      "unknown": "Algo salió mal. Inténtalo de nuevo."
+      "unknown": "Algo salió mal. Inténtalo de nuevo.",
+      "account-exists": "Ese correo ya tiene una cuenta con contraseña. Entre con su contraseña y Google quedará vinculado.",
+      "google-in-use": "Esa cuenta de Google ya pertenece a otro usuario.",
+      "play-services": "Google Play Services no está disponible o necesita actualizarse.",
+      "in-progress": "Ya hay un inicio de sesión en curso."
     },
     "signOutConfirmTitle": "¿Cerrar sesión?",
-    "signOutConfirmBody": "Tus fincas y diagnósticos se quedan en este teléfono. Los cambios pendientes se sincronizarán cuando vuelvas a iniciar sesión."
+    "signOutConfirmBody": "Tus fincas y diagnósticos se quedan en este teléfono. Los cambios pendientes se sincronizarán cuando vuelvas a iniciar sesión.",
+    "continueWithGoogle": "Continuar con Google",
+    "linkGoogle": "Vincular cuenta de Google",
+    "googleLinked": "Cuenta de Google vinculada. Puede entrar con Google o con su contraseña."
   },
   "sync": {
     "ready": "Cuenta conectada",
@@ -279,5 +400,125 @@
       "es": "español",
       "en": "inglés"
     }
+  },
+  "plotDetail": {
+    "title": "Lote",
+    "notFound": "Lote no encontrado",
+    "notFoundDescription": "Puede haber sido eliminado.",
+    "location": "Ubicación: {{latitude}}, {{longitude}}",
+    "noLocation": "Sin ubicación registrada.",
+    "setLocation": "Agregar ubicación",
+    "editLocation": "Cambiar ubicación"
+  },
+  "plotMap": {
+    "title": "Mapa del lote",
+    "hint": "Toque el mapa para marcar cada esquina del lote.",
+    "area": "Área dibujada: {{area}} ha",
+    "points_one": "{{count}} punto",
+    "points_other": "{{count}} puntos",
+    "undo": "Deshacer",
+    "clear": "Borrar",
+    "remove": "Quitar el límite",
+    "draw": "Dibujar el límite",
+    "edit": "Editar el límite",
+    "noBoundary": "Este lote no tiene límite ni ubicación en el mapa.",
+    "mapLabel_one": "Mapa del lote con {{count}} punto marcado",
+    "mapLabel_other": "Mapa del lote con {{count}} puntos marcados",
+    "previewLabel": "Mapa con el límite del lote",
+    "pointLabel": "Mapa centrado en la ubicación del lote",
+    "errors": {
+      "tooFewPoints": "Marque al menos 3 puntos distintos.",
+      "tooManyPoints": "Use como máximo 100 puntos.",
+      "outOfRange": "Hay un punto fuera del rango de coordenadas válido."
+    }
+  },
+  "hotspots": {
+    "allCrops": "Todos los cultivos",
+    "allDiseases": "Todas",
+    "ranges": {
+      "30d": "30 días",
+      "90d": "90 días",
+      "365d": "1 año",
+      "all": "Todo"
+    }
+  },
+  "weather": {
+    "title": "Riesgo de enfermedades por el clima",
+    "loading": "Cargando el riesgo climático",
+    "levels": {
+      "low": "Bajo",
+      "moderate": "Moderado",
+      "high": "Alto"
+    },
+    "notEvaluated": "Sin evaluar",
+    "recentDays": "Últimos {{days}} días: {{count}} con clima favorable a la enfermedad.",
+    "upcomingDays": "Próximos {{days}} días: {{count}} con clima favorable a la enfermedad.",
+    "insufficientEvidence": "Todavía no hay umbrales climáticos verificados para estimar este riesgo.",
+    "sources": "Fuentes",
+    "provisional": "Algunos umbrales son provisionales y esperan revisión de un agrónomo.",
+    "disclaimer": "Estimación con datos del clima y umbrales publicados; no es un diagnóstico. Revise el lote y consulte a un agrónomo antes de aplicar agroquímicos.",
+    "stale": "Open-Meteo no respondió; se muestran los últimos datos disponibles.",
+    "updatedAt": "Actualizado: {{date}}",
+    "savedAt": "Guardado en este teléfono: {{date}}",
+    "refresh": "Actualizar",
+    "attribution": "Datos del clima de Open-Meteo.com ({{license}})",
+    "attributionHint": "Abre el sitio de Open-Meteo.",
+    "banner": "Riesgo {{level}} de {{disease}} en {{plot}}",
+    "bannerLevels": {
+      "moderate": "moderado",
+      "high": "alto"
+    },
+    "bannerMore": "{{count}} alerta(s) más en sus lotes.",
+    "bannerNote": "Estimación por el clima, no un diagnóstico.",
+    "bannerHint": "Abre el detalle del lote.",
+    "errors": {
+      "noLocation": "Agregue la ubicación del lote para estimar el riesgo por el clima.",
+      "notConfigured": "El riesgo climático no está disponible en esta versión de la app.",
+      "signedOut": "Inicie sesión para ver el riesgo climático del lote.",
+      "notSynced": "El lote aún no se ha sincronizado. Conéctese y vuelva a intentarlo.",
+      "offline": "Sin conexión. Conéctese para cargar el riesgo; después quedará guardado en este teléfono.",
+      "rateLimited": "Alcanzó el límite de consultas por hora. Intente más tarde.",
+      "unavailable": "El riesgo climático no está disponible ahora. Intente más tarde."
+    }
+  },
+  "ndvi": {
+    "title": "Vigor satelital (NDVI)",
+    "loading": "Cargando el NDVI del lote",
+    "latest": "{{month}}: NDVI {{value}}",
+    "levels": {
+      "low": "Vigor bajo",
+      "moderate": "Vigor medio",
+      "high": "Vigor alto"
+    },
+    "trends": {
+      "below": "Por debajo de lo usual",
+      "normal": "Como de costumbre",
+      "above": "Por encima de lo usual"
+    },
+    "noClearMonth": "Ningún mes reciente tuvo imágenes despejadas sobre este lote.",
+    "monthValue": "{{month}}: NDVI {{value}}",
+    "monthStatus": {
+      "cloudy": "{{month}}: nublado, sin dato",
+      "noData": "{{month}}: sin imágenes"
+    },
+    "chartLabel": "NDVI de los últimos 12 meses. {{months}}",
+    "legend": "Barras: NDVI mensual de 0 a 1. Línea punteada: mes nublado o sin imágenes.",
+    "disclaimer": "El NDVI de Sentinel-2 (10 m) resume el verdor del dosel; la sombra de árboles y las malezas también cuentan. Úselo como señal para revisar el lote, no como diagnóstico.",
+    "errors": {
+      "noLocation": "Agregue la ubicación o dibuje el límite del lote para ver el NDVI.",
+      "notConfigured": "La app no tiene configurado el servidor.",
+      "serverNotConfigured": "El servidor todavía no tiene activado el NDVI satelital.",
+      "signedOut": "Inicie sesión para consultar el NDVI.",
+      "notSynced": "El lote aún no se ha sincronizado. Sincronice y vuelva a intentar.",
+      "offline": "Sin conexión y sin datos guardados de este lote.",
+      "rateLimited": "Demasiadas consultas. Intente de nuevo más tarde.",
+      "quotaExceeded": "Se agotó la cuota diaria de satélite. Intente mañana.",
+      "unavailable": "El NDVI no está disponible en este momento."
+    }
+  },
+  "errorBoundary": {
+    "title": "Algo salió mal",
+    "description": "Ocurrió un error inesperado en esta pantalla. Sus datos guardados siguen seguros en el teléfono.",
+    "retry": "Intentar de nuevo"
   }
 }

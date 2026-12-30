@@ -1,9 +1,45 @@
 # Guía Paso a Paso de Configuración de Servicios y Herramientas (`HealthyCropping`)
 
-Esta guía explica desde cero, paso a paso y con los nombres exactos de cada menú, cómo instalar las herramientas locales y configurar todos los servicios gratuitos necesarios para desarrollar, entrenar, desplegar y compilar **HealthyCropping** (`com.keylorpineda.healthycroppingping`).
+Esta guía explica desde cero, paso a paso y con los nombres exactos de cada menú, cómo instalar las herramientas locales y configurar todos los servicios gratuitos necesarios para desarrollar, entrenar, desplegar y compilar **HealthyCropping** (`com.keylorpineda.healthycropping`).
 
 > [!CAUTION]
 > **Regla de oro de seguridad**: Nunca subas a Git archivos `.env`, `service-account.json`, `google-services.json`, `kaggle.json` ni llaves de firma (`.jks` / `.keystore`). Todos están ignorados en `.gitignore`.
+
+---
+
+## Ruta Rápida: Claves para el Release (en orden)
+
+Para publicar el APK no necesitas ningún archivo `.env`: las claves de la API van en Render y las de la app en GitHub. Los `.env` solo sirven para probar en tu PC y usan los mismos nombres.
+
+1. **Firebase** (sección 2): activa correo y Google, crea Firestore y registra **dos** apps, *Web* y *Android*.
+2. **Gemini** (sección 3) y **Cloudinary** (sección 7): crea las claves.
+3. **Render** (sección 8): crea la API y pega la tabla de abajo.
+4. **GitHub** (sección 10.7): crea las variables con la URL de Render y lanza el flujo *Release*.
+
+**En Render** (`api/.env` en tu PC). Son privadas:
+
+| Nombre | De dónde sale |
+| :--- | :--- |
+| `FIREBASE_PROJECT_ID` | `projectId` del `firebaseConfig` (2.4) |
+| *Secret File* `service-account.json` | Archivo descargado en 2.5 |
+| `GEMINI_API_KEY` | Google AI Studio (3) |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Panel de Cloudinary (7) |
+| `CORS_ORIGINS` | `http://localhost:8081` (la app Android no lo usa) |
+| `EARTHENGINE_PROJECT` | Opcional, para NDVI (4); vacío lo desactiva |
+
+**En GitHub, como *Variables*** (`app/.env` en tu PC). Son públicas, quedan dentro del APK:
+
+| Nombre | De dónde sale |
+| :--- | :--- |
+| `EXPO_PUBLIC_API_URL` | URL de Render, sin `/health` |
+| `EXPO_PUBLIC_FIREBASE_API_KEY` | `apiKey` (2.4) |
+| `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `EXPO_PUBLIC_FIREBASE_PROJECT_ID` | `projectId` |
+| `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` | `storageBucket` (opcional) |
+| `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` (opcional) |
+| `EXPO_PUBLIC_FIREBASE_APP_ID` | `appId` |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | *Web client ID* del proveedor Google (2.2.1) |
 
 ---
 
@@ -19,14 +55,13 @@ Copy-Item app/.env.example app/.env
 | :--- | :--- | :--- | :--- |
 | **Firebase Admin** | `FIREBASE_PROJECT_ID` | `api/.env` | ID del proyecto en Firebase (ej. `healthycropping-cr`) |
 | **Firebase Admin** | `GOOGLE_APPLICATION_CREDENTIALS` | `api/.env` | Ruta local al JSON de cuenta de servicio (`./service-account.json`) |
-| **Firebase Android** | `google-services.json` | `app/google-services.json` | Archivo de configuración Android descargado de Firebase |
 | **Firebase Auth (App)** | `EXPO_PUBLIC_FIREBASE_API_KEY` (y demás `EXPO_PUBLIC_FIREBASE_*`) | `app/.env` | Credenciales públicas del cliente Firebase para iniciar sesión |
+| **Google Sign-In (App)** | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | `app/.env` | ID de cliente OAuth *Web* del proyecto Firebase; vacío oculta el botón de Google |
 | **Google AI Studio** | `GEMINI_API_KEY` | `api/.env` | Clave de API de Gemini (nivel gratuito) |
-| **Google AI Studio** | `GEMINI_MODEL` | `api/.env` | Modelo Flash gratuito (ej. `gemini-2.5-flash`) |
+| **Google AI Studio** | `GEMINI_MODEL` | `api/.env` | Modelo Flash gratuito (ej. `gemini-3.5-flash-lite`) |
 | **Cloudinary** | `CLOUDINARY_CLOUD_NAME` | `api/.env` | Nombre de tu nube en Cloudinary |
 | **Cloudinary** | `CLOUDINARY_API_KEY` | `api/.env` | API Key de Cloudinary |
 | **Cloudinary** | `CLOUDINARY_API_SECRET` | `api/.env` | API Secret de Cloudinary (**solo en `api/.env`**, nunca en `app/.env`) |
-| **Cloudinary (App)** | `EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME` | `app/.env` | Mismo `Cloud Name` público para subir fotos firmadas |
 | **Backend URL (App)** | `EXPO_PUBLIC_API_URL` | `app/.env` | URL de tu API (`http://10.0.2.2:8000` en emulador, IP LAN en teléfono, o URL `https://...onrender.com` en producción) |
 | **Kaggle** | `kaggle.json` | `~/.kaggle/kaggle.json` | Token para descargar datasets desde Kaggle (`ml/`) |
 
@@ -102,6 +137,18 @@ Usaremos el plan **Spark (Gratuito)** de Firebase.
 4. En la lista de proveedores nativos, haz clic en **Email/Password** (Correo electrónico/contraseña).
 5. Activa el primer interruptor **Enable** (Habilitar) — deja desactivado *Email link (passwordless sign-in)* — y haz clic en **Save** (Guardar).
 
+### 2.2.1 Activar Inicio de Sesión con Google (`v1.1`, `#40` y `#80`)
+La app usa el inicio de sesión nativo de Google en Android y entrega el token a Firebase Auth. No hace falta configurar nada en `api/`: el backend verifica el token de Firebase igual que con correo y contraseña.
+
+1. En **Authentication** -> **Sign-in method**, haz clic en **Add new provider** -> **Google**, actívalo, elige el correo de soporte del proyecto y guarda.
+2. Abre de nuevo el proveedor **Google** y despliega **Web SDK configuration**. Copia el **Web client ID** (termina en `.apps.googleusercontent.com`) y pégalo en `app/.env` como `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Es un identificador público, no un secreto.
+3. Registra las huellas **SHA-1** de las llaves con que se firma el APK en **Project settings** -> **Your apps** -> app Android `com.keylorpineda.healthycropping` -> **Add fingerprint**. Sin la huella correcta, Google responde con `DEVELOPER_ERROR`.
+   - APK de Release construido por GitHub: `82:0D:D3:A0:0B:A0:A5:CC:C7:F0:A5:32:6E:06:D8:CE:79:F6:93:C7`. Es pública; el paso *Verify APK signature* del flujo la imprime en su registro.
+   - Llave de depuración (emulador y `expo run:android`): `keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android -keypass android` desde `app/` después de `expo prebuild`.
+   - Llave de release (sección 10.5): `keytool -list -v -keystore upload-keystore.jks -alias <tu-alias>`.
+4. Deja la opción por defecto de **Settings** -> **User account linking**: *Link accounts that use the same email*. Así, si un agricultor ya tenía cuenta con correo y contraseña y entra con Google con el mismo correo, la app le pide su contraseña una vez y vincula Google a la **misma** cuenta (mismo `uid`), por lo que conserva sus fincas, lotes y escaneos. También puede vincular Google desde **Cuenta** -> **Vincular cuenta de Google**.
+5. El teléfono o emulador necesita Google Play Services (las imágenes del emulador "Google APIs" o "Google Play" lo incluyen).
+
 ### 2.3 Crear Cloud Firestore y Desplegar Reglas de Seguridad
 > [!IMPORTANT]
 > La aplicación Android **nunca** se conecta directamente a Firestore; todo pasa por nuestra API en FastAPI usando el SDK de administrador. Por eso las reglas de cliente deben bloquear todo acceso directo.
@@ -125,27 +172,27 @@ Usaremos el plan **Spark (Gratuito)** de Firebase.
 7. Haz clic en el botón **Publish** (Publicar).
 8. *(Opcional desde terminal)* También puedes desplegar el archivo `firestore.rules` del repositorio usando Firebase CLI (`npx firebase-tools deploy --only firestore:rules`).
 
-### 2.4 Registrar la Aplicación Android y Obtener `google-services.json`
-1. En la página principal del proyecto en Firebase (**Project Overview**), haz clic en el ícono de **Android** (el robot verde) para agregar una app.
-2. Completa los campos:
-   - **Android package name**: escribe exactamente `com.keylorpineda.healthycroppingping`
-   - **App nickname (opcional)**: `HealthyCropping Android`
-   - **Debug signing certificate SHA-1 (opcional en MVP, requerido en v1.1 para Google Sign-In)**: puedes dejarlo en blanco por ahora.
-3. Haz clic en **Register app**.
-4. Haz clic en **Download google-services.json** y guarda el archivo en `app/google-services.json` (no se subirá a Git).
-5. Haz clic en **Next** -> **Next** -> **Continue to console**.
-6. Para rellenar las variables `EXPO_PUBLIC_FIREBASE_*` en `app/.env`:
-   - Haz clic en el ícono de engranaje (**⚙️ Project settings** / Configuración del proyecto) arriba a la izquierda.
-   - En la pestaña **General**, baja a la sección **Your apps**.
-   - Si también deseas las llaves JS para el SDK web/React Native, haz clic en **Add app** -> ícono **Web (`</>`)**, ponle `HealthyCropping Client`, haz clic en **Register app**, y copia los valores del objeto `firebaseConfig` a `app/.env`:
-     ```env
-     EXPO_PUBLIC_FIREBASE_API_KEY=AIzaSy...
-     EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=healthycropping-cr.firebaseapp.com
-     EXPO_PUBLIC_FIREBASE_PROJECT_ID=healthycropping-cr
-     EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=healthycropping-cr.firebasestorage.app
-     EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=1234567890
-     EXPO_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
-     ```
+### 2.4 Registrar las Dos Apps: Web y Android
+**¿Por qué una app *Web* si HealthyCropping es Android?** No se crea ninguna página web. La app inicia sesión con la librería JavaScript de Firebase (`firebase/auth`), y Firebase entrega la configuración de esa librería bajo el nombre *Web*. La app *Android* se registra aparte solo para que Google Sign-In reconozca el APK por su firma.
+
+**App Web (valores `EXPO_PUBLIC_FIREBASE_*`)**
+1. Abre el engranaje (**⚙️ Project settings**) -> pestaña **General** -> sección **Your apps** -> **Add app** -> ícono **Web (`</>`)**.
+2. Ponle `HealthyCropping Client`, deja sin marcar *Firebase Hosting* y haz clic en **Register app**.
+3. Copia los valores del objeto `firebaseConfig`:
+   ```env
+   EXPO_PUBLIC_FIREBASE_API_KEY=AIzaSy...
+   EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=healthycropping-cr.firebaseapp.com
+   EXPO_PUBLIC_FIREBASE_PROJECT_ID=healthycropping-cr
+   EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=healthycropping-cr.firebasestorage.app
+   EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=1234567890
+   EXPO_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
+   ```
+
+**App Android (solo para Google Sign-In)**
+1. En **Your apps** -> **Add app** -> ícono **Android**.
+2. **Android package name**: exactamente `com.keylorpineda.healthycropping`.
+3. **SHA-1**: la de la llave de release (sección 2.2.1, paso 3).
+4. Haz clic en **Register app** y omite los pasos restantes. No hace falta descargar `google-services.json`: la app no lo lee.
 
 ### 2.5 Generar la Cuenta de Servicio (Service Account) para `api/`
 1. En Firebase Console, haz clic en el ícono de engranaje (**⚙️ Project settings**) -> pestaña **Service accounts** (Cuentas de servicio).
@@ -181,11 +228,11 @@ Usaremos el nivel gratuito (**Free of charge tier**) de Google AI Studio para la
 5. Abre `api/.env` y pega:
    ```env
    GEMINI_API_KEY=AIzaSyTuClaveDeGeminiAqui
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ```
 6. **Cómo verificar que funciona**:
    ```powershell
-   curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=TU_GEMINI_API_KEY" -H "Content-Type: application/json" -X POST -d "{\"contents\":[{\"parts\":[{\"text\":\"Responde solo OK\"}]}]}"
+   curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=TU_GEMINI_API_KEY" -H "Content-Type: application/json" -X POST -d "{\"contents\":[{\"parts\":[{\"text\":\"Responde solo OK\"}]}]}"
    ```
    Debe devolver un JSON con el texto `"OK"`.
 
@@ -202,8 +249,18 @@ Para el cálculo mensual de NDVI con Sentinel-2 en la versión `v1.2`, utilizamo
 4. En *Project type*, selecciona **Community / Open Source / Education / Research** y haz clic en **Next**.
 5. Elige tu proyecto de Google Cloud (`healthycropping-cr`), acepta los términos y completa el registro.
 6. En [Google Cloud Console -> IAM & Admin -> Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts), otorga a tu cuenta de servicio el rol **Earth Engine Resource Viewer** (`roles/earthengine.viewer`) cuando comience la fase `v1.2`.
-7. **Cómo verificar que funciona**:
-   Abre [https://code.earthengine.google.com/](https://code.earthengine.google.com/); si carga el editor de código sin errores de permisos en tu proyecto, el registro está activo.
+7. En **APIs & Services** -> **Library**, busca **Google Earth Engine API** y haz clic en **Enable** (Habilitar) en el mismo proyecto.
+8. Otorga además a la cuenta de servicio el rol **Service Usage Consumer** (`roles/serviceusage.serviceUsageConsumer`), necesario para que las llamadas se cobren a la cuota del proyecto.
+9. Configura el backend (`api/.env` en local, *Environment* en Render):
+   ```env
+   EARTHENGINE_PROJECT=healthycropping-cr
+   # Opcional: otra cuenta de servicio solo para Earth Engine.
+   # Si se deja vacío se usa GOOGLE_APPLICATION_CREDENTIALS (la misma de Firebase).
+   EARTHENGINE_CREDENTIALS=
+   ```
+   Sin `EARTHENGINE_PROJECT`, `GET /plots/{id}/ndvi` responde `503 ndvi_not_configured` y el resto de la API funciona igual.
+10. **Cómo verificar que funciona**:
+   Abre [https://code.earthengine.google.com/](https://code.earthengine.google.com/); si carga el editor de código sin errores de permisos en tu proyecto, el registro está activo. Con la API en marcha y un lote con límite o ubicación sincronizado, `GET /plots/{id}/ndvi` debe devolver 12 meses con `status` `ok`, `cloudy` o `no_data`.
 
 ---
 
@@ -265,10 +322,7 @@ La API genera parámetros firmados para que la app suba fotos redimensionadas (`
    CLOUDINARY_API_KEY=123456789012345
    CLOUDINARY_API_SECRET=tu_api_secret_privado
    ```
-4. En `app/.env`, pega **únicamente** el nombre público de la nube:
-   ```env
-   EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME=tu_cloud_name
-   ```
+4. La app no necesita ninguna variable de Cloudinary: la API le envía el nombre de la nube junto con cada firma.
 5. **Cómo verificar que funciona**:
    ```powershell
    curl -u "TU_API_KEY:TU_API_SECRET" "https://api.cloudinary.com/v1_1/TU_CLOUD_NAME/ping"
@@ -316,13 +370,13 @@ Las siguientes variables marcadas como `sync: false` en `render.yaml` deben comp
 - `CLOUDINARY_API_KEY`: clave de API de Cloudinary.
 - `CLOUDINARY_API_SECRET`: clave secreta de Cloudinary.
 - `GEMINI_API_KEY`: clave de API de Gemini (sección 3). Sin ella, `POST /explanations` responde `503`.
-- `GEMINI_MODEL`: modelo de Gemini (ej. `gemini-2.5-flash`).
+- `GEMINI_MODEL`: modelo de Gemini (ej. `gemini-3.5-flash-lite`).
 
 Las variables `ENV=production` y `PYTHON_VERSION=3.12.7` se aplican automáticamente desde el Blueprint.
 
 ### 8.4 Configuración de la URL de Producción en la App
 1. Una vez completado el despliegue en Render, copia la URL pública generada (ej. `https://healthycropping-api.onrender.com`).
-2. Configúrala en `app/.env`:
+2. Configúrala como variable de GitHub para el APK de Release (sección 10.7) y, si pruebas en tu PC, en `app/.env`:
    ```env
    EXPO_PUBLIC_API_URL=https://healthycropping-api.onrender.com
    ```
@@ -334,7 +388,7 @@ curl https://healthycropping-api.onrender.com/health
 ```
 Debe devolver código HTTP `200` y el JSON:
 ```json
-{"status":"ok","version":"0.1.0"}
+{"status":"ok","version":"<versión desplegada>"}
 ```
 
 ---
@@ -371,7 +425,7 @@ Debido a que **HealthyCropping** ejecuta modelos nativos TensorFlow Lite en C++/
    Debe aparecer el número de serie de tu teléfono seguido de la palabra `device`.
 
 ### 10.2 Opción A: Compilar e Instalar Localmente (Desarrollo con USB)
-1. Asegúrate de tener instalado Android Studio (con Android SDK 34/35 y JDK 17) y `app/google-services.json` en su lugar.
+1. Asegúrate de tener instalado Android Studio (con Android SDK 34/35 y JDK 17).
 2. Desde la raíz del repositorio:
    ```powershell
    pnpm install
@@ -395,12 +449,12 @@ Debido a que **HealthyCropping** ejecuta modelos nativos TensorFlow Lite en C++/
 
 ### 10.4 Cómo Instalar el APK Descargado (desde EAS o GitHub Releases)
 - **Desde el teléfono**:
-  1. Abre la página de [GitHub Releases de `keylorpineda/healthycrop`](https://github.com/keylorpineda/healthycrop/releases) en el navegador del teléfono.
-  2. Descarga el archivo `healthycropping-vX.Y.Z.apk`.
+  1. Abre la página de [GitHub Releases de `keylorpineda/healthycropping`](https://github.com/keylorpineda/healthycropping/releases) en el navegador del teléfono.
+  2. Descarga `healthycropping-vX.Y.Z-arm64-v8a.apk` (la mayoría de teléfonos desde 2019). Si Android dice que la app no es compatible, descarga `healthycropping-vX.Y.Z-armeabi-v7a.apk` (teléfonos de 32 bits o Android Go). Ambos requieren Android 7.0 o superior y pesan menos de 80 MB.
   3. Al abrirlo, si Android solicita permiso, activa **Permitir desde esta fuente** (*Install unknown apps*) y pulsa **Instalar**.
 - **Desde la computadora por USB (`adb`)**:
   ```powershell
-  adb install -r healthycropping-v1.0.0.apk
+  adb install -r healthycropping-v1.0.0-arm64-v8a.apk
   ```
   - **Cómo verificar que funciona**: Pon tu teléfono en **Modo Avión**, abre **HealthyCropping**, completa las 3 pantallas de introducción con el aviso agronómico, selecciona **Café**, y realiza un escaneo sin conexión.
 
@@ -430,6 +484,27 @@ El flujo `.github/workflows/release.yml` firma el APK con tu *upload keystore* p
    keytool -list -v -keystore healthycropping-upload.jks -alias healthycropping-upload
    ```
 
-Si los *secrets* no existen, el flujo usa la llave de depuración (*debug*), avisa con una advertencia y nombra el archivo `healthycropping-vX.Y.Z-debug-signed.apk`. Ese APK sirve para pruebas, pero no para publicar `v1.0.0`.
+Si los *secrets* no existen, el flujo usa la llave de depuración (*debug*), avisa con una advertencia y nombra los archivos `healthycropping-vX.Y.Z-<abi>-debug-signed.apk`. Ese APK sirve para pruebas, pero no para publicar `v1.0.0`.
 
-**`versionCode`**: el plugin `app/plugins/withReleaseSigning.js` lo calcula a partir de la versión (`0.5.0` -> `500`, `1.0.0` -> `10000`), así cada APK nuevo se puede instalar encima del anterior sin desinstalar.
+**`versionCode`**: el plugin `app/plugins/withReleaseSigning.js` lo calcula a partir de la versión (`1.0.0` -> `100000`; el último dígito es la arquitectura: `100001` para `armeabi-v7a` y `100002` para `arm64-v8a`), así cada APK nuevo se puede instalar encima del anterior sin desinstalar.
+
+### 10.6 Modelos TFLite para el APK de Release
+Los pesos (`*.tflite`) **nunca** se suben a Git. El flujo `release.yml` los descarga de un *pre-release* de GitHub cuyo tag está en la variable `MODELS_RELEASE_TAG` del propio flujo (hoy `models-v0.1.0`), los coloca en `ml/models/<cultivo>/` y el plugin `app/plugins/withTfliteModels.js` verifica el SHA-256 de cada uno contra su `registry.json`. Si falta un modelo o el hash no coincide, el build falla en vez de publicar un APK que no puede diagnosticar.
+
+1. Reúne los tres archivos con los nombres exactos de `model_file` en `app/src/ml/models/<cultivo>/registry.json` (`coffee_v0.1.0_fp16.tflite`, `cacao_v0.1.1_fp16.tflite` y `banana_v0.1.0_fp16.tflite`). El de café ya está publicado como *asset* del release `v0.2.0` con el mismo hash: `gh release download v0.2.0 --pattern "*.tflite"`.
+2. Comprueba cada hash antes de subirlo (debe coincidir con `model_sha256`):
+   ```powershell
+   Get-FileHash -Algorithm SHA256 cacao_v0.1.1_fp16.tflite
+   ```
+3. Crea el *pre-release* y sube los tres archivos (el tag no empieza con `v`, así que no dispara el flujo de release):
+   ```powershell
+   gh release create models-v0.1.0 coffee_v0.1.0_fp16.tflite cacao_v0.1.1_fp16.tflite banana_v0.1.0_fp16.tflite --prerelease --title "Model weights v0.1.0" --notes "TFLite float16 weights used by release builds. SHA-256 values are in each registry.json."
+   ```
+4. Cuando entrenes modelos nuevos: crea otro *pre-release* (por ejemplo `models-v0.2.0`), actualiza los `registry.json` y cambia `MODELS_RELEASE_TAG` en `.github/workflows/release.yml` en el mismo PR.
+
+### 10.7 Configuración pública en el APK de Release
+El APK que construye `release.yml` solo trae sesión, sincronización, subida de fotos y explicaciones con fuentes si el flujo recibe los valores públicos de `app/.env.example`. Ninguno es secreto (quedan dentro del APK), así que van como **variables** y no como *secrets*:
+
+1. En GitHub abre **Settings > Secrets and variables > Actions > Variables > New repository variable**.
+2. Crea una variable por cada nombre, con el mismo valor que usas en `app/.env`: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_FIREBASE_API_KEY`, `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, `EXPO_PUBLIC_FIREBASE_PROJECT_ID`, `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET`, `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `EXPO_PUBLIC_FIREBASE_APP_ID`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+3. Lanza el flujo a mano (**Actions > Release > Run workflow**). Si `EXPO_PUBLIC_API_URL` está vacía, el resumen del job y una advertencia lo dicen y el APK sale con esas funciones apagadas.

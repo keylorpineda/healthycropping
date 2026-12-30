@@ -1,5 +1,6 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 
+import { diag } from '@/diagnostics';
 import { type ApiClient, ApiError, apiClient } from './api';
 
 /**
@@ -113,31 +114,63 @@ export async function uploadScanPhoto(
   localUri: string,
   { api = apiClient, fetchImpl = fetch }: UploadDeps = {},
 ): Promise<string> {
-  const signature = await requestSignature(api, scanId);
-  const fileUri = await prepareUploadPhoto(localUri);
-
-  const form = new FormData();
-  // React Native's FormData accepts `{ uri, name, type }` file parts.
-  form.append('file', { uri: fileUri, name: `${scanId}.jpg`, type: 'image/jpeg' } as never);
-  form.append('api_key', signature.api_key);
-  form.append('timestamp', String(signature.timestamp));
-  form.append('signature', signature.signature);
-  form.append('folder', signature.folder);
-  form.append('public_id', signature.public_id);
-  form.append('transformation', signature.transformation);
-
-  let response: Response;
+  const startMs = Date.now();
   try {
-    response = await fetchImpl(signature.upload_url, { method: 'POST', body: form });
-  } catch {
-    throw new UploadError('network');
+    const signature = await requestSignature(api, scanId);
+    const fileUri = await prepareUploadPhoto(localUri);
+
+    const form = new FormData();
+    // React Native's FormData accepts `{ uri, name, type }` file parts.
+    form.append('file', { uri: fileUri, name: `${scanId}.jpg`, type: 'image/jpeg' } as never);
+    form.append('api_key', signature.api_key);
+    form.append('timestamp', String(signature.timestamp));
+    form.append('signature', signature.signature);
+    form.append('folder', signature.folder);
+    form.append('public_id', signature.public_id);
+    form.append('transformation', signature.transformation);
+
+    let response: Response;
+    try {
+      response = await fetchImpl(signature.upload_url, { method: 'POST', body: form });
+    } catch {
+      throw new UploadError('network');
+    }
+    if (!response.ok) {
+      diag.warn('photo_upload', {
+        scan_id: scanId,
+        ok: false,
+        http_status: response.status,
+        error_type: 'rejected',
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
+      throw new UploadError('rejected', `cloudinary_${response.status}`);
+    }
+    const payload = (await response.json()) as { public_id?: unknown };
+    if (typeof payload.public_id !== 'string' || payload.public_id.length === 0) {
+      throw new UploadError('rejected', 'missing_public_id');
+    }
+    diag.event('photo_upload', {
+      scan_id: scanId,
+      ok: true,
+      http_status: response.status,
+      duration_ms: Math.max(0, Date.now() - startMs),
+    });
+    return payload.public_id;
+  } catch (error) {
+    if (!(
+      error instanceof UploadError &&
+      typeof error.message === 'string' &&
+      error.message.startsWith('cloudinary_')
+    )) {
+      const errorType = error instanceof UploadError ? error.code : 'unexpected';
+      diag.warn('photo_upload', {
+        scan_id: scanId,
+        ok: false,
+        http_status: 0,
+        error_type: errorType,
+        duration_ms: Math.max(0, Date.now() - startMs),
+      });
+    }
+    throw error;
   }
-  if (!response.ok) {
-    throw new UploadError('rejected', `cloudinary_${response.status}`);
-  }
-  const payload = (await response.json()) as { public_id?: unknown };
-  if (typeof payload.public_id !== 'string' || payload.public_id.length === 0) {
-    throw new UploadError('rejected', 'missing_public_id');
-  }
-  return payload.public_id;
 }

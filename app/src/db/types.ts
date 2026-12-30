@@ -1,5 +1,7 @@
 import { type SupportedCrop } from '@/version';
 
+import { type BoundaryPoint } from './plotBoundary';
+
 export type SyncStatus = 'pending' | 'synced' | 'failed';
 export type DiagnosisSeverity = 'healthy' | 'watch' | 'actNow';
 
@@ -32,6 +34,11 @@ export interface Plot {
   name: string;
   crop: SupportedCrop;
   area_ha: number | null;
+  /** WGS84 reference point of the plot (#136); both set or both null. */
+  latitude: number | null;
+  longitude: number | null;
+  /** GeoJSON Polygon drawn on the plot map (#41); `null` until a boundary is saved. */
+  boundary_geojson: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -43,12 +50,18 @@ export interface CreatePlotInput {
   name: string;
   crop: SupportedCrop;
   area_ha?: number | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  boundary?: BoundaryPoint[] | null;
 }
 
 export interface UpdatePlotInput {
   name?: string;
   crop?: SupportedCrop;
   area_ha?: number | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  boundary?: BoundaryPoint[] | null;
 }
 
 export interface Scan {
@@ -64,6 +77,9 @@ export interface Scan {
   model_version: string;
   local_photo_uri: string;
   cloudinary_public_id: string | null;
+  /** Where the photo was taken, only when the farmer opted in (#77); both or neither. */
+  latitude: number | null;
+  longitude: number | null;
   explanation_json: string | null;
   scanned_at: string;
   updated_at: string;
@@ -83,6 +99,8 @@ export interface CreateScanInput {
   model_version: string;
   local_photo_uri: string;
   explanation_json?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface ScanFilters {

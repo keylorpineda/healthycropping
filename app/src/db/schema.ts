@@ -1,3 +1,15 @@
+/**
+ * Columns added after a table was first shipped. `CREATE TABLE IF NOT EXISTS` leaves
+ * existing tables alone, so `initDatabase` adds any of these that are missing.
+ */
+export const ADDED_COLUMNS: readonly { table: string; column: string; type: string }[] = [
+  { table: 'plots', column: 'latitude', type: 'REAL' },
+  { table: 'plots', column: 'longitude', type: 'REAL' },
+  { table: 'plots', column: 'boundary_geojson', type: 'TEXT' },
+  { table: 'scans', column: 'latitude', type: 'REAL' },
+  { table: 'scans', column: 'longitude', type: 'REAL' },
+];
+
 export const SCHEMA_SQL = `
 PRAGMA journal_mode = WAL;
 
@@ -21,6 +33,9 @@ CREATE TABLE IF NOT EXISTS plots (
   name TEXT NOT NULL,
   crop TEXT NOT NULL,
   area_ha REAL,
+  latitude REAL,
+  longitude REAL,
+  boundary_geojson TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   deleted_at TEXT,
@@ -46,6 +61,8 @@ CREATE TABLE IF NOT EXISTS scans (
   local_photo_uri TEXT NOT NULL,
   cloudinary_public_id TEXT,
   explanation_json TEXT,
+  latitude REAL,
+  longitude REAL,
   scanned_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   deleted_at TEXT,
@@ -79,6 +96,24 @@ CREATE TABLE IF NOT EXISTS explanations (
 CREATE TABLE IF NOT EXISTS scan_explanations (
   id TEXT PRIMARY KEY NOT NULL,
   explanation_id TEXT NOT NULL,
+  response_json TEXT NOT NULL,
+  fetched_at TEXT NOT NULL
+);
+
+-- Latest GET /plots/{id}/weather-risk answer per plot, for offline viewing. The
+-- coordinates it was asked for are kept so a moved plot point refetches.
+CREATE TABLE IF NOT EXISTS weather_risks (
+  id TEXT PRIMARY KEY NOT NULL,
+  latitude REAL NOT NULL,
+  longitude REAL NOT NULL,
+  response_json TEXT NOT NULL,
+  fetched_at TEXT NOT NULL
+);
+
+-- Latest GET /plots/{id}/ndvi answer per plot (#81), for offline viewing.
+CREATE TABLE IF NOT EXISTS plot_ndvi (
+  id TEXT PRIMARY KEY NOT NULL,
+  geometry_key TEXT NOT NULL,
   response_json TEXT NOT NULL,
   fetched_at TEXT NOT NULL
 );

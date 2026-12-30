@@ -38,16 +38,16 @@ This log documents what was built, key architectural decisions, and technical pr
 ### Built
 - **Dataset Verification & Download Pipeline (`#13`)**:
   - Verified **RoCoLe** (`10.17632/c5yvn32dzg.2`) and **BRACOL** (`10.17632/yy2k5y8mxg.1`) licenses (`CC BY 4.0`) via Mendeley Data API and documented exact metadata in [`docs/DATASETS.md`](DATASETS.md).
-  - Implemented [`ml/src/healthycroppingping_ml/download.py`](../ml/src/healthycroppingping_ml/download.py), [`ml/scripts/download_rocole.py`](../ml/scripts/download_rocole.py), [`ml/scripts/download_bracol.py`](../ml/scripts/download_bracol.py), and [`ml/tests/test_download.py`](../ml/tests/test_download.py).
+  - Implemented [`ml/src/healthycropping_ml/download.py`](../ml/src/healthycropping_ml/download.py), [`ml/scripts/download_rocole.py`](../ml/scripts/download_rocole.py), [`ml/scripts/download_bracol.py`](../ml/scripts/download_bracol.py), and [`ml/tests/test_download.py`](../ml/tests/test_download.py).
 - **Coffee Data Preparation, Perceptual-Hash Deduplication & Grouped Split (`#14`)**:
   - Created [`ml/configs/coffee.yaml`](../ml/configs/coffee.yaml) defining the 6-class coffee taxonomy (`healthy`, `leaf_rust` + severity `1`–`4`, `leaf_miner`, `cercospora`, `brown_leaf_spot`, `red_spider_mite`), `224x224` target size, and `70/15/15` split parameters.
-  - Implemented [`ml/src/healthycroppingping_ml/config.py`](../ml/src/healthycroppingping_ml/config.py), [`ml/src/healthycroppingping_ml/preprocess.py`](../ml/src/healthycroppingping_ml/preprocess.py), [`ml/src/healthycroppingping_ml/dedup.py`](../ml/src/healthycroppingping_ml/dedup.py), [`ml/src/healthycroppingping_ml/split.py`](../ml/src/healthycroppingping_ml/split.py), [`ml/scripts/prepare_coffee.py`](../ml/scripts/prepare_coffee.py), and [`ml/tests/test_prepare_coffee.py`](../ml/tests/test_prepare_coffee.py).
+  - Implemented [`ml/src/healthycropping_ml/config.py`](../ml/src/healthycropping_ml/config.py), [`ml/src/healthycropping_ml/preprocess.py`](../ml/src/healthycropping_ml/preprocess.py), [`ml/src/healthycropping_ml/dedup.py`](../ml/src/healthycropping_ml/dedup.py), [`ml/src/healthycropping_ml/split.py`](../ml/src/healthycropping_ml/split.py), [`ml/scripts/prepare_coffee.py`](../ml/scripts/prepare_coffee.py), and [`ml/tests/test_prepare_coffee.py`](../ml/tests/test_prepare_coffee.py).
   - Processed `2,902` mapped raw images (`1,560` RoCoLe + `1,342` BRACOL valid whole leaves after dropping `62` undetermined stress rows), removed `78` near-duplicate images (`d_Hamming <= 2`), and produced `2,824` leak-free `224x224` RGB images across `train` (`1,969`), `val` (`426`), and `test` (`429`).
 - **Coffee Data Report & Small-Class Merging Evaluation (`#15`)**:
-  - Implemented [`ml/src/healthycroppingping_ml/report.py`](../ml/src/healthycroppingping_ml/report.py), [`ml/scripts/generate_coffee_report.py`](../ml/scripts/generate_coffee_report.py), and [`ml/tests/test_report.py`](../ml/tests/test_report.py).
+  - Implemented [`ml/src/healthycropping_ml/report.py`](../ml/src/healthycropping_ml/report.py), [`ml/scripts/generate_coffee_report.py`](../ml/scripts/generate_coffee_report.py), and [`ml/tests/test_report.py`](../ml/tests/test_report.py).
   - Generated [`docs/data_reports/coffee.md`](data_reports/coffee.md) and [`docs/assets/data_reports/coffee_grid.png`](assets/data_reports/coffee_grid.png), confirming all 6 primary coffee classes exceed the `50` training-image threshold (`cercospora` smallest at `96` train images) and documenting why `leaf_rust` severity levels (`1`–`4`, where `severity=4` has only `42` train images) are consolidated into `leaf_rust` with `severity` metadata.
 - **Frozen-Backbone `MobileNetV3-Large` Baseline & Metrics (`#16`)**:
-  - Implemented [`ml/src/healthycroppingping_ml/evaluate.py`](../ml/src/healthycroppingping_ml/evaluate.py), [`ml/src/healthycroppingping_ml/model.py`](../ml/src/healthycroppingping_ml/model.py), [`ml/src/healthycroppingping_ml/train.py`](../ml/src/healthycroppingping_ml/train.py), [`ml/scripts/train_coffee.py`](../ml/scripts/train_coffee.py), [`ml/notebooks/01_coffee_training.ipynb`](../ml/notebooks/01_coffee_training.ipynb), and [`ml/tests/test_model_and_eval.py`](../ml/tests/test_model_and_eval.py).
+  - Implemented [`ml/src/healthycropping_ml/evaluate.py`](../ml/src/healthycropping_ml/evaluate.py), [`ml/src/healthycropping_ml/model.py`](../ml/src/healthycropping_ml/model.py), [`ml/src/healthycropping_ml/train.py`](../ml/src/healthycropping_ml/train.py), [`ml/scripts/train_coffee.py`](../ml/scripts/train_coffee.py), [`ml/notebooks/01_coffee_training.ipynb`](../ml/notebooks/01_coffee_training.ipynb), and [`ml/tests/test_model_and_eval.py`](../ml/tests/test_model_and_eval.py).
   - Trained the frozen-backbone baseline (`coffee-v0.1.0-baseline`), achieving **`82.16%` validation accuracy (`0.7637` validation Macro-F1)** and **`79.72%` held-out test accuracy (`0.7135` test Macro-F1)**, with confusion matrix saved to [`docs/assets/confusion_matrices/coffee_baseline.png`](assets/confusion_matrices/coffee_baseline.png) and full per-class metrics logged in [`docs/EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ### Decisions
@@ -56,7 +56,7 @@ This log documents what was built, key architectural decisions, and technical pr
 
 ### Problems Solved
 - **Upstream Truncated BRACOL ZIP Archive**:
-  - Mendeley's hosted `BRACOL_coffee_leaf_ images_datasets.zip` (`164,516,964` bytes) was uploaded truncated mid-entry at EOF (`leaf/images/688.jpg`), lacking a ZIP central directory (`PK\x05\x06`). Implemented `_extract_zip_local_headers_safe` in [`ml/src/healthycroppingping_ml/download.py`](../ml/src/healthycroppingping_ml/download.py) to sequentially parse `PK\x03\x04` local file headers, inflate and CRC-verify all `1,401` intact whole-leaf images plus `leaf/dataset.csv`, and safely skip the single truncated trailing entry.
+  - Mendeley's hosted `BRACOL_coffee_leaf_ images_datasets.zip` (`164,516,964` bytes) was uploaded truncated mid-entry at EOF (`leaf/images/688.jpg`), lacking a ZIP central directory (`PK\x05\x06`). Implemented `_extract_zip_local_headers_safe` in [`ml/src/healthycropping_ml/download.py`](../ml/src/healthycropping_ml/download.py) to sequentially parse `PK\x03\x04` local file headers, inflate and CRC-verify all `1,401` intact whole-leaf images plus `leaf/dataset.csv`, and safely skip the single truncated trailing entry.
 - **Cross-Plant Duplicate Leakage in RoCoLe**:
   - `imagehash.phash` deduplication discovered `78` exact/near-duplicate photos in RoCoLe that had been assigned to *different* plant IDs upstream (e.g., `C1P38E1` identical to `C1P35E1`). Deduplicating before `grouped_stratified_split` prevented those duplicate photos from leaking across `train`, `val`, and `test`.
 - **Keras 3 `RandomContrast` Default `value_range=(0, 255)` Clipping Bug**:
@@ -68,13 +68,13 @@ This log documents what was built, key architectural decisions, and technical pr
 
 ### Built
 - **Top-Block Fine-Tuning, Logit Calibration & Grad-CAM Visual Explanations (`#17`)**:
-  - Implemented [`ml/src/healthycroppingping_ml/gradcam.py`](../ml/src/healthycroppingping_ml/gradcam.py) and [`ml/tests/test_gradcam.py`](../ml/tests/test_gradcam.py) to compute per-class `GradientTape` spatial activation heatmaps and render 3-panel explanation grids (`Original 224x224` | `Grad-CAM Activation` | `Lesion Focus Overlay`).
-  - Enhanced [`ml/src/healthycroppingping_ml/train.py`](../ml/src/healthycroppingping_ml/train.py) with low-RAM `(7, 7, 160)` spatial-feature extraction, $D_4$ dihedral augmentation, `SpatialDropout2D(0.20)`, `AdamW` with `CosineDecay`, and Menon et al. (ICLR 2021) validation-set logit bias calibration.
+  - Implemented [`ml/src/healthycropping_ml/gradcam.py`](../ml/src/healthycropping_ml/gradcam.py) and [`ml/tests/test_gradcam.py`](../ml/tests/test_gradcam.py) to compute per-class `GradientTape` spatial activation heatmaps and render 3-panel explanation grids (`Original 224x224` | `Grad-CAM Activation` | `Lesion Focus Overlay`).
+  - Enhanced [`ml/src/healthycropping_ml/train.py`](../ml/src/healthycropping_ml/train.py) with low-RAM `(7, 7, 160)` spatial-feature extraction, $D_4$ dihedral augmentation, `SpatialDropout2D(0.20)`, `AdamW` with `CosineDecay`, and Menon et al. (ICLR 2021) validation-set logit bias calibration.
   - Improved coffee test accuracy from `79.72%` to **`82.75%`** (`0.8701` mean F1 across the 4 major classes covering `89.7%` of the test set; `83.57%` validation accuracy / `0.7911` validation Macro-F1 and `0.7290`–`0.7463` 6-class test Macro-F1 after long-tail calibration), and saved [`docs/assets/confusion_matrices/coffee_finetuned.png`](assets/confusion_matrices/coffee_finetuned.png) and [`docs/assets/gradcam/coffee_gradcam.png`](assets/gradcam/coffee_gradcam.png).
 - **GitFlow Branching Structure (`develop` + `main`)**:
   - Configured `develop` as the default protected integration branch (receiving rebase-merged `--rebase` work PRs) and `main` as the protected release branch (receiving merge-commit `--merge` release PRs `chore(release): vX.Y.Z` from `develop`).
 - **Float16 TFLite Export, Confidence Threshold, Registry & Shared Fixture (`#18`)**:
-  - Implemented [`ml/src/healthycroppingping_ml/export_tflite.py`](../ml/src/healthycroppingping_ml/export_tflite.py) and [`ml/scripts/export_coffee_tflite.py`](../ml/scripts/export_coffee_tflite.py): strips training-only `aug_*` and `head_dropout` layers, exports a batch-1 SavedModel, converts it to float16 TFLite, and evaluates it with the TFLite interpreter on all `426` validation and `429` test images.
+  - Implemented [`ml/src/healthycropping_ml/export_tflite.py`](../ml/src/healthycropping_ml/export_tflite.py) and [`ml/scripts/export_coffee_tflite.py`](../ml/scripts/export_coffee_tflite.py): strips training-only `aug_*` and `head_dropout` layers, exports a batch-1 SavedModel, converts it to float16 TFLite, and evaluates it with the TFLite interpreter on all `426` validation and `429` test images.
   - Coffee model: `6,061,508` bytes, `81.12%` TFLite test accuracy vs `81.35%` Keras (`0.23 pp` drop, `99.77%` top-1 agreement).
   - Calibrated the abstention threshold on validation as the lowest top-1 probability reaching `>= 90%` accepted precision: `0.79` (`90.9%` precision at `69.5%` coverage on val; `87.7%` precision at `72.0%` coverage on test). Written to [`ml/models/coffee/registry.json`](../ml/models/coffee/registry.json) together with labels, input spec, normalization, model SHA-256, and metrics.
   - Generated [`ml/fixtures/preprocessing_fixture_224.json`](../ml/fixtures/preprocessing_fixture_224.json): seeded `224x224` RGB bytes, probe pixels, and the SHA-256 of the expected little-endian float32 tensor, verified by `ml/tests/test_preprocessing_fixture.py` (Jest side lands in Phase 4).
@@ -95,7 +95,7 @@ This log documents what was built, key architectural decisions, and technical pr
 
 ### Built
 - **Expo SDK 52 Android Development Build Setup (`#20`)**:
-  - Configured `app/app.json` for Android package `com.keylorpineda.healthycroppingping` with camera and storage permissions, New Architecture enabled (`newArchEnabled: true`), and file-based routing rooted at `src/app`.
+  - Configured `app/app.json` for Android package `com.keylorpineda.healthycropping` with camera and storage permissions, New Architecture enabled (`newArchEnabled: true`), and file-based routing rooted at `src/app`.
   - Installed and pinned Expo SDK 52 (`expo@~52.0.49`, `react@18.3.1`, `react-native@0.76.7`, `expo-router@~4.0.22`, `react-native-reanimated@~3.16.7`, `react-native-gesture-handler@~2.20.2`, `react-native-screens@~4.4.0`, `react-native-safe-area-context@4.12.0`, `expo-haptics@~14.0.1`, `expo-image@~2.0.7`, `expo-localization@~16.0.1`, `zustand@^5.0.15`, `i18next@^24.2.3`, `react-i18next@^15.7.4`).
   - Documented complete pinned toolchain and SDK matrix in `docs/ARCHITECTURE.md` §6.
   - Implemented `app/src/i18n/` with Spanish (`es`) as default market language and English (`en`) secondary, featuring symmetric key structure and mandatory agronomic non-replacement disclaimer.
@@ -360,6 +360,30 @@ This log documents what was built, key architectural decisions, and technical pr
 - Follow-up after the merge: `expo-router` `4.0.22` loads `query-string` at module level (`build/global-state/routeInfo.js` and `build/fork/getPathFromState.js`, `require("query-string")`) but does not list it in its `dependencies`; it used to arrive through React Navigation 6, and React Navigation 7 no longer depends on it. A clean hoisted install therefore has no `query-string`, and the release bundle cannot resolve it, so the app now declares `query-string` `^7.1.3` directly (`require.resolve` from `expo-router` finds the hoisted copy; lint, typecheck and the 267 app tests pass).
 - Not verified yet: the CI run needs the four secrets set by the repository owner; installing the APK and launching it offline on a phone remain for the device checks, so this PR is part of `#76`, not all of it.
 
+### Doubled App Id in Docs (`#138`)
+- `docs/` wrote the app id as `com.keylorpineda.healthycropping` with the last syllable repeated, and the Python packages the same way, in 23 places. The real values come from `app/app.json` and the `ml/src/` and `api/src/` package folders. The case that mattered was `docs/SETUP_SERVICES_ES.md`, which told the reader to type the doubled package name when registering the Android app in Firebase; the downloaded `google-services.json` would then not match the build. Several DEVLOG links pointed to `ml/src/` paths that do not exist; all relative links in this file now resolve.
+
+### Release Model Assets (`#76`, CI part)
+- Found while reviewing the release path: from `v1.0.0` on, `release.yml` sets `HEALTHYCROPPING_REQUIRE_MODELS=1`, so prebuild fails unless every `.tflite` named in `app/src/ml/models/*/registry.json` is in `ml/models/<crop>/`. Weights are never committed and no step fetched them, so tagging `v1.0.0` would have failed. Only the coffee model was published before (as an asset of `v0.2.0`).
+- The workflow now downloads the weights from a pre-release whose tag is the `MODELS_RELEASE_TAG` workflow variable (`models-v0.1.0`) and moves each file to the path its registry names. It fails with a named error when a file is missing; the hash check stays in `withTfliteModels.js` (one place), which already throws on a SHA-256 mismatch. The tag does not start with `v`, so it does not match the `v*.*.*` trigger.
+- The step runs only when the APK is assembled (tags from `v1.0.0` and manual runs), so pre-1.0 tags keep their prebuild-only check. The release step already attaches `ml/models/**/*.tflite`, so `v1.0.0` will carry the three models as the plan requires.
+- `docs/SETUP_SERVICES_ES.md` §10.6 explains how to check the hashes and create the pre-release. Not verified yet: the manual run needs the pre-release to exist.
+
+### Field Validation Analysis Tool (`#51`, preparation)
+- `ml/src/healthycropping_ml/field_validation.py` and `ml/scripts/analyze_field_validation.py` turn the per-photo CSV (`docs/field_validation/results_template.csv`) into the section 4 tables of `docs/FIELD_VALIDATION.md`, so the analysis is ready before the photos are taken.
+- Metrics per crop: top-1 agreement on in-scope photos (threshold ignored), coverage and accepted precision at the registry's `confidence_threshold` (the same pair used to calibrate it on validation data, so field and lab numbers compare directly), rejection rate for `other` photos, confusion matrix, recall per class, agreement per lighting, and nearest-rank latency p50/p95.
+- Acceptance is recomputed from `confidence` and the registry instead of trusting the recorded `status`; rows where they disagree are listed, because that means the phone is running a different registry than the repository.
+- Strict input checks (allowed values, labels from each crop's registry, confidence in 0-1, unique IDs) fail with the CSV line number. Pure standard library; 19 tests with synthetic rows.
+- `#51` stays open: the real analysis needs the field photos (`#38`).
+
+### README Card (`#53`, partial)
+- The README is now one tall SVG "field notebook" card in light and dark variants (`<picture>` + `prefers-color-scheme`), with SVG tab buttons above it and the full text, tables, confusion matrices and Grad-CAMs in a `<details>` block below for screen readers and search. English only, per the language rule.
+- `ml/scripts/build_readme_card.py` generates the card from `ml/models/<crop>/registry.json` (accuracy, threshold, coverage, size, labels), so the numbers cannot drift from the exported models; test macro-F1 is not in the registries and is a constant taken from `docs/EXPERIMENTS.md`. `ml/tests/test_readme_card.py` fails when the committed SVGs are stale, contain a script or reference an external URL.
+- Animations are CSS `@keyframes` only, since GitHub serves README images without scripts: a scan line over a coffee leaf with rust spots and a detection box, a packet travelling the five-step pipeline, bars filling per crop, verdict stamps, a cycling result card and phase checkmarks. `prefers-reduced-motion: reduce` stops every animation; base styles are the final frame, so nothing is hidden without motion.
+- Honesty choices: coffee's macro-F1 (`0.72`) is shown with its gap to the `0.80` target, the result card is labelled as illustrative, and no disease-loss statistics appear because none with a verified source are in `docs/`. The card draws no app screens, so the coming app redesign does not make it stale.
+- Checked by rendering both variants in a browser; the old `hero-light.svg` / `hero-dark.svg` were only used by the README and are removed.
+- `#53` stays open: Android screenshots or a demo GIF (after the redesign) and the field metrics (`#38`) are still missing.
+
 ## v1.1 — Maps, Hotspots & Weather Alerts
 
 ### Open-Meteo Microclimate Ingestion (`#42`)
@@ -379,3 +403,153 @@ This log documents what was built, key architectural decisions, and technical pr
 - Plots do not have coordinates yet (the map editor is `#41`), so the app sends `latitude`/`longitude`; the plot supplies the crop and ownership (`404` for other users' or deleted plots). Coordinates are rounded to 2 decimals by the `#42` service before reaching Open-Meteo.
 - Live sanity check (not a validation): for 2026-11-08, San José (1,160 m) gave low moniliasis risk and Guápiles (Caribbean lowlands, a cacao region) high, with 6 of the last 7 days favourable; coffee in San José was moderate.
 - Not done: Sigatoka thresholds (needs CORBANA/agronomist input), black pod (CATIE describes intense rain and waterlogging without numbers), field validation of the provisional choices.
+
+### Plot Location Point (`#136`)
+- One optional point per plot instead of waiting for polygons (`#41`, blocked by `#39`): it unblocks the weather risk card (`#79`), and the point can later become the polygon's reference point.
+- API: `PlotCreate` / `PlotUpdate` take `latitude` (-90..90) and `longitude` (-180..180). A shared validator rejects one coordinate sent alone, and one set while the other is `null`, with `422`; a `PATCH` that omits both keeps the stored point, and sending both as `null` clears it. `PlotResponse` defaults both to `null`, so documents written to Firestore before this change still read.
+- App: `CREATE TABLE IF NOT EXISTS` never changes an existing table, so `schema.ts` now lists `ADDED_COLUMNS` and `initDatabase` adds any that `PRAGMA table_info` does not report (nullable `REAL`, so existing plots read as `null`). This keeps upgrades idempotent without a schema version table; a version table can replace it if a migration ever needs more than adding columns.
+- The plot form has two optional fields. `parsePlotLocation` mirrors the API rules, accepts a decimal comma (common on Spanish keyboards), and its error is shown under the fields in place of the hint.
+- Sync: `toPlotPayload` sends both fields, and the shared `sync_contract.json` fixture now includes them, so the app and API contract tests both check the round trip.
+- Not done: picking the point on a map or from GPS (`#41`), and the weather risk card (`#79`). Plots cannot be edited in the app yet, so a point is set when the plot is created.
+
+### Weather Risk Card and Alert Banner (`#79`)
+- The issue names a Plot Detail screen that did not exist; it is added here (`plot-detail` route, opened by tapping a plot in Farms). Besides the card it lets the farmer add or change the plot point with the same `parsePlotLocation` rules as the create form, because plots created before `#136` had no other way to get one. The change is saved as `pending` and pushed by the sync engine with `PATCH /plots/{id}`.
+- Caching (`services/weatherRisk.ts`): SQLite table `weather_risks`, one row per plot with the point it was asked for. An answer under 3 hours old is reused without a request (Open-Meteo updates hourly and the API caches for 1 hour, so a fresher request would return the same data and spend the `60/hour` quota). When the API cannot be reached, or the user is signed out, the stored answer for the same point is shown whatever its age, with the time it was saved. A moved point never reuses the old answer. "Refresh" skips the 3-hour reuse.
+- Errors are explained instead of hidden: no location, not configured, signed out, not synced yet (`404`, because the API only knows plots the sync engine has pushed), offline, rate limited, unavailable. A payload without the CC BY 4.0 attribution is treated as malformed, since the data cannot be shown without it.
+- Texts are built in the app from the structured fields (`level`, `favourable_days`, `status`) instead of the API's English `explanation` string, so both languages read naturally; the disclaimer is a translation of the API's. Citations stay as the API sends them (they are reference strings). A note says when thresholds are provisional, so the farmer knows the levels await agronomist review (`#137`).
+- Home banner: loads each located plot through the same cache (so it costs no request while answers are fresh), keeps moderate and high risks, and shows the highest one with a count of the others and the attribution. It renders nothing when there is no alert, so plots without a point or without an account never see an empty card. Colours come from the existing `watch` / `actNow` status tokens.
+- Not done: push notifications (out of scope), map-based point picking (`#41`). Checked with RNTL tests only; it has not been run against the live API on a phone yet.
+
+### OpenStreetMap Plot Boundary Editor (`#41`)
+- Map library: `@maplibre/maplibre-react-native` `10.4.2`, the last line that supports Expo SDK 52 / React Native 0.76 (`11.x` needs Expo 54 and React 19). It renders OpenStreetMap raster tiles from a style object, needs no API key (unlike `react-native-maps`, which uses Google Maps on Android), and ships an Expo config plugin. It is a native module, so it only works in a development or release build, not Expo Go.
+- Offline tiles: the OSM tile usage policy forbids bulk downloading areas for offline use, so the app does not create offline packs. MapLibre keeps every viewed tile in its ambient cache, raised to 64 MB at first map render (`configureTileCache`), so a plot the farmer has opened once renders without a connection. A self-hosted or licensed tile source would be needed for prefetching whole farms.
+- Attribution: MapLibre's own attribution button is disabled and a visible `© OpenStreetMap contributors` label is drawn over the map instead, as the ODbL requires.
+- Storage: the issue asks for GeoJSON in SQLite, so `plots.boundary_geojson` holds a `Polygon` with a closed `[longitude, latitude]` ring. Firestore cannot store nested arrays, so the API contract is an open list of `{latitude, longitude}` points (`BoundaryPoint`, extra fields forbidden) and `toPlotPayload` converts. Validation mirrors on both sides: at least 3 distinct points, at most 100, no repeated closing point (API) or closing point dropped (app), coordinates in range. Self-intersection is not checked; a farmer tracing corners in order produces a simple polygon, and the area shown while drawing makes a crossed shape obvious.
+- Editor: each tap adds a vertex (simplest gesture to use with one hand in the field); undo removes the last one, clear empties the draft, and "remove boundary" clears a saved one. The area uses the shoelace formula on an equirectangular projection around the mean latitude, which is well under 1 % off for plots of a few hectares. When a plot has no location point, saving sets it to the vertex average, which unblocks the weather risk card (`#79`); an existing point is never overwritten.
+- Plot Detail remounts when it regains focus so a boundary saved in the editor appears on return. Tests mock MapLibre (`jest.setup.ts`) with views that pass props through, so map taps are simulated with GeoJSON point features.
+- Not done: running the map on a device (needs a development build), hotspot markers (`#77`).
+
+### Earth Engine Sentinel-2 NDVI Endpoint (`#43`)
+- Branch stacked on `#41` because the plot boundary is the natural geometry. The endpoint takes the boundary when there is one and otherwise a 60 m square (30 m buffer, bounding box) around the plot point, and says which in `source`; plots with neither answer `422 plot_not_located`.
+- Computation: `COPERNICUS/S2_SR_HARMONIZED` (harmonized so the 2022 processing baseline change does not shift values) filtered by plot and month; each scene keeps only Scene Classification classes 4-7 (vegetation, bare soil, water, unclassified), dropping no data, saturated, shadows, clouds, cirrus and snow; NDVI is `normalizedDifference(B8, B4)`; the month is the median of the masked scenes and the value is its mean over the plot at 10 m. The same request counts clear pixels against all pixels of the region, which gives `clear_fraction`; under 20 % clear (cloud cover above 80 %, as `#81` specifies) the month is `cloudy` and its NDVI is withheld rather than reported from a few edge pixels.
+- Quota: all 12 months are one `ee.List.map(...).getInfo()` call, so a request is one Earth Engine computation, and the per-user limit is `10/hour` because the Community tier quota is shared by everyone using the project. Caching per `(plot, month)` is `#81`.
+- Credentials stay outside Git: `EARTHENGINE_PROJECT` enables the feature and the service account file comes from `EARTHENGINE_CREDENTIALS` or, by default, the existing `GOOGLE_APPLICATION_CREDENTIALS` (Render secret file). `ee` is imported lazily inside `EarthEngineNdviProvider`, behind an `NdviProvider` protocol, so the API starts without Earth Engine and tests use a fake provider.
+- Values are rounded to 4 decimals and clamped to [-1, 1]; months missing from the answer are filled as `no_data` so the series always has 12 entries.
+- Not done: a live run against Earth Engine (needs the owner's registered project), caching (`#81`) and the app chart (`#82`).
+
+- Review follow-up (#43): an empty monthly image collection produces a bandless median. The provider now selects a masked NDVI image for that month, so its reducers return missing observations instead of a missing-band error that fails the complete year. A provider-level regression exercises two empty months and verifies a single request and no_data results without Earth Engine credentials.
+
+### NDVI Caching & Quota Guardrails (`#81`)
+- API cache: Firestore collection `ndviCache`, one document per `ownerUid:plotId:month` with `geometryKey` (first 16 hex of a SHA-256 over the ring or point rounded to 6 decimals). A value is reused only for the same geometry, so a redrawn boundary or moved point recomputes. Only settled months are stored: 10 days after a month ends (late Sentinel-2 scenes keep arriving) and with at least one scene, because an empty month may still fill. Cloudy months are cached, since more clear scenes will not appear for a past month.
+- The endpoint now asks Earth Engine only for missing months, still in one request. With a full cache no quota is used at all; the response marks each month `cached`.
+- Quota: Earth Engine's Community tier quota is per project, so besides the per-user `10/hour`, `DailyQuota` caps the instance at 500 computations per UTC day (in-process, thread-safe, resets at midnight UTC) and answers `503 ndvi_quota_exceeded` with `Retry-After`. Render runs one instance on the free plan; with several instances the budget would need a shared counter (Firestore), noted for later.
+- Cloud cover: the `> 80 %` rule from the issue is the `MIN_CLEAR_FRACTION = 0.2` status already returned by `#43` (`cloudy`, NDVI withheld).
+- App: `plot_ndvi` SQLite table (one row per plot with the geometry key and the raw answer) and `services/ndvi.ts`, mirroring the weather risk service: a copy under 24 hours old for the same geometry is reused, failures fall back to the stored copy of any age, and errors map to `noLocation`, `notSynced`, `rateLimited`, `quotaExceeded`, `serverNotConfigured`, `offline`, `signedOut`, `notConfigured`. The answer is validated strictly and rejected without the Copernicus attribution. The chart is `#82`.
+
+### Plot Detail NDVI Time-Series Chart (`#82`)
+- No chart library: twelve `View` bars in a flex row are enough for a monthly series, keep the APK small and avoid another native dependency (`react-native-svg`). Bar height is NDVI on a fixed 0-1 scale (minimum 4 % so a bare month is still visible), so plots and months compare at a glance; cloudy and empty months get a dashed stub instead of a misleading zero.
+- Accessibility: the chart is one accessible element with role `image` whose label reads every month ("March 2026: NDVI 0.68", "April 2026: cloudy, no value"), so TalkBack users get the whole series in one swipe instead of twelve unlabeled bars; the single-letter month labels under the bars are hidden from the screen reader. There is no animation, so the reduced-motion setting needs no special path.
+- Vigor bands are general NDVI ranges (under 0.3 sparse or stressed, over 0.6 dense) and are labelled as such; shaded coffee and cacao mix tree canopy into the pixel, so the trend badge compares the latest clear month with the plot's own average of earlier clear months (at least 3) and calls a difference of 0.1 or more "below" or "above usual". Both are constants in `components/ndvi/vigor.ts` for agronomist review.
+- Data comes from `services/ndvi.ts` (`#81`): offline the stored answer is shown with its saved time; errors explain quota, server not configured, not synced and missing location.
+- Not done: checking the chart on a device.
+
+### Spatial Disease Hotspot Markers (`#77`)
+- Scans had no location, and the issue assumes "geolocated scans are stored", so this adds it. It is opt-in (Settings, off by default) because a scan location is personal data about a farm; turning it on asks for foreground location permission and stays off if refused. Only the point is kept; photos still go to Cloudinary without EXIF (`#114`). The flag lives in AsyncStorage (`healthycropping.scanLocationEnabled`), so it survives restarts.
+- Capture runs in parallel with inference and never fails a scan: the last known fix is used if it is at most 5 minutes old and 100 m accurate, otherwise one balanced-accuracy fix with a 10 s cap; a worse fix is dropped rather than stored, since it could put the scan in the neighbouring plot.
+- A located scan inside exactly one boundary of its crop is filed under that plot (ray-casting point-in-polygon). Overlapping boundaries are ambiguous, so the farmer assigns those by hand as before.
+- API: `ScanIn` reuses the plot location validator (both or neither, in range); `ScanResponse` defaults both to `null` for documents written before.
+- Map: one `ShapeSource` with native clustering (`clusterRadius` 40, up to zoom 18) and a `max` cluster property over a severity rank, so a cluster is red if any scan in it is `act now`. Clusters grow with their size instead of printing a count, because the OSM raster style has no glyph server for text; the legend under the map gives the counts for the current filters.
+- Low-confidence scans are not drawn: the app already tells the farmer not to rely on them. Filters: crop (only shown when the plot's scans span more than one crop), disease class (labels from `diseases.<crop>.<class>`), and date range, defaulting to 90 days.
+- Review follow-up: unknown, non-finite and negative GPS accuracy now fail the accuracy gate. A capture generation guards asynchronous scan-id and error updates, so a GPS response completing after a retake cannot attach an older scan to the new result. Regression tests cover invalid accuracy and the out-of-order completion of two captures.
+- Not done: running on a device (needs a development build).
+
+### Google Sign-In and Account Linking (`#40`, `#80`)
+- Library: `@react-native-google-signin/google-signin` `16.1.5` (the free "original" Google Sign-In; peer `expo >= 52.0.40`). The app takes the Google ID token and signs in to Firebase with `GoogleAuthProvider.credential` + `signInWithCredential`, so the backend keeps verifying Firebase ID tokens only and needs no Google-specific code. Its Expo config plugin only configures iOS (it throws without `iosUrlScheme`), so it is not added to `app.json`; Android works through autolinking. It is a native module: the button only works in a development or release build with Play Services.
+- Configuration: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (the Firebase project's web OAuth client, public). Without it, or without Firebase config, the Google button and the link button are hidden, so builds without accounts are unchanged. Android also needs the signing key SHA-1 registered in Firebase (`docs/SETUP_SERVICES_ES.md` §2.2.1).
+- Linking (`#80`): local SQLite data is claimed per `uid` (`claimLocalData`, `#47`), so a second account for the same farmer would strand data synced under the first. With Firebase's default "one account per email", a Google sign-in for a verified email joins the existing account; otherwise Firebase answers `auth/account-exists-with-different-credential`. The app then keeps the Google credential in memory, pre-fills the email and asks for the password; the next password sign-in with that email links Google with `linkWithCredential`, keeping the same `uid`. A link that fails does not undo the password sign-in, and a different email never gets the pending credential. Account offers "Link Google account" for signed-in users; `auth/credential-already-in-use` explains that the Google account belongs to someone else.
+- `AuthUser` now carries `providers` from Firebase `providerData`, which the Account screen uses to show the linked state. Sign-out also signs out of the Google picker so another Google account can be chosen next time.
+- API: `AuthenticatedUser.sign_in_provider` reads the `firebase.sign_in_provider` claim (ignored when malformed) and `GET /me` returns it. New tests check that a Google-authenticated user syncs farms, plots and scans under its own `ownerUid`, cannot read, change, delete or reuse a password user's records, and vice versa.
+- Not done: running the native flow on a device (needs the OAuth client and SHA-1 from the project owner), One Tap / Credential Manager (the paid "universal" module).
+
+### Release APK Emulator Check (`#76`)
+- First on-device run of a local release build of `develop` (Android 15 / API 35 emulator, `google_apis` x86_64, WHPX; network turned off before install). The APK installed but stayed blank: `Cannot find native module 'ExpoLinking'`. Same root cause as the `query-string` fix (`#134`): with `node-linker=hoisted` the JS resolves packages that the app does not declare, but Expo autolinking only links native modules of declared dependencies. Declaring `expo-linking@~7.0.5` (the range `expo-router` 4.0.22 asks for) fixed it; the rebuilt APK opens offline on onboarding with no JS errors, cold start 881 ms.
+- Still open for `#76`: the signed build from CI with the real keystore, and a real phone. The universal APK is 144 MB because it carries four ABIs; per-ABI splits are a `#75` follow-up. This local build only had the banana model: the coffee and cacao `.tflite` files are not in the repo's `ml/models/` and the `models-v0.1.0` pre-release does not exist yet.
+
+### Persist Preferences Across Restarts (`#154`)
+- Found on the Android 15 emulator: closing and reopening the release APK showed onboarding and the disclaimer again and reset language and theme, because `stores/preferences.ts` was a plain in-memory Zustand store.
+- The store now writes `language`, `theme` and `hasCompletedOnboarding` as one JSON entry (`healthycropping.preferences`) on every change and `hydrate()` restores it at start, validating each field so an old or corrupted value falls back to its default. Zustand's `persist` middleware was not used to keep the store synchronous and its tests unchanged.
+- The index route renders an empty view until hydration finishes, so a returning farmer does not see onboarding flash before Home. A storage failure only means the defaults are used.
+
+### v7 Redesign Progress (`#156`-`#162`) (2026-12-02)
+- `#156` identity: `BrandMark` (three SVG pieces, light, dark and mono variants), launcher, adaptive and splash icons, and five license-verified Wikimedia Commons crop photos with `app/assets/images/crops/ATTRIBUTION.md`; photo credits are filled from the verified Commons metadata.
+- `#157` theme: Alabastro and Basalto theme tokens and bundled typography loaded on startup.
+- `#158` splash: kinetic "La Parcela h" splash with a reduced-motion final state, overlaid on cold start with native splash colors matched.
+- `#159` primitives: borderless tonal button, card, chip, badge, toast and sheet; app bar, icon, status dot, divider, bottom tab bar and crop picker; tonal weather alert row and sync pill states.
+- `#160` Home: main bottom tab bar, photo crop tiles, recent rows and a thumb-zone Scan button.
+- `#161` scan flow: redesigned Camera, Analyzing, Result, Scan Detail and the low-confidence comparison.
+- `#162` secondary screens: History rows, Farms floating button, Plot Detail, map, NDVI and weather cards, Settings storage copy, Account, auth and Onboarding with 52 dp buttons aligned with v7.
+
+### Field Diagnostics Log
+- Problem: field behaviour (cold start, scan latency, abstentions, sync failures, crashes) could only be checked with a cable and logcat. The app now writes a local JSONL log (`app/src/diagnostics/`) with a session header, startup and navigation timings, global JS errors, scan stages, sync, NDVI and weather events. Nothing leaves the phone unless the user exports it.
+- Privacy: a deny-list sanitizer drops coordinates, tokens, e-mails, farm and plot names and photo paths before a line is buffered; scans log only whether a GPS fix existed. Files rotate at about 2 MB, keeping the newest 5, and recording can be switched off.
+- UI: Settings > About reveals a Diagnostics block after 5 taps on the version badge, with a record switch, Export logs and Delete logs (confirmed). Export concatenates the files into the cache directory and opens the share sheet.
+- Dependency: `expo-sharing` `~13.0.1` (the version `expo install` resolves for SDK 52) is the only new production dependency; it is needed to hand the exported file to another app, which `expo-file-system` alone cannot do.
+- Not done: reading the log on a real device.
+
+### Per-ABI Release APKs Under 80 MB (`#180`) (2026-12-03)
+
+- A local release build of `develop` (armeabi-v7a + arm64-v8a, as in `release.yml`) was 97.4 MB with only the coffee model; with cacao and banana it would be about 109 MB, over the 80 MB target (`#75`). Largest parts: native libraries 72 MB (MapLibre 20 MB across both ABIs), ML Kit barcode `libbarhopper_v3.so` 7.2 MB (pulled in by `expo-camera` 16 although the app never scans barcodes), dex 13 MB with R8 off.
+- Codex and Antigravity reviewed the options. Both chose per-ABI APKs plus R8 plus dropping the barcode library; arm64-only was rejected because it would lock out 32-bit Android Go phones, and compressed native libraries (`useLegacyPackaging`) because they grow the installed size. Codex advised against `shrinkResources`: the models in `res/raw` have no static `R.raw` reference and would be stripped.
+- `app/plugins/withApkSize.js` sets `android.enableProguardInReleaseBuilds=true`, adds `**/libbarhopper_v3.so` to `android.packagingOptions.excludes`, writes keep rules for `com.tflite`, `org.tensorflow.lite` and `org.maplibre` (native code finds them by name) plus `-dontwarn org.tensorflow.lite.gpu.**` (the LiteRT GPU delegate references option classes it does not ship; the first R8 build failed on them), and appends an opt-in ABI split block. The blocks are replaced, not skipped, when a prebuild without `--clean` finds an older copy.
+- Result with the coffee model: arm64-v8a 54.5 MB, armeabi-v7a 43.4 MB (dex 13 MB -> 4.5 MB, no `libbarhopper_v3.so`). Adding the two other models (about 6 MB each) leaves both under 70 MB.
+- Checked on the x86_64 Android 15 emulator with an R8 x86_64 build: onboarding, camera preview, gallery scan (same prediction and confidence as the build without R8), history, a new farm and plot, the MapLibre plot map and Settings, with no crash. An ARM-only APK cannot run on that emulator (`SoLoaderDSONotFoundError` under ARM translation), so the ARM APKs were only measured.
+- Windows note: `gradlew assembleRelease` needs `EXPO_NO_METRO_WORKSPACE_ROOT=1` locally; otherwise Metro bundles from the pnpm workspace root and cannot resolve `expo-router/entry.js`.
+- Review fixes (Antigravity, as Codex's fallback): split builds first multiplied `versionCode` by 10 while local single-APK builds did not, so a local build could never install over a release; `withReleaseSigning.js` now always leaves the last digit for the ABI (`1.0.0` -> `100000`, `100001` armeabi-v7a, `100002` arm64-v8a). The plugin's blocks sit between start and end markers so rules added after them survive a prebuild without `--clean`. `release.yml` replaces `/` in manual-run ref names and publishes the R8 `mapping.txt` (artifact and release asset) to decode Java stack traces. Google Sign-In under R8 was not checked: it needs `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, which this machine lacks.
+
+### Cacao Model Retrain as v0.1.1 (`#192`) (2026-12-10)
+
+- `release.yml` checks every `.tflite` against its `registry.json` hash, and `cacao_v0.1.0_fp16.tflite` could not be found anywhere, so `v1.0.0` could not be built. Training is not bit-reproducible, so the retrained file is `cacao_v0.1.1_fp16.tflite`.
+- Same config and recipe, seed `42`. The Zenodo archive gave `1,950` CocoaMonilia images against the `1,055` used in `v0.1.0` (probably an incomplete copy then), so the dataset grew to `3,490` images, mostly more `monilia`.
+- TFLite test: accuracy `89.35%`, macro-F1 `0.8420`, `6.06 MB`. Not comparable with `v0.1.0` (`91.73%`, `0.8502`) because the test split changed.
+- Calibration fell to the default `0.30` floor, where cacao would never abstain, so the registry uses a `0.80` floor as banana does: `94.35%` test precision at `87.5%` coverage.
+- Open points: the retake rate on real field photos and the `monilia` Grad-CAM sample, which activates on the background. Both need a look during field validation.
+
+### v1.0.0 Release Preparation (`#196`) (2026-12-10)
+
+- `release.yml` attached `ml/models/**/registry.json`, three assets with one name. Each is now copied to `<crop>_registry.json` before publishing.
+- BRACOL is `CC BY 4.0` (Mendeley Data metadata and `docs/DATASETS.md`); the app said `CC BY-NC 4.0`.
+- Settings now credits the cacao and banana datasets too, as listed in `docs/DATASETS.md`, and reads the model versions from the registries.
+- The signing secrets are set in the repository. The first manual run that assembled the APK failed with `Java heap space` in `:app:minifyReleaseWithR8` and lint, so the workflow now raises the Gradle heap to 6 GB.
+- Left before the tag: manual `Release` run to build and verify the signature, device tests (`#76`, `#183`-`#189`, `#75`), field validation (`#38`, `#51`), then the version bump from `0.5.0` to `1.0.0` and renaming `[Unreleased]` in `CHANGELOG.md` to `[1.0.0]`, which `release.yml` reads for the release notes.
+
+### Retake for Dark or Blurry Photos (`#198`) (2026-12-10)
+
+- An emulator rehearsal of `#186` showed that the confidence threshold does not catch unusable input: a black photo was reported as coffee leaf rust at `99%`.
+- `app/src/ml/photoQuality.ts` measures the `224x224` input: mean luma under `20` or variance of the Laplacian under `5` forces the retake screen.
+- On the dataset photos resized to `224x224` the limits reject `0` of `2,824` coffee and `3` of `3,490` cacao photos. Banana photos were not available locally for this check.
+- Not covered: a sharp, well lit photo of something that is not a plant still gets a diagnosis.
+
+### Launch Video (`#203`) (2026-12-13)
+
+- The video is built with Remotion outside this repository; only the published file is referenced here.
+- The README embeds a `9.4 MB` 1080p copy uploaded as a GitHub attachment. The `84.6 s` full-quality file is in the `media-v1.0.0` pre-release, not in git history.
+- Its photographs are AI-generated samples. The diagnoses shown are real on-device results for those images, which is not field validation.
+
+### ICAFE Certificate Chain on Render (`#225`) (2026-12-30)
+
+- The first Render build failed with `unable to get local issuer certificate`: `www.icafe.cr` sends only its own certificate. Windows hides this because it fetches missing intermediates by itself; Linux does not.
+- `rag_sources.toml` accepts `issuer_certificate_url`; `rag/fetch.py` downloads that certificate over verified HTTPS and adds it to the context. The chain must still end in a trusted root and the document must still match its pinned SHA-256.
+- Reproduced and fixed locally by trusting only the `certifi` roots; self-signed and wrong-host servers are still rejected.
+
+### Emulator Rehearsal Defects (`#211`-`#213`) (2026-12-22)
+
+- The emulator walkthrough of `#188` (PR `#214`) found three defects, fixed together.
+- `#212`: with the system font at `130%` text was cut. Removing `maxFontSizeMultiplier` removed the cut, so the cause was the cap, not the layouts; the caps are now `2.5`, above Android's maximum of `2.0`. Checked on the emulator at `1.3` (Home, History, Settings, Farms) and `2.0` (Home, History).
+- `#211`: the chip pressable is `48 dp` tall and the `34 dp` pill sits inside it; caller styles (background colour) go to the pill.
+- `#213`: farm form placeholders come from `es.json` / `en.json`, a missing field is explained, and the plot count uses the plural keys.
+- At `2.0` some list rows still show an ellipsis because they use `numberOfLines`; that is intended.
+
+### Services Guide for the Release Credentials (`#223`) (2026-12-30)
+
+- Google shut down `gemini-2.5-flash` on 2026-12-01 and routes its requests to `gemini-3.5-flash-lite`, which has a free tier. The model is a setting (`GEMINI_MODEL`), so no code changed. The new model deprecates `temperature`, which `rag/gemini.py` still sends; it has not been called with a real key yet.
+- The app reads the Firebase *Web* config because it uses the Firebase JS SDK; the Android registration only serves Google Sign-In, by SHA-1. Nothing reads `google-services.json` or `EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME`.

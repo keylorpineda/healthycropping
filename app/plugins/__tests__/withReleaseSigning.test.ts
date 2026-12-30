@@ -44,9 +44,9 @@ describe('withReleaseSigning config plugin', () => {
 
   describe('versionCodeFor', () => {
     it('derives versionCode from semantic versions', () => {
-      expect(versionCodeFor('0.5.0')).toBe(500);
-      expect(versionCodeFor('1.0.0')).toBe(10000);
-      expect(versionCodeFor('1.2.3')).toBe(10203);
+      expect(versionCodeFor('0.5.0')).toBe(5000);
+      expect(versionCodeFor('1.0.0')).toBe(100000);
+      expect(versionCodeFor('1.2.3')).toBe(102030);
     });
 
     it('throws for non-semver or out-of-range versions', () => {

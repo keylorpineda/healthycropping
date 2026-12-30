@@ -9,7 +9,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { fontWeights, useReducedMotion, useTheme, withFontFamily } from '@/theme';
+
+import { Icon } from './Icon';
+import { StatusDot, type StatusDotTone } from './StatusDot';
 
 export type ToastVariant = 'success' | 'warning' | 'error' | 'info';
 
@@ -92,20 +95,25 @@ export function Toast({
 
   if (!visible) return null;
 
-  // Resolve Variant Colors
+  // Resolve variant accent color & status dot tone
   let accentColor: string = theme.colors.primary;
+  let dotTone: StatusDotTone = 'healthy';
   switch (variant) {
     case 'success':
       accentColor = theme.colors.status.healthy.main;
+      dotTone = 'healthy';
       break;
     case 'warning':
       accentColor = theme.colors.status.watch.main;
+      dotTone = 'watch';
       break;
     case 'error':
-      accentColor = theme.colors.status.actNow.main;
+      accentColor = theme.colors.status.act.main;
+      dotTone = 'act';
       break;
     case 'info':
       accentColor = theme.colors.primary;
+      dotTone = 'healthy';
       break;
   }
 
@@ -118,19 +126,17 @@ export function Toast({
         styles.container,
         {
           backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.borderSubtle,
-          borderWidth: 1,
-          borderLeftColor: accentColor,
-          borderLeftWidth: 5,
-          borderRadius: theme.radii.md,
-          paddingLeft: theme.spacing.md,
+          borderRadius: theme.radii.tonalBox,
+          paddingLeft: theme.spacing.lg,
           paddingRight: theme.spacing.xs,
           paddingVertical: theme.spacing.sm,
+          gap: theme.spacing.md,
         },
-        theme.elevation.md,
+        theme.elevation.card,
         animatedStyle,
       ]}
     >
+      <StatusDot tone={dotTone} size="md" />
       <View style={styles.textContainer}>
         {title ? (
           <Text
@@ -154,7 +160,13 @@ export function Toast({
           accessibilityLabel={action.label}
           style={styles.actionButton}
         >
-          <Text style={[theme.typography.callout, { color: accentColor, fontWeight: '700' }]}>
+          <Text
+            style={[
+              theme.typography.callout,
+              withFontFamily('body', fontWeights.bold),
+              { color: accentColor },
+            ]}
+          >
             {action.label}
           </Text>
         </Pressable>
@@ -169,13 +181,7 @@ export function Toast({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           style={styles.dismissButton}
         >
-          <Text
-            importantForAccessibility="no"
-            accessible={false}
-            style={[theme.typography.bodyBold, { color: theme.colors.textTertiary, fontSize: 16 }]}
-          >
-            ✕
-          </Text>
+          <Icon name="close" size={18} color={theme.colors.textTertiary} />
         </Pressable>
       ) : null}
     </Animated.View>
