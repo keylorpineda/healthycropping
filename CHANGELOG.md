@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `DELETE /me` erases the caller's Cloudinary photos, Firestore documents and Firebase account, in that order (`#218`). It needs a sign-in from the last 5 minutes and can be repeated after a partial failure.
+
+### Changed
+
+- The API rejects revoked tokens and tokens of deleted or disabled users on every authenticated endpoint (`#218`).
+
 ## [1.0.0] - 2026-12-22
 
 ### Highlights

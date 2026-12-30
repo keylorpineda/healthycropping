@@ -553,3 +553,10 @@ This log documents what was built, key architectural decisions, and technical pr
 
 - Google shut down `gemini-2.5-flash` on 2026-12-01 and routes its requests to `gemini-3.5-flash-lite`, which has a free tier. The model is a setting (`GEMINI_MODEL`), so no code changed. The new model deprecates `temperature`, which `rag/gemini.py` still sends; it has not been called with a real key yet.
 - The app reads the Firebase *Web* config because it uses the Firebase JS SDK; the Android registration only serves Google Sign-In, by SHA-1. Nothing reads `google-services.json` or `EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME`.
+
+### Account Deletion in the API (`#218`) (2026-12-30)
+
+- `DELETE /me` runs three steps in a fixed order and stops at the first failure: photos, documents, Firebase user. The scan documents are the only record that photos exist, so they are kept until the photos are gone; the account is kept until last so the user can sign in and retry.
+- Deletion is physical, including documents already marked as deleted, across `farms`, `plots`, `scans` and `ndviCache`. A new collection with user data must be added to `USER_COLLECTIONS`.
+- `verify_id_token` now uses `check_revoked=True`: a token outlives its account by up to an hour and could have recreated data. The cost is one Firebase Auth lookup per authenticated request.
+- Tested with fakes only; it has not run against real Firebase and Cloudinary accounts yet.

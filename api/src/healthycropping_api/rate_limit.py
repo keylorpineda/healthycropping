@@ -24,6 +24,8 @@ EXPLANATIONS_LIMIT: Final = "20/hour"
 WEATHER_LIMIT: Final = "60/hour"
 # Earth Engine Community tier quota is shared by every user of the project (#43).
 NDVI_LIMIT: Final = "10/hour"
+# Account deletion runs Admin API calls across Cloudinary, Firestore, and Firebase Auth (#218).
+ACCOUNT_DELETE_LIMIT: Final = "10/hour"
 _UID_STATE: Final = "rate_limit_uid"
 
 

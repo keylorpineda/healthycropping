@@ -25,6 +25,13 @@ from healthycropping_api.routers import (
     weather,
     weather_risk,
 )
+from healthycropping_api.services.account import (
+    AccountEraser,
+    AuthUserDeleter,
+    CloudinaryPhotoDeleter,
+    FirebaseAuthUserDeleter,
+    PhotoDeleter,
+)
 from healthycropping_api.services.ndvi import EarthEngineNdviProvider, NdviProvider
 from healthycropping_api.services.ndvi_cache import DailyQuota
 from healthycropping_api.services.weather import WeatherService
@@ -36,6 +43,21 @@ def _firestore_store(project_id: str | None) -> DocumentStore:
         return firestore.client(get_firebase_app(project_id))
 
     return FirestoreDocumentStore(client_factory)
+
+
+def _photo_deleter(settings: Settings) -> PhotoDeleter | None:
+    """Cloudinary photo deleter, or None when Cloudinary is not configured."""
+    if (
+        not settings.cloudinary_cloud_name
+        or not settings.cloudinary_api_key
+        or not settings.cloudinary_api_secret
+    ):
+        return None
+    return CloudinaryPhotoDeleter(
+        settings.cloudinary_cloud_name,
+        settings.cloudinary_api_key,
+        settings.cloudinary_api_secret,
+    )
 
 
 def _explanation_service(settings: Settings) -> ExplanationService | None:
@@ -65,12 +87,26 @@ def create_app(
     weather_service: WeatherService | None = None,
     ndvi_provider: NdviProvider | None = None,
     ndvi_quota: DailyQuota | None = None,
+    photo_deleter: PhotoDeleter | None = None,
+    auth_user_deleter: AuthUserDeleter | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     app = FastAPI(title="HealthyCropping API", version=__version__)
+    resolved_store = document_store or _firestore_store(settings.firebase_project_id)
+    resolved_photo_deleter = (
+        photo_deleter if photo_deleter is not None else _photo_deleter(settings)
+    )
+    resolved_auth_deleter = auth_user_deleter or FirebaseAuthUserDeleter(
+        settings.firebase_project_id
+    )
     app.state.settings = settings
     app.state.token_verifier = token_verifier or FirebaseTokenVerifier(settings.firebase_project_id)
-    app.state.document_store = document_store or _firestore_store(settings.firebase_project_id)
+    app.state.document_store = resolved_store
+    app.state.account_eraser = AccountEraser(
+        store=resolved_store,
+        photo_deleter=resolved_photo_deleter,
+        auth_deleter=resolved_auth_deleter,
+    )
     app.state.explanation_service = explanation_service or _explanation_service(settings)
     app.state.weather_service = weather_service or WeatherService()
     app.state.ndvi_provider = ndvi_provider or _ndvi_provider(settings)

@@ -104,3 +104,25 @@ def test_contract_end_to_end_sync_and_isolation(client: TestClient) -> None:
     assert [r["status"] for r in results_b] == ["rejected", "rejected"]
     assert results_b[0]["code"] == "farm_not_found"
     assert results_b[1]["code"] == "id_conflict"
+
+
+def test_delete_me_openapi_contract(client: TestClient) -> None:
+    schema = client.get("/openapi.json").json()
+    operation = schema["paths"]["/me"]["delete"]
+
+    assert "parameters" not in operation
+    assert "requestBody" not in operation
+    responses = operation["responses"]
+    assert (
+        responses["200"]["content"]["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/AccountDeleteResponse"
+    )
+    assert (
+        responses["503"]["content"]["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/AccountDeleteResponse"
+    )
+    for status_code in ("401", "403", "429"):
+        assert (
+            responses[status_code]["content"]["application/json"]["schema"]["$ref"]
+            == "#/components/schemas/ErrorResponse"
+        )
