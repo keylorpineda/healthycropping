@@ -1,5 +1,6 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 
+import { FEATURES } from '@/constants/features';
 import { diag } from '@/diagnostics';
 import { type ApiClient, ApiError, apiClient } from './api';
 
@@ -114,6 +115,9 @@ export async function uploadScanPhoto(
   localUri: string,
   { api = apiClient, fetchImpl = fetch }: UploadDeps = {},
 ): Promise<string> {
+  if (!FEATURES.accounts) {
+    throw new UploadError('unavailable', 'not-configured');
+  }
   const startMs = Date.now();
   try {
     const signature = await requestSignature(api, scanId);

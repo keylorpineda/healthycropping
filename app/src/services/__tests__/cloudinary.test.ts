@@ -1,5 +1,6 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { ApiError, type ApiClient } from '../api';
 import { limitDimensions, prepareUploadPhoto, uploadScanPhoto, UploadError } from '../cloudinary';
 
@@ -28,7 +29,12 @@ function okResponse(body: unknown): Response {
 
 describe('cloudinary uploader', () => {
   beforeEach(() => {
+    setFeatureOverridesForTests({ accounts: true });
     manipulate.mockReset();
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   describe('limitDimensions', () => {

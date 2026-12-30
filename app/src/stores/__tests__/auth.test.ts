@@ -1,3 +1,4 @@
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import * as authService from '@/services/auth';
 import { useAuthStore } from '../auth';
 
@@ -14,7 +15,12 @@ const USER = { uid: 'u1', email: 'a@b.cr', providers: ['password'] };
 describe('useAuthStore', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    setFeatureOverridesForTests({ accounts: true });
     useAuthStore.setState({ status: 'loading', user: null });
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('follows Firebase auth changes after start', () => {

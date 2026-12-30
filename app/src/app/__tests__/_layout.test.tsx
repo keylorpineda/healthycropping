@@ -11,9 +11,12 @@ jest.mock('expo-router', () => {
   const ReactActual = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   const StackScreen = () => null;
+  const StackProtected = ({ guard, children }: { guard: boolean; children?: React.ReactNode }) =>
+    guard ? ReactActual.createElement(ReactActual.Fragment, null, children) : null;
   const Stack = ({ children }: { children?: React.ReactNode }) =>
     ReactActual.createElement(View, { testID: 'root-stack' }, children);
   Stack.Screen = StackScreen;
+  Stack.Protected = StackProtected;
   return {
     Stack,
     usePathname: jest.fn(() => '/'),

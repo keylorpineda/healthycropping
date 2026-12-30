@@ -227,7 +227,12 @@ describe('Phase 3 diagnostics instrumentation', () => {
   });
 
   it('emits rag_explanation, ndvi_load, and weather_risk_load events without coordinates', async () => {
-    setFeatureOverridesForTests({ weather: true, ndvi: true });
+    setFeatureOverridesForTests({
+      weather: true,
+      ndvi: true,
+      accounts: true,
+      explanations: true,
+    });
     const offlineClient: ApiClient = {
       isConfigured: true,
       request: jest.fn().mockRejectedValue(new ApiError(0, 'network')),

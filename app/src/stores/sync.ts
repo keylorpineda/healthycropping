@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { FEATURES } from '@/constants/features';
 import { countPending } from '@/db';
 import { apiClient } from '@/services/api';
 import { SyncInterruptedError, syncAll } from '@/services/sync';
@@ -111,6 +112,9 @@ export const useSyncStore = create<SyncState>((set, get) => {
     },
 
     requestSync: () => {
+      if (!FEATURES.accounts) {
+        return Promise.resolve();
+      }
       get().refreshPending();
       const auth = useAuthStore.getState();
       if (auth.status !== 'signedIn' || !auth.user || !apiClient.isConfigured) {

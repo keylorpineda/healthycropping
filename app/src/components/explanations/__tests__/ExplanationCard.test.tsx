@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { ExplanationCard } from '@/components/explanations';
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { type ExplanationKey } from '@/db';
 import i18n from '@/i18n';
 import {
@@ -72,7 +73,12 @@ function renderCard(
 describe('ExplanationCard', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    setFeatureOverridesForTests({ accounts: true, explanations: true });
     await i18n.changeLanguage('es');
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('renders nothing when explanationKey is null', () => {

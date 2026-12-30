@@ -1,6 +1,7 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import * as firebaseAuth from 'firebase/auth';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import {
   AuthError,
   getIdToken,
@@ -67,8 +68,13 @@ const FULL_ENV = {
 describe('auth service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    setFeatureOverridesForTests({ accounts: true });
     resetAuthForTests(readFirebaseConfig(FULL_ENV));
     mockAuth.currentUser = null;
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   afterAll(() => resetAuthForTests());

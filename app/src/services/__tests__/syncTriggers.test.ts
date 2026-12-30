@@ -1,6 +1,7 @@
 import NetInfo from '@react-native-community/netinfo';
 import { AppState } from 'react-native';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { useAuthStore } from '@/stores/auth';
 import { useSyncStore } from '@/stores/sync';
 import { claimLocalData } from '../syncMeta';
@@ -34,6 +35,7 @@ describe('sync triggers', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    setFeatureOverridesForTests({ accounts: true });
     useAuthStore.setState({ status: 'signedOut', user: null });
     (NetInfo.addEventListener as jest.Mock).mockImplementation((listener: NetListener) => {
       netListener = listener;
@@ -46,7 +48,10 @@ describe('sync triggers', () => {
     stop = startSyncTriggers();
   });
 
-  afterEach(() => stop());
+  afterEach(() => {
+    stop();
+    resetFeatureOverridesForTests();
+  });
 
   it('treats unknown reachability as online', () => {
     expect(isOnline({ isConnected: true, isInternetReachable: null })).toBe(true);

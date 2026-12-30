@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppBar, Badge, BrandMark, Button, Card, Chip, Divider } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import { type SupportedLanguage } from '@/i18n';
 import { MODEL_REGISTRIES } from '@/ml/registry';
 import { toAuthError } from '@/services/auth';
@@ -79,7 +80,9 @@ export function SettingsScreen({
   const installedSize = useMemo(() => formatInstalledModelsSize(), []);
 
   useEffect(() => {
-    refreshPending();
+    if (FEATURES.accounts) {
+      refreshPending();
+    }
   }, [refreshPending]);
 
   useEffect(() => {
@@ -301,105 +304,107 @@ export function SettingsScreen({
         </Card>
 
         {/* Account & Sync Section */}
-        <Card variant="tonal" style={styles.card}>
-          <Text
-            maxFontSizeMultiplier={fontScaleLimits.heading}
-            style={[
-              theme.typography.itemTitle,
-              styles.cardHeading,
-              { color: theme.colors.textPrimary },
-            ]}
-          >
-            {t('settings.accountSection')}
-          </Text>
+        {FEATURES.accounts ? (
+          <Card variant="tonal" style={styles.card} testID="settings-account-card">
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.heading}
+              style={[
+                theme.typography.itemTitle,
+                styles.cardHeading,
+                { color: theme.colors.textPrimary },
+              ]}
+            >
+              {t('settings.accountSection')}
+            </Text>
 
-          <Text
-            maxFontSizeMultiplier={fontScaleLimits.body}
-            style={[theme.typography.cardBody, { color: theme.colors.textSecondary }]}
-            testID="settings-account-status"
-          >
-            {authUser
-              ? t('settings.accountSignedIn', { email: authUser.email ?? '' })
-              : t('settings.accountPlaceholder')}
-          </Text>
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
+              style={[theme.typography.cardBody, { color: theme.colors.textSecondary }]}
+              testID="settings-account-status"
+            >
+              {authUser
+                ? t('settings.accountSignedIn', { email: authUser.email ?? '' })
+                : t('settings.accountPlaceholder')}
+            </Text>
 
-          {authUser ? (
-            <View style={styles.accountDetails} testID="settings-sync-details">
-              <Text
-                maxFontSizeMultiplier={fontScaleLimits.body}
-                style={[theme.typography.caption, { color: theme.colors.textSecondary }]}
-                testID="settings-last-synced"
-              >
-                {lastSyncedLabel}
-              </Text>
-              <Text
-                maxFontSizeMultiplier={fontScaleLimits.body}
-                style={[theme.typography.caption, { color: theme.colors.textSecondary }]}
-                testID="settings-pending-count"
-              >
-                {pendingCount > 0
-                  ? t('sync.pending', { count: pendingCount })
-                  : t('settings.nothingPending')}
-              </Text>
+            {authUser ? (
+              <View style={styles.accountDetails} testID="settings-sync-details">
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.body}
+                  style={[theme.typography.caption, { color: theme.colors.textSecondary }]}
+                  testID="settings-last-synced"
+                >
+                  {lastSyncedLabel}
+                </Text>
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.body}
+                  style={[theme.typography.caption, { color: theme.colors.textSecondary }]}
+                  testID="settings-pending-count"
+                >
+                  {pendingCount > 0
+                    ? t('sync.pending', { count: pendingCount })
+                    : t('settings.nothingPending')}
+                </Text>
+                <Button
+                  title={t('settings.syncNow')}
+                  onPress={() => void requestSync()}
+                  loading={syncPhase === 'syncing'}
+                  disabled={syncPhase === 'syncing'}
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                  style={styles.actionSpacing}
+                  testID="settings-sync-now-btn"
+                />
+                {onManageAccount ? (
+                  <Button
+                    title={t('settings.accountManage')}
+                    onPress={onManageAccount}
+                    variant="tonal"
+                    size="md"
+                    fullWidth
+                    style={[styles.secondaryActionSpacing, { backgroundColor: nestedControlBg }]}
+                    testID="settings-manage-account-btn"
+                  />
+                ) : null}
+                <Button
+                  title={t('auth.signOut')}
+                  onPress={handleSignOut}
+                  variant="text"
+                  size="md"
+                  fullWidth
+                  style={styles.secondaryActionSpacing}
+                  testID="settings-sign-out-btn"
+                />
+                {signOutError ? (
+                  <Text
+                    accessibilityRole="alert"
+                    maxFontSizeMultiplier={fontScaleLimits.body}
+                    style={[
+                      theme.typography.caption,
+                      styles.errorNote,
+                      { color: theme.colors.status.act.main },
+                    ]}
+                    testID="settings-sign-out-error"
+                  >
+                    {t(signOutError)}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
+            {!authUser && onSignIn ? (
               <Button
-                title={t('settings.syncNow')}
-                onPress={() => void requestSync()}
-                loading={syncPhase === 'syncing'}
-                disabled={syncPhase === 'syncing'}
+                title={t('settings.accountSignIn')}
+                onPress={onSignIn}
                 variant="primary"
                 size="md"
                 fullWidth
                 style={styles.actionSpacing}
-                testID="settings-sync-now-btn"
+                testID="settings-sign-in-btn"
               />
-              {onManageAccount ? (
-                <Button
-                  title={t('settings.accountManage')}
-                  onPress={onManageAccount}
-                  variant="tonal"
-                  size="md"
-                  fullWidth
-                  style={[styles.secondaryActionSpacing, { backgroundColor: nestedControlBg }]}
-                  testID="settings-manage-account-btn"
-                />
-              ) : null}
-              <Button
-                title={t('auth.signOut')}
-                onPress={handleSignOut}
-                variant="text"
-                size="md"
-                fullWidth
-                style={styles.secondaryActionSpacing}
-                testID="settings-sign-out-btn"
-              />
-              {signOutError ? (
-                <Text
-                  accessibilityRole="alert"
-                  maxFontSizeMultiplier={fontScaleLimits.body}
-                  style={[
-                    theme.typography.caption,
-                    styles.errorNote,
-                    { color: theme.colors.status.act.main },
-                  ]}
-                  testID="settings-sign-out-error"
-                >
-                  {t(signOutError)}
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
-          {!authUser && onSignIn ? (
-            <Button
-              title={t('settings.accountSignIn')}
-              onPress={onSignIn}
-              variant="primary"
-              size="md"
-              fullWidth
-              style={styles.actionSpacing}
-              testID="settings-sign-in-btn"
-            />
-          ) : null}
-        </Card>
+            ) : null}
+          </Card>
+        ) : null}
 
         {/* About & Credits Section */}
         <Card variant="tonal" style={styles.card}>

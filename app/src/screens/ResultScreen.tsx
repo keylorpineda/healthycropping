@@ -15,6 +15,7 @@ import {
   ProgressMeter,
   StatusDot,
 } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import { diag } from '@/diagnostics';
 import { type InferencePrediction } from '@/ml/types';
 import { explanationKeyFor } from '@/services/explanations';
@@ -615,11 +616,13 @@ export function ResultScreen({
         </Card>
 
         {/* Grounded Gemini RAG Explanation with interactive citations */}
-        <ExplanationCard
-          explanationKey={scanId === null ? null : explanationKeyFor(prediction, language)}
-          testID="result-explanation"
-          {...(scanId ? { scanId } : {})}
-        />
+        {FEATURES.explanations ? (
+          <ExplanationCard
+            explanationKey={scanId === null ? null : explanationKeyFor(prediction, language)}
+            testID="result-explanation"
+            {...(scanId ? { scanId } : {})}
+          />
+        ) : null}
 
         {/* Mandatory Agronomic Disclaimer (borderless tonal card) */}
         <Card variant="tonal" testID="result-disclaimer-box">

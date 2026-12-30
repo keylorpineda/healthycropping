@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { closeDatabase, farmsRepository, getDatabase } from '@/db';
 import i18n from '@/i18n';
 import { createApiClient } from '@/services/api';
@@ -35,6 +36,7 @@ function jsonResponse(status: number, body?: unknown): Response {
 describe('Delete account UI flow', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    setFeatureOverridesForTests({ accounts: true });
     closeDatabase();
     mockDb.reset();
     getDatabase();
@@ -42,6 +44,10 @@ describe('Delete account UI flow', () => {
     useSyncStore.getState().reset();
     useAuthStore.setState({ status: 'signedIn', user: PASSWORD_USER });
     await i18n.changeLanguage('es');
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   describe('AccountScreen entry point', () => {

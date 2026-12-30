@@ -3,6 +3,7 @@ import { Alert, StyleSheet, type AlertButton } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { initDatabase, scansRepository } from '@/db';
 import i18n from '@/i18n';
 import * as registry from '@/ml/registry';
@@ -24,10 +25,15 @@ function renderWithTheme(ui: React.ReactElement) {
 
 describe('Screen Suite: Onboarding, Home & Settings', () => {
   beforeEach(async () => {
+    resetFeatureOverridesForTests();
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
     usePreferencesStore.getState().resetPreferences();
     await i18n.changeLanguage('es');
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   describe('OnboardingScreen', () => {
@@ -317,6 +323,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
     });
 
     it('offers sign-in while signed out without local-mode filler', () => {
+      setFeatureOverridesForTests({ accounts: true });
       useAuthStore.setState({ status: 'signedOut', user: null });
       const onSignIn = jest.fn();
       const onOpenLicenses = jest.fn();
@@ -350,6 +357,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
         });
 
       beforeEach(() => {
+        setFeatureOverridesForTests({ accounts: true });
         useAuthStore.setState({
           status: 'signedIn',
           user: { uid: 'u1', email: 'ana@finca.cr', providers: ['password'] },
@@ -408,6 +416,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
     });
 
     it('shows the signed-in email and links to account management', () => {
+      setFeatureOverridesForTests({ accounts: true });
       useAuthStore.setState({
         status: 'signedIn',
         user: { uid: 'u1', email: 'ana@finca.cr', providers: ['password'] },

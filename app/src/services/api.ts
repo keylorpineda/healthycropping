@@ -1,3 +1,4 @@
+import { FEATURES } from '@/constants/features';
 import { diag } from '@/diagnostics';
 import { getIdToken } from './auth';
 
@@ -199,8 +200,31 @@ export function createApiClient({
   };
 }
 
-/** Default client; `EXPO_PUBLIC_API_URL` must be read literally so Expo inlines it. */
-export const apiClient: ApiClient = createApiClient({
+const defaultApiClient: ApiClient = createApiClient({
   baseUrl: process.env.EXPO_PUBLIC_API_URL,
   getToken: getIdToken,
 });
+
+/** Default client; `EXPO_PUBLIC_API_URL` must be read literally so Expo inlines it. */
+export const apiClient: ApiClient = {
+  get isConfigured(): boolean {
+    return FEATURES.accounts && defaultApiClient.isConfigured;
+  },
+  request<T>(path: string, options?: RequestOptions): Promise<T> {
+    if (!FEATURES.accounts) {
+      const method = options?.method ?? 'GET';
+      const endpoint = endpointForDiagnostics(path);
+      diag.warn('http_request', {
+        method,
+        endpoint,
+        http_status: 0,
+        retries: 0,
+        ok: false,
+        error_type: 'not-configured',
+        duration_ms: 0,
+      });
+      return Promise.reject(new ApiError(0, 'not-configured'));
+    }
+    return defaultApiClient.request<T>(path, options);
+  },
+};

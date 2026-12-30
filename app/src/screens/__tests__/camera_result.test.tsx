@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
 
 import { AnalyzingOverlay, PhotoTipsSheet } from '@/components/camera';
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { explanationsRepository, initDatabase } from '@/db';
 import i18n from '@/i18n';
 import { type InferencePrediction } from '@/ml/types';
@@ -42,10 +43,15 @@ function renderWithTheme(ui: React.ReactElement) {
 describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    resetFeatureOverridesForTests();
     mockedUseReducedMotion.mockReturnValue(false);
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
     await i18n.changeLanguage('es');
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   describe('PhotoTipsSheet', () => {
@@ -350,6 +356,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
     });
 
     it('renders Gemini RAG explanation with interactive citations and disclaimer', async () => {
+      setFeatureOverridesForTests({ accounts: true, explanations: true });
       explanationsRepository.save(
         {
           crop: 'coffee',
@@ -495,6 +502,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
     });
 
     it('withholds result-explanation while scanId is null and renders it when scanId is omitted', async () => {
+      setFeatureOverridesForTests({ accounts: true, explanations: true });
       const { unmount } = renderWithTheme(
         <ResultScreen
           imageUri="file:///mock/captured_photo.jpg"

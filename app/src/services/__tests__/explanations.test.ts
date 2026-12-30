@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { explanationsRepository, initDatabase, type ExplanationKey } from '@/db';
 import { ApiError, type ApiClient } from '@/services/api';
 import {
@@ -69,8 +70,13 @@ async function expectFailure(promise: Promise<unknown>, reason: ExplanationFailu
 
 describe('explanations service', () => {
   beforeEach(() => {
+    setFeatureOverridesForTests({ accounts: true, explanations: true });
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('fetches an explanation online, sends only the 4 key fields, and caches it', async () => {

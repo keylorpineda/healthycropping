@@ -14,6 +14,7 @@ import {
   Sheet,
   StatusDot,
 } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import {
   farmsRepository,
   plotsRepository,
@@ -544,19 +545,21 @@ export function ScanDetailScreen({
         </Card>
 
         {/* Grounded Gemini RAG Explanation */}
-        <ExplanationCard
-          explanationKey={explanationKeyFor(
-            {
-              crop: scan.crop,
-              predictedClass: scan.predicted_class,
-              severity: scan.severity,
-              isLowConfidence: Boolean(scan.is_low_confidence),
-            },
-            language,
-          )}
-          testID="scan-detail-explanation"
-          scanId={scan.id}
-        />
+        {FEATURES.explanations ? (
+          <ExplanationCard
+            explanationKey={explanationKeyFor(
+              {
+                crop: scan.crop,
+                predictedClass: scan.predicted_class,
+                severity: scan.severity,
+                isLowConfidence: Boolean(scan.is_low_confidence),
+              },
+              language,
+            )}
+            testID="scan-detail-explanation"
+            scanId={scan.id}
+          />
+        ) : null}
 
         {/* Location Assignment Card (tonal, borderless) */}
         <Card variant="tonal" testID="scan-detail-location-card">

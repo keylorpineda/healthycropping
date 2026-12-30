@@ -2,6 +2,7 @@ import React from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import i18n from '@/i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useSyncStore } from '@/stores/sync';
@@ -23,6 +24,7 @@ function renderPill() {
 
 describe('SyncStatusPill', () => {
   beforeEach(async () => {
+    setFeatureOverridesForTests({ accounts: true });
     await i18n.changeLanguage('es');
     useSyncStore.getState().reset();
     useAuthStore.setState({
@@ -32,6 +34,7 @@ describe('SyncStatusPill', () => {
   });
 
   afterEach(() => {
+    resetFeatureOverridesForTests();
     jest.restoreAllMocks();
   });
 

@@ -1,5 +1,6 @@
 import { QueryClient, useQuery, type UseQueryResult } from '@tanstack/react-query';
 
+import { FEATURES } from '@/constants/features';
 import {
   explanationId,
   explanationsRepository,
@@ -226,6 +227,9 @@ export async function loadExplanation(
   key: ExplanationKey,
   deps: LoadExplanationDeps = {},
 ): Promise<ExplanationResult> {
+  if (!FEATURES.explanations) {
+    throw new ExplanationError('notConfigured');
+  }
   const { repository = explanationsRepository, scanId } = deps;
   const startMs = Date.now();
   let result: ExplanationResult;
@@ -375,6 +379,9 @@ export function useExplanation(
     {
       queryKey: ['explanation', key ? explanationId(key) : null, scanId ?? null, signedIn],
       queryFn: async () => {
+        if (!FEATURES.explanations) {
+          throw new ExplanationError('notConfigured');
+        }
         if (!key) {
           throw new ExplanationError('unavailable');
         }
@@ -384,7 +391,7 @@ export function useExplanation(
           throw error instanceof ExplanationError ? error : new ExplanationError('unavailable');
         }
       },
-      enabled: key !== null,
+      enabled: FEATURES.explanations && key !== null,
     },
     queryClient,
   );

@@ -185,7 +185,7 @@ export function HomeScreen({
               {t('common.appName')}
             </Text>
           </View>
-          <SyncStatusPill testID="home-sync-pill" />
+          {FEATURES.accounts ? <SyncStatusPill testID="home-sync-pill" /> : null}
         </View>
 
         {FEATURES.weather ? <WeatherAlertBanner onOpenPlot={onOpenPlot} /> : null}
