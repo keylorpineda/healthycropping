@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import {
   type BoundaryPoint,
   farmsRepository,
@@ -44,12 +45,14 @@ function renderWithTheme(ui: React.ReactElement) {
 
 describe('plot map UI', () => {
   beforeEach(async () => {
+    setFeatureOverridesForTests({ onlineMapTiles: true });
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
     await i18n.changeLanguage('en');
   });
 
   afterEach(() => {
+    resetFeatureOverridesForTests();
     weatherRiskQueryClient.clear();
   });
 

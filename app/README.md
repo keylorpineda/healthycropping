@@ -58,7 +58,18 @@ pnpm format:check
 
 # Run unit tests
 pnpm test
+
+# Regenerate bundled production dependency licenses JSON
+pnpm licenses
 ```
+
+### Compile-Time Feature Switches
+
+Optional external-data features are controlled by compile-time environment variables (see `app/.env.example`). Every flag defaults to **OFF** and is enabled only when set to the exact string `"1"`:
+
+- `EXPO_PUBLIC_FEATURE_WEATHER`: enables Open-Meteo weather disease-risk alerts and cards (`WeatherAlertBanner`, `WeatherRiskCard`, and weather risk requests).
+- `EXPO_PUBLIC_FEATURE_NDVI`: enables Sentinel-2 satellite vigor cards, service calls, and local NDVI caching (`NdviCard`, `services/ndvi`).
+- `EXPO_PUBLIC_FEATURE_MAP_TILES`: enables OpenStreetMap raster tiles, tile caching, and OSM attribution on the plot map. When OFF, MapLibre renders a local theme-colored background with zero remote requests while keeping plot points, boundaries, and scan hotspots working.
 
 ### Running on Android
 

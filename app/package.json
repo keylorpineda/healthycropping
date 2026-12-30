@@ -12,7 +12,8 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,json}\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,json}\"",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
-    "test": "jest"
+    "test": "jest",
+    "generate:licenses": "node scripts/generate-licenses.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",

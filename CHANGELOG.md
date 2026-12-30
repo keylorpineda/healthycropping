@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The API rejects revoked tokens and tokens of deleted or disabled users on every authenticated endpoint (`#218`).
+- Offline "Licenses and attributions" screen in Settings: datasets, photos, fonts, services and every open-source package with its license text (`#220`).
+- Build switches for weather risk, NDVI and online map tiles. All three are off by default until their providers are licensed for a commercial channel; plots are drawn on a plain local map (`#220`).
 
 ### Changed
 

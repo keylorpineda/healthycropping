@@ -14,6 +14,7 @@ import {
   FarmsScreen,
   HistoryScreen,
   HomeScreen,
+  LicensesScreen,
   OnboardingScreen,
   PlotDetailScreen,
   PlotMapScreen,
@@ -328,13 +329,14 @@ describe('Accessibility Suite', () => {
     auditInteractive(screen.UNSAFE_root);
   });
 
-  it('audits SettingsScreen, SignInScreen, and AccountScreen including language and theme chips', () => {
+  it('audits SettingsScreen, LicensesScreen, SignInScreen, and AccountScreen including language and theme chips', () => {
     const { unmount: unmountSettings } = renderWithTheme(
       <SettingsScreen
         onBack={jest.fn()}
         onReplayOnboarding={jest.fn()}
         onSignIn={jest.fn()}
         onManageAccount={jest.fn()}
+        onOpenLicenses={jest.fn()}
       />,
     );
 
@@ -352,6 +354,10 @@ describe('Accessibility Suite', () => {
       expect(chip.props.accessibilityState.checked).toBe(chip.props.accessibilityState.selected);
     }
     unmountSettings();
+
+    const { unmount: unmountLicenses } = renderWithTheme(<LicensesScreen onBack={jest.fn()} />);
+    auditInteractive(screen.UNSAFE_root);
+    unmountLicenses();
 
     const { unmount: unmountSignIn } = renderWithTheme(
       <SignInScreen onSuccess={jest.fn()} onSkip={jest.fn()} onSwitchMode={jest.fn()} />,

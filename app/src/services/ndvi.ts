@@ -1,5 +1,6 @@
 import { QueryClient, useQuery, type UseQueryResult } from '@tanstack/react-query';
 
+import { FEATURES } from '@/constants/features';
 import { plotNdviRepository, type Plot, type PlotNdviRepository } from '@/db';
 import { diag } from '@/diagnostics';
 import { useAuthStore } from '@/stores/auth';
@@ -215,6 +216,9 @@ export async function loadPlotNdvi(
     force = false,
   }: LoadPlotNdviDeps = {},
 ): Promise<PlotNdviResult> {
+  if (!FEATURES.ndvi) {
+    throw new NdviError('notConfigured');
+  }
   const startMs = Date.now();
   const geometryKey = plotGeometryKey(plot);
   if (geometryKey === null) {
@@ -368,6 +372,9 @@ export function usePlotNdvi(
     {
       queryKey,
       queryFn: async () => {
+        if (!FEATURES.ndvi) {
+          throw new NdviError('notConfigured');
+        }
         if (!plot) {
           throw new NdviError('noLocation');
         }
@@ -377,12 +384,12 @@ export function usePlotNdvi(
           throw toError(error);
         }
       },
-      enabled: plot !== null,
+      enabled: FEATURES.ndvi && plot !== null,
     },
     queryClient,
   );
   const refresh = () => {
-    if (!plot) {
+    if (!FEATURES.ndvi || !plot) {
       return;
     }
     void queryClient

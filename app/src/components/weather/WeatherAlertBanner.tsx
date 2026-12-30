@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Icon, StatusDot } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import { useWeatherAlerts, type UseWeatherAlertsOptions } from '@/services/weatherRisk';
 import { fontWeights, layoutSpacing, useTheme, withFontFamily } from '@/theme';
 
@@ -26,6 +27,10 @@ export function WeatherAlertBanner({
   const { t } = useTranslation();
   const theme = useTheme();
   const query = useWeatherAlerts(options);
+
+  if (!FEATURES.weather) {
+    return null;
+  }
 
   const alerts = query.data ?? [];
   const top = alerts[0];

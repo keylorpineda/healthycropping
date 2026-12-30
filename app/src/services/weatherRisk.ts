@@ -1,5 +1,6 @@
 import { QueryClient, useQuery, type UseQueryResult } from '@tanstack/react-query';
 
+import { FEATURES } from '@/constants/features';
 import {
   plotsRepository,
   weatherRisksRepository,
@@ -268,6 +269,9 @@ export async function loadWeatherRisk(
     force = false,
   }: LoadWeatherRiskDeps = {},
 ): Promise<WeatherRiskResult> {
+  if (!FEATURES.weather) {
+    throw new WeatherRiskError('notConfigured');
+  }
   const startMs = Date.now();
   const { latitude, longitude } = plot;
   if (latitude === null || longitude === null) {
@@ -433,6 +437,9 @@ export function useWeatherRisk(
     {
       queryKey,
       queryFn: async () => {
+        if (!FEATURES.weather) {
+          throw new WeatherRiskError('notConfigured');
+        }
         if (!plot) {
           throw new WeatherRiskError('noLocation');
         }
@@ -442,12 +449,12 @@ export function useWeatherRisk(
           throw toError(error);
         }
       },
-      enabled: plot !== null,
+      enabled: FEATURES.weather && plot !== null,
     },
     queryClient,
   );
   const refresh = () => {
-    if (!plot) {
+    if (!FEATURES.weather || !plot) {
       return;
     }
     void queryClient
@@ -483,6 +490,9 @@ export async function loadWeatherAlerts(
   plots: Plot[],
   load: (plot: LocatedPlot) => Promise<WeatherRiskResult> = (plot) => loadWeatherRisk(plot),
 ): Promise<WeatherAlert[]> {
+  if (!FEATURES.weather) {
+    return [];
+  }
   const alerts: WeatherAlert[] = [];
   for (const plot of plots) {
     if (plot.latitude === null || plot.longitude === null) {
@@ -519,9 +529,13 @@ export function useWeatherAlerts({
     {
       queryKey: ['weather-alerts', signedIn],
       queryFn: async () => {
+        if (!FEATURES.weather) {
+          return [];
+        }
         const plots = loadPlots ? loadPlots() : plotsRepository.getAll();
         return loadWeatherAlerts(plots, load);
       },
+      enabled: FEATURES.weather,
       // Mostly SQLite reads; re-read on every visit so a newly set plot point shows up.
       staleTime: 0,
     },

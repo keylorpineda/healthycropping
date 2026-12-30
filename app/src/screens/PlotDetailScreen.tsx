@@ -15,6 +15,7 @@ import {
 import { NdviCard } from '@/components/ndvi';
 import { AppBar, Badge, Button, Card, EmptyState, TextField } from '@/components/ui';
 import { WeatherRiskCard } from '@/components/weather';
+import { FEATURES } from '@/constants/features';
 import {
   farmsRepository,
   parseBoundaryGeoJson,
@@ -214,7 +215,13 @@ export function PlotDetailScreen({
                 accessibilityLiveRegion={locationError ? 'polite' : 'none'}
                 testID="plot-detail-location-hint"
               >
-                {t(locationError ? `farms.${locationError}` : 'farms.locationHint')}
+                {t(
+                  locationError
+                    ? `farms.${locationError}`
+                    : FEATURES.weather
+                      ? 'farms.locationHintWeather'
+                      : 'farms.locationHint',
+                )}
               </Text>
               <View style={styles.buttons}>
                 <Button
@@ -298,9 +305,9 @@ export function PlotDetailScreen({
           )}
         </Card>
 
-        <WeatherRiskCard plot={plot} />
+        {FEATURES.weather ? <WeatherRiskCard plot={plot} /> : null}
 
-        <NdviCard plot={plot} />
+        {FEATURES.ndvi ? <NdviCard plot={plot} /> : null}
       </ScrollView>
     </SafeAreaView>
   );

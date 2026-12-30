@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppBar, Badge, BrandMark, Button, Card, Chip, Divider } from '@/components/ui';
-import { PHOTO_CREDITS } from '@/constants/photoCredits';
 import { type SupportedLanguage } from '@/i18n';
 import { MODEL_REGISTRIES } from '@/ml/registry';
 import { toAuthError } from '@/services/auth';
@@ -24,6 +23,7 @@ export interface SettingsScreenProps {
   onReplayOnboarding?: () => void;
   onSignIn?: () => void;
   onManageAccount?: () => void;
+  onOpenLicenses?: () => void;
   /** Bottom tab bar selection handler. */
   onSelectTab?: (tab: MainTabKey) => void;
   testID?: string;
@@ -50,6 +50,7 @@ export function SettingsScreen({
   onReplayOnboarding,
   onSignIn,
   onManageAccount,
+  onOpenLicenses,
   onSelectTab,
   testID = 'settings-screen',
 }: SettingsScreenProps): React.JSX.Element {
@@ -475,54 +476,18 @@ export function SettingsScreen({
             </Text>
           </View>
 
-          <View style={styles.aboutBlock}>
-            <Text
-              maxFontSizeMultiplier={fontScaleLimits.body}
-              style={[theme.typography.alertTitle, { color: theme.colors.textPrimary }]}
-            >
-              {t('settings.datasetsTitle')}
-            </Text>
-            <Text
-              maxFontSizeMultiplier={fontScaleLimits.body}
-              style={[theme.typography.cardBody, { color: theme.colors.textSecondary }]}
-              testID="settings-dataset-details"
-            >
-              {t('settings.datasetsDetails')}
-            </Text>
-          </View>
-
-          <Divider style={styles.sectionDivider} />
-
-          <View style={styles.aboutBlock} testID="settings-photo-credits">
-            <Text
-              maxFontSizeMultiplier={fontScaleLimits.body}
-              style={[theme.typography.alertTitle, { color: theme.colors.textPrimary }]}
-              testID="settings-photo-credits-title"
-            >
-              {t('settings.photoCreditsTitle')}
-            </Text>
-            <Text
-              maxFontSizeMultiplier={fontScaleLimits.body}
-              style={[theme.typography.cardBody, { color: theme.colors.textSecondary }]}
-              testID="settings-photo-credits-note"
-            >
-              {t('settings.photoCreditsEmpty')}
-            </Text>
-            {PHOTO_CREDITS.map((credit) => (
-              <Text
-                key={credit.id}
-                maxFontSizeMultiplier={fontScaleLimits.body}
-                style={[
-                  theme.typography.caption,
-                  styles.creditItem,
-                  { color: theme.colors.textSecondary },
-                ]}
-                testID={`settings-photo-credit-${credit.id}`}
-              >
-                {`${credit.title} — ${credit.author} (${credit.license})`}
-              </Text>
-            ))}
-          </View>
+          {onOpenLicenses ? (
+            <View style={styles.actionSpacing}>
+              <Button
+                title={t('settings.licensesButton')}
+                onPress={onOpenLicenses}
+                variant="tonal"
+                size="md"
+                style={{ backgroundColor: nestedControlBg }}
+                testID="settings-licenses-btn"
+              />
+            </View>
+          ) : null}
 
           {onReplayOnboarding ? (
             <View style={styles.actionSpacing}>
@@ -619,9 +584,6 @@ const styles = StyleSheet.create({
   },
   aboutBlock: {
     marginBottom: 10,
-  },
-  creditItem: {
-    marginTop: 4,
   },
   disclaimerText: {
     lineHeight: 18,

@@ -6,6 +6,7 @@ import * as SQLite from 'expo-sqlite';
 
 import RISK_PAYLOAD from '../../../services/fixtures/weather_risk.json';
 import { WeatherAlertBanner, WeatherRiskCard } from '@/components/weather';
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { farmsRepository, initDatabase, plotsRepository, type Plot } from '@/db';
 import i18n from '@/i18n';
 import { PlotDetailScreen } from '@/screens';
@@ -54,9 +55,14 @@ function freshClient(): QueryClient {
 
 describe('weather risk UI', () => {
   beforeEach(async () => {
+    setFeatureOverridesForTests({ weather: true });
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
     await i18n.changeLanguage('es');
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('shows levels, favourable days, sources, disclaimer and the CC BY attribution', async () => {

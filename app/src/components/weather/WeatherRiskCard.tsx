@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Badge, Button, Card, Skeleton, type BadgeVariant } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import { type Plot } from '@/db';
 import {
   useWeatherRisk,
@@ -37,11 +38,16 @@ export function WeatherRiskCard({
   plot,
   testID = 'weather-risk-card',
   ...options
-}: WeatherRiskCardProps): React.JSX.Element {
+}: WeatherRiskCardProps): React.JSX.Element | null {
   const { t } = useTranslation();
   const theme = useTheme();
+  const weatherEnabled = FEATURES.weather;
   const located = plot.latitude !== null && plot.longitude !== null;
-  const { query, refresh } = useWeatherRisk(located ? plot : null, options);
+  const { query, refresh } = useWeatherRisk(weatherEnabled && located ? plot : null, options);
+
+  if (!weatherEnabled) {
+    return null;
+  }
 
   const muted = [theme.typography.cardBody, { color: theme.colors.textSecondary }];
   const caption = [theme.typography.caption, { color: theme.colors.textSecondary, lineHeight: 16 }];

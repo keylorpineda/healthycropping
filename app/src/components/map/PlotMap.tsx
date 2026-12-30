@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import {
   Camera,
   CircleLayer,
@@ -9,11 +10,13 @@ import {
   ShapeSource,
 } from '@maplibre/maplibre-react-native';
 
+import { FEATURES } from '@/constants/features';
 import { type BoundaryPoint, normalizeBoundary } from '@/db';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 import {
   configureTileCache,
+  createOfflineMapStyle,
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
   OSM_ATTRIBUTION,
@@ -46,7 +49,10 @@ function boundsOf(points: readonly BoundaryPoint[]): Bounds {
   };
 }
 
-function boundaryShape(points: readonly BoundaryPoint[]): GeoJSON.FeatureCollection {
+function boundaryShape(
+  points: readonly BoundaryPoint[],
+  center?: BoundaryPoint | null,
+): GeoJSON.FeatureCollection {
   const ring: GeoJSON.Position[] = points.map((point) => [point.longitude, point.latitude]);
   const closed = ring.length > 0 ? [...ring, ring[0] as GeoJSON.Position] : ring;
   const features: GeoJSON.Feature[] = points.map((point, index) => ({
@@ -55,6 +61,14 @@ function boundaryShape(points: readonly BoundaryPoint[]): GeoJSON.FeatureCollect
     properties: { kind: 'vertex' },
     geometry: { type: 'Point', coordinates: [point.longitude, point.latitude] },
   }));
+  if (points.length === 0 && center) {
+    features.push({
+      type: 'Feature',
+      id: 'center',
+      properties: { kind: 'center' },
+      geometry: { type: 'Point', coordinates: [center.longitude, center.latitude] },
+    });
+  }
   if (ring.length >= 2) {
     features.push({
       type: 'Feature',
@@ -77,7 +91,7 @@ function boundaryShape(points: readonly BoundaryPoint[]): GeoJSON.FeatureCollect
   return { type: 'FeatureCollection', features };
 }
 
-/** OpenStreetMap view of one plot: its boundary polygon, vertices and optional overlays. */
+/** Map view of one plot: its reference point, boundary polygon, vertices and optional overlays. */
 export function PlotMap({
   boundary,
   center,
@@ -87,13 +101,21 @@ export function PlotMap({
   style,
   testID = 'plot-map',
 }: PlotMapProps): React.JSX.Element {
+  const { t } = useTranslation();
   const theme = useTheme();
+  const useOnlineTiles = FEATURES.onlineMapTiles;
   const points = useMemo(() => normalizeBoundary(boundary ?? []), [boundary]);
-  const shape = useMemo(() => boundaryShape(points), [points]);
+  const shape = useMemo(() => boundaryShape(points, center), [points, center]);
+  const mapStyle = useMemo(
+    () => (useOnlineTiles ? OSM_STYLE : createOfflineMapStyle(theme.colors.surfaceSubtle)),
+    [useOnlineTiles, theme.colors.surfaceSubtle],
+  );
 
   useEffect(() => {
-    void configureTileCache();
-  }, []);
+    if (useOnlineTiles) {
+      void configureTileCache();
+    }
+  }, [useOnlineTiles]);
 
   // Only frame the saved shape: refitting on every tap would fight the farmer's zoom.
   const [initialBounds] = useState<Bounds | null>(() =>
@@ -126,14 +148,24 @@ export function PlotMap({
 
   return (
     <View
-      style={[styles.container, style]}
+      style={[
+        styles.container,
+        !useOnlineTiles
+          ? {
+              backgroundColor: theme.colors.surfaceSubtle,
+              borderWidth: layoutSpacing.hairlineWidth,
+              borderColor: theme.colors.hairline,
+            }
+          : null,
+        style,
+      ]}
       accessible={!onPressPoint}
       accessibilityLabel={accessibilityLabel}
       testID={testID}
     >
       <MapView
         style={styles.map}
-        mapStyle={OSM_STYLE}
+        mapStyle={mapStyle}
         attributionEnabled={false}
         logoEnabled={false}
         {...(onPressPoint ? { onPress: handlePress } : {})}
@@ -161,20 +193,51 @@ export function PlotMap({
               circleStrokeWidth: 2,
             }}
           />
+          <CircleLayer
+            id="plot-center-point"
+            filter={['==', ['get', 'kind'], 'center']}
+            style={{
+              circleColor: accent,
+              circleRadius: 7,
+              circleStrokeColor: theme.colors.surface,
+              circleStrokeWidth: 2,
+            }}
+          />
         </ShapeSource>
         {children}
       </MapView>
-      {/* Visible attribution is a condition of the OSM tile licence (ODbL). */}
-      <Text
-        style={[
-          theme.typography.caption,
-          styles.attribution,
-          { backgroundColor: theme.colors.surface, color: theme.colors.textSecondary },
-        ]}
-        testID={`${testID}-attribution`}
-      >
-        {OSM_ATTRIBUTION}
-      </Text>
+      {useOnlineTiles ? (
+        /* Visible attribution is a condition of the OSM tile licence (ODbL). */
+        <Text
+          style={[
+            theme.typography.caption,
+            styles.attribution,
+            { backgroundColor: theme.colors.surface, color: theme.colors.textSecondary },
+          ]}
+          testID={`${testID}-attribution`}
+        >
+          {OSM_ATTRIBUTION}
+        </Text>
+      ) : (
+        <View
+          style={[
+            styles.offlineNotice,
+            {
+              backgroundColor: theme.colors.surface,
+              borderTopWidth: layoutSpacing.hairlineWidth,
+              borderTopColor: theme.colors.hairline,
+            },
+          ]}
+        >
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
+            style={[theme.typography.caption, { color: theme.colors.textSecondary }]}
+            testID={`${testID}-offline-notice`}
+          >
+            {t('plotMap.offlineNotice')}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -194,5 +257,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     opacity: 0.9,
+  },
+  offlineNotice: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
 });

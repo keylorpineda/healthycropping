@@ -17,6 +17,7 @@ import {
   Toast,
 } from '@/components/ui';
 import { WeatherAlertBanner } from '@/components/weather';
+import { FEATURES } from '@/constants/features';
 import { type Scan, scansRepository } from '@/db';
 import { fontScaleLimits, fontWeights, layoutSpacing, useTheme, withFontFamily } from '@/theme';
 import { type SupportedCrop } from '@/version';
@@ -187,7 +188,7 @@ export function HomeScreen({
           <SyncStatusPill testID="home-sync-pill" />
         </View>
 
-        <WeatherAlertBanner onOpenPlot={onOpenPlot} />
+        {FEATURES.weather ? <WeatherAlertBanner onOpenPlot={onOpenPlot} /> : null}
 
         {/* Crop selection */}
         <View style={styles.cropSection}>

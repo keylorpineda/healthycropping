@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import {
   initDatabase,
   plotNdviRepository,
@@ -190,8 +191,13 @@ const deps = (request: jest.Mock, repository: PlotNdviRepository, extra: object 
 
 describe('ndvi service', () => {
   beforeEach(() => {
+    setFeatureOverridesForTests({ ndvi: true });
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('parses the 12-month API payload, defaults cached to false and rejects invalid fields', () => {
@@ -365,5 +371,27 @@ describe('ndvi service', () => {
       response_json: JSON.stringify(NDVI_PAYLOAD),
       fetched_at: '2026-11-16T00:00:00.000Z',
     });
+  });
+
+  it('skips network and cache access when the ndvi switch is off', async () => {
+    plotNdviRepository.save(
+      'plot-1',
+      'point:9.6611,-84.0225',
+      JSON.stringify(NDVI_PAYLOAD),
+      NOW.toISOString(),
+    );
+    setFeatureOverridesForTests({ ndvi: false });
+
+    const request = jest.fn().mockResolvedValue(NDVI_PAYLOAD);
+    const repository = createFakeRepository();
+    store(repository, NOW);
+
+    await expectFailure(loadPlotNdvi(PLOT, deps(request, repository)), 'notConfigured');
+    expect(request).not.toHaveBeenCalled();
+
+    expect(plotNdviRepository.get('plot-1')).toBeNull();
+    plotNdviRepository.save('plot-2', 'point:9,-84', JSON.stringify(NDVI_PAYLOAD));
+    setFeatureOverridesForTests({ ndvi: true });
+    expect(plotNdviRepository.get('plot-2')).toBeNull();
   });
 });

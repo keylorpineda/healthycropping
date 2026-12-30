@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { barFraction, NdviCard, summarizeVigor, vigorLevel } from '@/components/ndvi';
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import { type Plot } from '@/db';
 import i18n from '@/i18n';
 import { NdviError, type NdviMonth, type PlotNdviResult } from '@/services/ndvi';
@@ -91,7 +92,12 @@ function freshClient(): QueryClient {
 }
 
 describe('NDVI vigor helpers and NdviCard', () => {
+  beforeEach(() => {
+    setFeatureOverridesForTests({ ndvi: true });
+  });
+
   afterEach(async () => {
+    resetFeatureOverridesForTests();
     await act(async () => {
       await i18n.changeLanguage('es');
     });

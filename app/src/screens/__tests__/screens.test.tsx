@@ -275,9 +275,10 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
   });
 
   describe('SettingsScreen', () => {
-    it('allows changing theme and language preferences', async () => {
+    it('allows changing theme and language preferences and links to licenses', async () => {
       const onBackMock = jest.fn();
-      renderWithTheme(<SettingsScreen onBack={onBackMock} />);
+      const onOpenLicenses = jest.fn();
+      renderWithTheme(<SettingsScreen onBack={onBackMock} onOpenLicenses={onOpenLicenses} />);
 
       // Back button
       const backBtn = screen.getByTestId('settings-back-btn');
@@ -295,26 +296,19 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       expect(usePreferencesStore.getState().language).toBe('en');
       expect(i18n.language).toBe('en');
 
-      // Model, Dataset, Storage, and Photo Credits displayed in English without filler
+      // Model, Storage, and Licenses link displayed in English without filler
       expect(screen.getByTestId('settings-storage-title')).toHaveTextContent('Storage');
       expect(screen.queryByText(/Local Storage/i)).toBeNull();
-      expect(screen.getByTestId('settings-photo-credits-title')).toHaveTextContent('Photo credits');
-      expect(screen.getByTestId('settings-photo-credits-note')).toHaveTextContent(
-        'Photo credits listed in the project repository.',
-      );
       expect(screen.getByTestId('settings-model-details')).toHaveTextContent(
         /MobileNetV3-Large Float16 \(Coffee v0\.1\.0, Cacao v0\.1\.1, Banana v0\.1\.0\)/,
       );
-      for (const dataset of [
-        /RoCoLe/,
-        /BRACOL/,
-        /CocoaMoniliaDataSet/,
-        /UNAB.*ODbL/,
-        /Banana Imagery Dataset/,
-        /BananaLSD/,
-      ]) {
-        expect(screen.getByTestId('settings-dataset-details')).toHaveTextContent(dataset);
-      }
+      expect(screen.queryByTestId('settings-photo-credits')).toBeNull();
+      expect(screen.queryByTestId('settings-dataset-details')).toBeNull();
+
+      const licensesBtn = screen.getByTestId('settings-licenses-btn');
+      expect(licensesBtn).toHaveTextContent('Licenses and attributions');
+      fireEvent.press(licensesBtn);
+      expect(onOpenLicenses).toHaveBeenCalledTimes(1);
 
       // Disclaimer present
       expect(screen.getByTestId('settings-disclaimer-box')).toHaveTextContent(
@@ -325,7 +319,14 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
     it('offers sign-in while signed out without local-mode filler', () => {
       useAuthStore.setState({ status: 'signedOut', user: null });
       const onSignIn = jest.fn();
-      renderWithTheme(<SettingsScreen onSignIn={onSignIn} onManageAccount={jest.fn()} />);
+      const onOpenLicenses = jest.fn();
+      renderWithTheme(
+        <SettingsScreen
+          onSignIn={onSignIn}
+          onManageAccount={jest.fn()}
+          onOpenLicenses={onOpenLicenses}
+        />,
+      );
 
       expect(screen.getByTestId('settings-account-status')).toHaveTextContent(
         'Sin sesión iniciada. Inicia sesión para sincronizar tus fincas y diagnósticos.',
@@ -334,11 +335,8 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       expect(screen.queryByText(/Almacenamiento local/i)).toBeNull();
       expect(screen.queryByText(/Local Storage/i)).toBeNull();
       expect(screen.queryByText(/Modo local activo/i)).toBeNull();
-      expect(screen.getByTestId('settings-photo-credits-title')).toHaveTextContent(
-        'Créditos de fotografía',
-      );
-      expect(screen.getByTestId('settings-photo-credits-note')).toHaveTextContent(
-        'Los créditos fotográficos figuran en el repositorio del proyecto.',
+      expect(screen.getByTestId('settings-licenses-btn')).toHaveTextContent(
+        'Licencias y atribuciones',
       );
       expect(screen.queryByTestId('settings-manage-account-btn')).toBeNull();
       fireEvent.press(screen.getByTestId('settings-sign-in-btn'));

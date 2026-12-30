@@ -93,6 +93,7 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
         <Stack.Screen name="sign-in" options={{ title: 'Sign In' }} />
         <Stack.Screen name="sign-up" options={{ title: 'Sign Up' }} />
         <Stack.Screen name="account" options={{ title: 'Account' }} />
+        <Stack.Screen name="licenses" options={{ title: 'Licenses' }} />
       </Stack>
       {splashVisible ? (
         <KineticSplash ready={fontsReady && preferencesHydrated} onFinish={handleSplashFinish} />
