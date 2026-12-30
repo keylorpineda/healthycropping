@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Project documentation (`README.md`, `AGENTS.md`, `SUPPORT.md`, `docs/ARCHITECTURE.md`, `docs/DATASETS.md`, `docs/PLAN.md`) updated for commercial readiness (referencing `docs/COMMERCIAL_READINESS.md`), compile-time feature switches, the on-device photo gate, and planned Google Play (AAB) and GitHub Releases (per-ABI APK) channels (`#233`).
 - If some photos cannot be deleted from the phone while erasing an account, the app says so and tries again on the next start (`#222`).
 - The API rejects revoked tokens and tokens of deleted or disabled users on every authenticated endpoint (`#218`).
 - A release without the signing key fails instead of falling back to the debug key (`#221`).

@@ -1,7 +1,7 @@
 # AGENTS.md — HealthyCropping Guide
 
 ## Summary
-**HealthyCropping** (`com.keylorpineda.healthycropping`) is an open-source, non-commercial, offline-first Android app that detects crop diseases (coffee leaf, cacao pod, banana leaf) from phone photos via on-device TFLite models, generates grounded explanations with Gemini RAG, and tracks farms/plots. First market: Costa Rica. Distributed only as an APK on GitHub Releases. Supports decisions; does not replace an agronomist.
+**HealthyCropping** (`com.keylorpineda.healthycropping`) is a free (no ads/fees), MIT, offline-first Android app prepared for commercial use (pending legal items in `docs/COMMERCIAL_READINESS.md`). Runs on-device photo gate + TFLite models (coffee, cacao, banana) and SQLite; cloud features off by default (`features.ts`). Planned (unpublished): Play (AAB), GitHub Releases (APK). Does not replace an agronomist.
 Owner & author: **Keylor Pineda** (`@keylorpineda`).
 
 ## Layout
