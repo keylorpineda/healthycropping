@@ -568,3 +568,10 @@ This log documents what was built, key architectural decisions, and technical pr
 - `jest.setup.ts` no longer swallows errors while registering the Reanimated matchers: a cold run once failed later with a misleading "`toHaveAnimatedStyle` is not a function".
 - The three config plugins still match the generated Gradle project.
 - In the arm64 release build only `libVisionCameraTflite.so` (`react-native-fast-tflite`) still has 4 KB segments; before the upgrade 24 of 30 libraries did.
+
+### Expo SDK 54 (`#217`) (2026-12-30)
+
+- Second hop. Reanimated 4 moves its Babel plugin to Worklets, which `babel-preset-expo` adds on its own.
+- The app keeps the previous file API through `expo-file-system/legacy`. Its types point at library sources that fail our strict flags, so `pnpm typecheck` uses `tsconfig.typecheck.json` to map them to the declaration files. That mapping must stay out of `tsconfig.json`, which Metro reads at run time.
+- SDK 54 renamed the Gradle property that turns R8 on. `withApkSize.js` kept setting the old name and the build would have shipped unminified without a warning; the plugin now fails if the generated `build.gradle` does not read the property it sets.
+- `react-native-fast-tflite` 2.0.0 keeps the 1.x API and adds 16 KB alignment. Version 3 moves to Nitro modules and is not needed for this.

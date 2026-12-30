@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The app runs on Expo SDK 53, React Native 0.79 and React 19 (`#216`).
+- The app runs on Expo SDK 54, React Native 0.81 and React 19.1 and targets Android 16, API 36 (`#216`, `#217`).
+- On-device inference uses `react-native-fast-tflite` 2.0, built for 16 KB memory pages (`#217`).
 
 ## [1.0.0] - 2026-12-22
 

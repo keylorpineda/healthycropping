@@ -210,7 +210,7 @@ jest.mock('expo-crypto', () => ({
 }));
 
 // Mock expo-file-system
-jest.mock('expo-file-system', () => ({
+jest.mock('expo-file-system/legacy', () => ({
   documentDirectory: 'file:///mock/documents/',
   cacheDirectory: 'file:///mock/cache/',
   makeDirectoryAsync: jest.fn().mockResolvedValue(undefined),

@@ -10,6 +10,7 @@ interface ApkSizePlugin {
   applyProguardRules: (rules: string) => string;
   applyGradleProperties: (properties: GradleProperty[]) => GradleProperty[];
   MARKER: string;
+  MINIFY_PROPERTY: string;
   PROGUARD_MARKER: string;
   BARCODE_LIBRARY: string;
 }
@@ -21,6 +22,7 @@ const {
   applyProguardRules,
   applyGradleProperties,
   MARKER,
+  MINIFY_PROPERTY,
   PROGUARD_MARKER,
   BARCODE_LIBRARY,
 } = plugin;
@@ -35,7 +37,11 @@ describe('withApkSize config plugin', () => {
   });
 
   describe('applyAbiSplits', () => {
-    const gradle = 'android {\n    namespace "x"\n}\n';
+    const gradle = `def minify = findProperty('${MINIFY_PROPERTY}')\nandroid {\n    namespace "x"\n}\n`;
+
+    it('fails when build.gradle no longer reads the property that turns R8 on', () => {
+      expect(() => applyAbiSplits('android {\n}\n')).toThrow(/R8 would stay off/);
+    });
 
     it('adds the opt-in split block with one versionCode per ABI', () => {
       const result = applyAbiSplits(gradle);
@@ -86,9 +92,9 @@ describe('withApkSize config plugin', () => {
   describe('applyGradleProperties', () => {
     it('turns on R8 and excludes the barcode library', () => {
       const properties = applyGradleProperties([
-        { type: 'property', key: 'android.enableProguardInReleaseBuilds', value: 'false' },
+        { type: 'property', key: MINIFY_PROPERTY, value: 'false' },
       ]);
-      expect(valueOf(properties, 'android.enableProguardInReleaseBuilds')).toBe('true');
+      expect(valueOf(properties, MINIFY_PROPERTY)).toBe('true');
       expect(valueOf(properties, 'android.packagingOptions.excludes')).toBe(BARCODE_LIBRARY);
       expect(valueOf(properties, 'android.enableShrinkResourcesInReleaseBuilds')).toBeUndefined();
     });

@@ -1,0 +1,12 @@
+{
+  // Used by `pnpm typecheck` only. Metro reads `paths` from tsconfig.json at run time, so this
+  // mapping must not move there: it points at declaration files.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["src/*"],
+      // Without it TypeScript checks the library's own sources with our stricter flags.
+      "expo-file-system/legacy": ["../node_modules/expo-file-system/build/legacy/index.d.ts"]
+    }
+  }
+}

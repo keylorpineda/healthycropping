@@ -56,7 +56,10 @@
       ],
       "./plugins/withTfliteModels",
       "./plugins/withReleaseSigning",
-      "./plugins/withApkSize"
+      "./plugins/withApkSize",
+      "expo-font",
+      "expo-localization",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true
