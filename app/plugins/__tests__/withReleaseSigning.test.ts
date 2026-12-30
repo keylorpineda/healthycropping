@@ -70,6 +70,9 @@ describe('withReleaseSigning config plugin', () => {
       expect(output).toContain("System.getenv('HEALTHYCROPPING_KEY_ALIAS')");
       expect(output).toContain("System.getenv('HEALTHYCROPPING_KEY_PASSWORD')");
       expect(output).toContain(
+        "} else if (System.getenv('HEALTHYCROPPING_REQUIRE_SIGNING') == '1') {\n                throw new GradleException(",
+      );
+      expect(output).toContain(
         "            signingConfig System.getenv('HEALTHYCROPPING_KEYSTORE_PATH') ? signingConfigs.release : signingConfigs.debug\n",
       );
       expect(output).toMatch(

@@ -54,6 +54,12 @@ describe('withApkSize config plugin', () => {
       expect(result).toContain('output.versionCodeOverride = variant.versionCode + rank');
     });
 
+    it('gives the Google Play bundle its own versionCode digit', () => {
+      const result = applyAbiSplits(gradle);
+      expect(result).toContain("findProperty('healthycropping.playBundle') == 'true'");
+      expect(result).toContain('android.defaultConfig.versionCode += 3');
+    });
+
     it('is idempotent', () => {
       const once = applyAbiSplits(gradle);
       expect(applyAbiSplits(once)).toBe(once);

@@ -4,7 +4,7 @@ on:
   push:
     tags:
       - "v*.*.*"
-  # Build and verify the APK without publishing a release (artifact only).
+  # Build and verify the APKs and the Google Play bundle without publishing (artifacts only).
   workflow_dispatch:
 
 permissions:
@@ -12,10 +12,10 @@ permissions:
 
 jobs:
   build-and-release:
-    name: Build Android APK & Publish GitHub Release
+    name: Build Android APKs and AAB & Publish GitHub Release
     runs-on: ubuntu-latest
     env:
-      # Upload keystore (base64 .jks); see docs/SETUP_SERVICES_ES.md. Empty -> debug key.
+      # Upload keystore (base64 .jks); see docs/SETUP_SERVICES_ES.md. Empty -> the run fails.
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       # Pre-release whose assets are the .tflite files named in app/src/ml/models/*/registry.json.
       MODELS_RELEASE_TAG: models-v0.1.0
@@ -98,8 +98,12 @@ jobs:
           done
 
       - name: Decode upload keystore
-        if: steps.plan.outputs.assemble == 'true' && env.ANDROID_KEYSTORE_BASE64 != ''
+        if: steps.plan.outputs.assemble == 'true'
         run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error title=No signing key::ANDROID_KEYSTORE_BASE64 is not set; a release is never signed with the debug key."
+            exit 1
+          fi
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           echo "HEALTHYCROPPING_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
@@ -118,6 +122,8 @@ jobs:
           if [ "${ASSEMBLE}" = "true" ]; then
             # Fail prebuild if any registered TFLite model is missing (app/plugins/withTfliteModels.js)
             export HEALTHYCROPPING_REQUIRE_MODELS=1
+            # Fail the Gradle build instead of falling back to the debug key.
+            export HEALTHYCROPPING_REQUIRE_SIGNING=1
           fi
           # app/plugins/withReleaseSigning.js reads HEALTHYCROPPING_* at Gradle time.
           pnpm exec expo prebuild --platform android --no-install
@@ -125,36 +131,35 @@ jobs:
             echo "Pre-1.0 tag (${GITHUB_REF_NAME}); native prebuild verified."
             exit 0
           fi
-          SUFFIX=""
-          if [ -z "${HEALTHYCROPPING_KEYSTORE_PATH:-}" ]; then
-            echo "::warning title=Debug-signed APK::ANDROID_KEYSTORE_BASE64 is not set; the APK is signed with the debug key and cannot be updated by a properly signed build later."
-            SUFFIX="-debug-signed"
-          fi
           cd android
           # Phones are ARM; x86/x86_64 only serve emulators and nearly double the APK (#75).
           # One APK per ABI keeps each under 80 MB (app/plugins/withApkSize.js, #180).
           # R8 and lint run out of memory with the 2 GB heap that prebuild writes.
           # Maven Central answers 429 to shared runner addresses now and then; a retry passes.
-          attempt=1
-          until ./gradlew assembleRelease -x lint -x test --no-daemon \
-            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
-            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
-            -Phealthycropping.abiSplits=true; do
-            if [ "$attempt" -ge 3 ]; then
-              echo "::error title=Gradle build failed::still failing after $attempt attempts"
-              exit 1
-            fi
-            echo "::warning title=Gradle retry::attempt $attempt failed; retrying in 60 s"
-            sleep 60
-            attempt=$((attempt + 1))
-          done
+          gradle_release() {
+            local attempt=1
+            until ./gradlew "$@" -x lint -x test --no-daemon \
+              -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
+              -PreactNativeArchitectures=armeabi-v7a,arm64-v8a; do
+              if [ "$attempt" -ge 3 ]; then
+                echo "::error title=Gradle build failed::still failing after $attempt attempts"
+                exit 1
+              fi
+              echo "::warning title=Gradle retry::attempt $attempt failed; retrying in 60 s"
+              sleep 60
+              attempt=$((attempt + 1))
+            done
+          }
+          gradle_release assembleRelease -Phealthycropping.abiSplits=true
+          # Same commit and same prebuild; only the last versionCode digit differs.
+          gradle_release bundleRelease -Phealthycropping.playBundle=true
           MAX_BYTES=$((80 * 1024 * 1024))
           # Manual runs from a work branch have a "/" in the ref name.
           SAFE_REF="${GITHUB_REF_NAME//\//-}"
           # R8 renames Java/Kotlin classes; keep the map to read crash stack traces.
           cp app/build/outputs/mapping/release/mapping.txt "../../r8-mapping-${SAFE_REF}.txt"
           for abi in arm64-v8a armeabi-v7a; do
-            dest="../../healthycropping-${SAFE_REF}-${abi}${SUFFIX}.apk"
+            dest="../../healthycropping-${SAFE_REF}-${abi}.apk"
             cp "app/build/outputs/apk/release/app-${abi}-release.apk" "$dest"
             bytes=$(stat -c%s "$dest")
             echo "$(basename "$dest"): $((bytes / 1024 / 1024)) MB" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -163,8 +168,15 @@ jobs:
               exit 1
             fi
           done
+          cp app/build/outputs/bundle/release/app-release.aab "../../healthycropping-${SAFE_REF}-play.aab"
 
-      - name: Verify APK signature
+      - name: Verify models and 16 KB native libraries
+        if: steps.plan.outputs.assemble == 'true'
+        run: |
+          python3 .github/scripts/verify_android_artifact.py app/src/ml/models \
+            healthycropping-*.apk healthycropping-*.aab
+
+      - name: Verify permissions, signatures and checksums
         if: steps.plan.outputs.assemble == 'true'
         run: |
           APKSIGNER="$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -1)apksigner"
@@ -177,6 +189,27 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           done
+          fingerprint() { tr -d ':' | tr 'A-F' 'a-f' | grep -oE '[0-9a-f]{64}' | head -1; }
+          AAB="$(ls healthycropping-*-play.aab)"
+          jarsigner -verify "$AAB" | tee jarsigner.txt
+          grep -q "jar verified" jarsigner.txt
+          AAB_CERT="$(keytool -printcert -jarfile "$AAB" | grep 'SHA256:' | fingerprint)"
+          APK_CERT="$(grep 'Signer #1 certificate SHA-256' apksigner.txt | fingerprint)"
+          if [ -z "$AAB_CERT" ] || [ "$AAB_CERT" != "$APK_CERT" ]; then
+            echo "::error title=Signature mismatch::the AAB and the APKs are not signed with the same key"
+            exit 1
+          fi
+          AAPT2="$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -1)aapt2"
+          for apk in healthycropping-*.apk; do
+            "$AAPT2" dump permissions "$apk" > permissions.txt
+            cat permissions.txt
+            if grep -E "EXTERNAL_STORAGE|READ_MEDIA|RECORD_AUDIO|SYSTEM_ALERT_WINDOW" permissions.txt; then
+              echo "::error title=Unexpected permission::$apk requests a blocked permission"
+              exit 1
+            fi
+          done
+          sha256sum healthycropping-*.apk healthycropping-*.aab | tee SHA256SUMS.txt
+          { echo '### SHA-256'; echo '```'; cat SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove decoded keystore
         if: always()
@@ -187,8 +220,21 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: healthycropping-apk
-          path: healthycropping-*.apk
+          path: |
+            healthycropping-*.apk
+            SHA256SUMS.txt
           if-no-files-found: error
+
+      # Uploaded to Play Console by hand; not attached to the public release, where it would
+      # only confuse people looking for something to install.
+      - name: Upload Google Play bundle
+        if: steps.plan.outputs.assemble == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: healthycropping-play-aab
+          path: healthycropping-*-play.aab
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload R8 mapping
         if: steps.plan.outputs.assemble == 'true'
@@ -228,6 +274,7 @@ jobs:
           fail_on_unmatched_files: false
           files: |
             healthycropping-*.apk
+            SHA256SUMS.txt
             r8-mapping-*.txt
             ml/models/**/*.tflite
             release-registries/*_registry.json

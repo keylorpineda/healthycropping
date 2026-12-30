@@ -10,6 +10,8 @@
  *   `versionCode`: withReleaseSigning.js leaves the last digit at 0, and this adds 1 for
  *   armeabi-v7a and 2 for arm64-v8a, so the 64-bit APK can update a 32-bit install and the
  *   next version is higher than both.
+ * - With `healthycropping.playBundle=true` (the AAB for Google Play) the last digit is 3, so the
+ *   bundle never shares a `versionCode` with an APK published on GitHub.
  */
 const {
   withAppBuildGradle,
@@ -27,7 +29,10 @@ const PROGUARD_END_MARKER = '# healthycropping: end of JNI-bound packages';
 const MINIFY_PROPERTY = 'android.enableMinifyInReleaseBuilds';
 const BARCODE_LIBRARY = '**/libbarhopper_v3.so';
 
-const SPLITS_BODY = `if (findProperty('healthycropping.abiSplits') == 'true') {
+const SPLITS_BODY = `if (findProperty('healthycropping.playBundle') == 'true') {
+    android.defaultConfig.versionCode += 3
+}
+if (findProperty('healthycropping.abiSplits') == 'true') {
     android {
         splits {
             abi {
