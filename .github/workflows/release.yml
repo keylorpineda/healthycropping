@@ -203,7 +203,7 @@ jobs:
           for apk in healthycropping-*.apk; do
             "$AAPT2" dump permissions "$apk" > permissions.txt
             cat permissions.txt
-            if grep -E "EXTERNAL_STORAGE|READ_MEDIA|RECORD_AUDIO|SYSTEM_ALERT_WINDOW" permissions.txt; then
+            if grep -E "EXTERNAL_STORAGE|READ_MEDIA|READ_PHONE_STATE|RECORD_AUDIO|SYSTEM_ALERT_WINDOW" permissions.txt; then
               echo "::error title=Unexpected permission::$apk requests a blocked permission"
               exit 1
             fi

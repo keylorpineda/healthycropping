@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- Storage, microphone and overlay permissions; libraries requested them and the app does not need them (`#221`).
+- Storage, microphone, phone state and overlay permissions; libraries requested them and the app does not need them (`#221`).
 
 ### Changed
 
