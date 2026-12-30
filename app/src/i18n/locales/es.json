@@ -187,6 +187,26 @@
     "adviceActNow": "Consulte inmediatamente las recomendaciones oficiales de su servicio de extensión o un agrónomo certificado antes de aplicar tratamientos.",
     "photoLabel": "Foto analizada: {{disease}}"
   },
+  "photoRejected": {
+    "header": "Resultado",
+    "titles": {
+      "coffee": "No distinguimos una hoja de café",
+      "cacao": "No distinguimos una mazorca de cacao",
+      "banana": "No distinguimos una hoja de banano"
+    },
+    "guidance": {
+      "coffee": "Acérquese a una sola hoja, con buena luz, y tome otra foto.",
+      "cacao": "Acérquese a la mazorca, con buena luz, y tome otra foto.",
+      "banana": "Acérquese a la hoja, con buena luz, y tome otra foto."
+    },
+    "checkCrop": "Verifique que {{crop}} sea el cultivo correcto; si no, vuelva atrás para cambiarlo.",
+    "yourPhoto": "Su foto",
+    "yourPhotoLabel": "Foto tomada por usted",
+    "examplePhoto": "Ejemplo de {{crop}}",
+    "examplePhotoLabel": "Foto de ejemplo de {{crop}}",
+    "retake": "Tomar otra foto",
+    "tips": "Ver consejos de foto"
+  },
   "settings": {
     "title": "Ajustes",
     "appearance": "Apariencia",
@@ -519,6 +539,7 @@
     "title": "Licencias y atribuciones",
     "intro": "Todo el texto de licencias y créditos se guarda en la app y puede leerse sin conexión.",
     "sections": {
+      "models": "Modelos",
       "datasets": "Conjuntos de datos",
       "photos": "Fotografías",
       "fonts": "Tipografías",
@@ -526,7 +547,7 @@
       "services": "Servicios de datos",
       "packages": "Bibliotecas de código abierto"
     },
-    "datasetsNote": "Las fotografías de entrenamiento se redimensionaron (224×224 RGB) para entrenar los modelos locales; las imágenes originales no se redistribuyen en la app.",
+    "datasetsNote": "Las fotografías de entrenamiento se redimensionaron (224×224 RGB) para entrenar los modelos locales; solo dos de ellas vienen en la app, como fotos de ejemplo.",
     "photosNote": "Todas las fotografías provienen de Wikimedia Commons y fueron redimensionadas (lado mayor 720 px) y recomprimidas en JPEG. El ejemplo borroso es un derivado redimensionado y desenfocado de la foto de roya del café (CC BY-SA 3.0).",
     "viewDetailsHint": "Abre el texto completo de la licencia o atribución.",
     "licenseLabel": "Licencia",

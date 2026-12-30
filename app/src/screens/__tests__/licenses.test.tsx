@@ -5,6 +5,7 @@ import {
   DATASET_ATTRIBUTIONS,
   FONT_ATTRIBUTIONS,
   ICON_ATTRIBUTIONS,
+  MODEL_ATTRIBUTIONS,
   PACKAGE_LICENSES,
   PHOTO_ATTRIBUTIONS,
   SIL_OFL_1_1_TEXT,
@@ -48,6 +49,20 @@ describe('LicensesScreen and attributions', () => {
       expect(PACKAGE_LICENSES.licenseTexts[pkg.licenseTextId]).toBeTruthy();
     }
 
+    expect(MODEL_ATTRIBUTIONS).toHaveLength(1);
+    expect(MODEL_ATTRIBUTIONS[0]).toMatchObject({
+      name: 'TinyCLIP ViT-8M/16 (Text-3M, YFCC15M)',
+      copyright: 'Copyright (c) Microsoft Corporation',
+      license: 'MIT',
+      url: 'https://github.com/microsoft/Cream/tree/main/TinyCLIP',
+    });
+    expect(MODEL_ATTRIBUTIONS[0]?.modifications).toMatch(
+      /converted to TensorFlow Lite with fixed text descriptions/i,
+    );
+    expect(MODEL_ATTRIBUTIONS[0]?.licenseText).toContain(
+      'Permission is hereby granted, free of charge',
+    );
+
     expect(DATASET_ATTRIBUTIONS).toHaveLength(6);
     expect(PHOTO_ATTRIBUTIONS).toHaveLength(PHOTO_CREDITS.length);
     expect(FONT_ATTRIBUTIONS).toHaveLength(3);
@@ -65,6 +80,10 @@ describe('LicensesScreen and attributions', () => {
     renderWithTheme(<LicensesScreen onBack={onBack} />);
 
     expect(screen.getByTestId('licenses-title')).toHaveTextContent('Licencias y atribuciones');
+    expect(screen.getByTestId('license-section-models')).toHaveTextContent('Modelos');
+    expect(screen.getByTestId('license-item-model-tinyclip-vit-8m-16')).toHaveTextContent(
+      /TinyCLIP ViT-8M\/16 \(Text-3M, YFCC15M\)/,
+    );
     expect(screen.getByTestId('license-section-datasets')).toHaveTextContent('Conjuntos de datos');
     expect(screen.getByTestId('license-section-note-datasets')).toHaveTextContent(
       /redimensionaron/i,
@@ -89,6 +108,17 @@ describe('LicensesScreen and attributions', () => {
     for (const photo of PHOTO_CREDITS) {
       expect(screen.getByTestId(`license-item-photo-${photo.id}`)).toBeTruthy();
     }
+
+    // Tapping the TinyCLIP model opens its full MIT license text, copyright, URL, and note
+    fireEvent.press(screen.getByTestId('license-item-model-tinyclip-vit-8m-16'));
+    expect(screen.getByTestId('license-detail-license')).toHaveTextContent('MIT');
+    expect(screen.getByTestId('license-detail-text')).toHaveTextContent(
+      /Copyright \(c\) Microsoft Corporation/,
+    );
+    expect(screen.getByTestId('license-detail-text')).toHaveTextContent(
+      /Permission is hereby granted, free of charge/,
+    );
+    fireEvent.press(screen.getByTestId('license-detail-sheet-close'));
 
     // Tapping a font opens full OFL 1.1 text
     fireEvent.press(screen.getByTestId('license-item-font-figtree'));

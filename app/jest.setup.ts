@@ -128,12 +128,23 @@ jest.mock('expo-localization', () => ({
 
 // Mock react-native-fast-tflite
 jest.mock('react-native-fast-tflite', () => ({
-  loadTensorflowModel: jest.fn().mockResolvedValue({
-    delegate: 'default',
-    run: jest.fn().mockResolvedValue([new Float32Array([0.1, 0.85, 0.01, 0.02, 0.01, 0.01])]),
-    runSync: jest.fn().mockReturnValue([new Float32Array([0.1, 0.85, 0.01, 0.02, 0.01, 0.01])]),
-    inputs: [{ name: 'input', dataType: 'float32', shape: [1, 224, 224, 3] }],
-    outputs: [{ name: 'output', dataType: 'float32', shape: [1, 6] }],
+  loadTensorflowModel: jest.fn((source?: { url?: string }) => {
+    if (source?.url?.startsWith('photo_gate')) {
+      return Promise.resolve({
+        delegate: 'default',
+        run: jest.fn().mockResolvedValue([new Float32Array([0.9, 0.9, 0.9])]),
+        runSync: jest.fn().mockReturnValue([new Float32Array([0.9, 0.9, 0.9])]),
+        inputs: [{ name: 'input', dataType: 'float32', shape: [1, 224, 224, 3] }],
+        outputs: [{ name: 'output', dataType: 'float32', shape: [1, 3] }],
+      });
+    }
+    return Promise.resolve({
+      delegate: 'default',
+      run: jest.fn().mockResolvedValue([new Float32Array([0.1, 0.85, 0.01, 0.02, 0.01, 0.01])]),
+      runSync: jest.fn().mockReturnValue([new Float32Array([0.1, 0.85, 0.01, 0.02, 0.01, 0.01])]),
+      inputs: [{ name: 'input', dataType: 'float32', shape: [1, 224, 224, 3] }],
+      outputs: [{ name: 'output', dataType: 'float32', shape: [1, 6] }],
+    });
   }),
   useTensorflowModel: jest.fn().mockReturnValue({
     state: 'loaded',

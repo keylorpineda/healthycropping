@@ -17,6 +17,7 @@ import {
   HomeScreen,
   LicensesScreen,
   OnboardingScreen,
+  PhotoRejectedScreen,
   PlotDetailScreen,
   PlotMapScreen,
   ResultScreen,
@@ -272,6 +273,28 @@ describe('Accessibility Suite', () => {
       auditInteractive(screen.UNSAFE_root);
       unmount();
     }
+  });
+
+  it('audits PhotoRejectedScreen controls, images, and header (#230)', () => {
+    renderWithTheme(
+      <PhotoRejectedScreen
+        crop="coffee"
+        imageUri="file:///mock/captured_photo.jpg"
+        onRetake={jest.fn()}
+        onBack={jest.fn()}
+      />,
+    );
+
+    const userImage = screen.getByTestId('photo-rejected-user-image');
+    expect(userImage.props.accessibilityRole).toBe('image');
+    expect(userImage.props.accessibilityLabel).toBeTruthy();
+
+    const exampleImage = screen.getByTestId('photo-rejected-example-image');
+    expect(exampleImage.props.accessibilityRole).toBe('image');
+    expect(exampleImage.props.accessibilityLabel).toContain('Café');
+
+    expect(screen.getByTestId('photo-rejected-title').props.accessibilityRole).toBe('header');
+    auditInteractive(screen.UNSAFE_root);
   });
 
   it('audits HistoryScreen, ensures delete button is not nested inside scan item, and checks confidence label', () => {

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "crop": "photo_gate",
+  "version": "0.1.0",
+  "model_file": "photo_gate_v0.1.0_int8.tflite",
+  "model_sha256": "bfb4fd1bf763492770e23f562f4c65e34853225d60ada0c152fad749d5e08336",
+  "model_size_bytes": 8948336,
+  "quantization": "int8",
+  "outputs": ["coffee", "cacao", "banana"],
+  "thresholds": {
+    "coffee": 0.4069,
+    "cacao": 0.0749,
+    "banana": 0.308
+  },
+  "input": {
+    "width": 224,
+    "height": 224,
+    "channels": 3,
+    "color_order": "RGB",
+    "dtype": "float32",
+    "layout": "NHWC"
+  },
+  "normalization": {
+    "mean": [127.5, 127.5, 127.5],
+    "std": [127.5, 127.5, 127.5]
+  }
+}

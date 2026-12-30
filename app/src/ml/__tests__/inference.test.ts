@@ -19,6 +19,7 @@ import {
   getModelVersion,
   getSeverityForClass,
   isCropAvailable,
+  isRejectedPhoto,
   loadCropModel,
   resetLoadedModelsForTests,
   runInference,
@@ -47,6 +48,7 @@ function texturedRgba(): Uint8Array {
 describe('Inference & Prediction Pipeline', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    resetLoadedModelsForTests();
   });
 
   describe('softmax', () => {
@@ -233,6 +235,8 @@ describe('Inference & Prediction Pipeline', () => {
         expect.objectContaining({ format: 'jpeg', base64: true }),
       );
       expect(runnerMock.run).toHaveBeenCalledTimes(1);
+      expect(isRejectedPhoto(result)).toBe(false);
+      if (isRejectedPhoto(result)) throw new Error('Expected prediction');
       expect(result.predictedClass).toBe('leaf_rust');
       expect(result.confidence).toBe(0.92);
       expect(result.isLowConfidence).toBe(false);
@@ -246,18 +250,119 @@ describe('Inference & Prediction Pipeline', () => {
       (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValueOnce({
         base64: Buffer.from(encoded.data).toString('base64'),
       });
-      (loadTensorflowModel as jest.Mock).mockResolvedValueOnce({
-        run: jest.fn().mockResolvedValue([new Float32Array([0.05, 0.9, 0.05])]),
-      });
+      (loadTensorflowModel as jest.Mock)
+        .mockResolvedValueOnce({
+          run: jest.fn().mockResolvedValue([new Float32Array([0.1, 0.9, 0.1])]),
+        })
+        .mockResolvedValueOnce({
+          run: jest.fn().mockResolvedValue([new Float32Array([0.05, 0.9, 0.05])]),
+        });
 
       const result = await runInference('file:///test/cacao_pod.jpg', 'cacao');
 
+      expect(loadTensorflowModel).toHaveBeenCalledWith({ url: 'photo_gate_v0_1_0_int8' });
       expect(loadTensorflowModel).toHaveBeenCalledWith({ url: 'cacao_v0_1_1_fp16' });
+      expect(isRejectedPhoto(result)).toBe(false);
+      if (isRejectedPhoto(result)) throw new Error('Expected prediction');
       expect(result.crop).toBe('cacao');
       expect(result.predictedClass).toBe('monilia');
       expect(result.isLowConfidence).toBe(false);
       expect(result.modelRunMs).toBeGreaterThanOrEqual(0);
       expect(result.modelRunMs).toBeLessThanOrEqual(result.inferenceTimeMs);
+    });
+  });
+
+  describe('runInference with photo gate (#230)', () => {
+    function mockSharpPhoto(): void {
+      const encoded = jpeg.encode({ width: 224, height: 224, data: texturedRgba() }, 50);
+      (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValueOnce({
+        base64: Buffer.from(encoded.data).toString('base64'),
+      });
+    }
+
+    it('rejects off-crop photos without loading or running the disease model', async () => {
+      mockSharpPhoto();
+      const gateRunner: TfliteRunner = {
+        run: jest.fn().mockResolvedValue([0.12, 0.01, 0.05]),
+      };
+
+      const result = await runInference('file:///test/dog.jpg', 'coffee', undefined, gateRunner);
+
+      expect(result).toEqual({
+        rejected: true,
+        crop: 'coffee',
+        reason: 'notCrop',
+        gateScore: 0.12,
+        gateThreshold: 0.4069,
+      });
+      expect(loadTensorflowModel).not.toHaveBeenCalled();
+
+      mockSharpPhoto();
+      const diseaseRunner: TfliteRunner = {
+        run: jest.fn().mockResolvedValue([0.1, 0.85, 0.05]),
+      };
+      const rejectedWithRunner = await runInference(
+        'file:///test/table.jpg',
+        'cacao',
+        diseaseRunner,
+        { run: jest.fn().mockResolvedValue([0.8, 0.02, 0.8]) },
+      );
+
+      expect(rejectedWithRunner).toEqual({
+        rejected: true,
+        crop: 'cacao',
+        reason: 'notCrop',
+        gateScore: 0.02,
+        gateThreshold: 0.0749,
+      });
+      expect(diseaseRunner.run).not.toHaveBeenCalled();
+    });
+
+    it('returns the same prediction as before when the photo gate accepts', async () => {
+      mockSharpPhoto();
+      const diseaseRunner: TfliteRunner = {
+        run: jest.fn().mockResolvedValue([0.05, 0.92, 0.01, 0.01, 0.005, 0.005]),
+      };
+      const gateRunner: TfliteRunner = {
+        run: jest.fn().mockResolvedValue([0.85, 0.01, 0.02]),
+      };
+
+      const result = await runInference(
+        'file:///test/coffee_leaf.jpg',
+        'coffee',
+        diseaseRunner,
+        gateRunner,
+      );
+
+      expect(gateRunner.run).toHaveBeenCalledTimes(1);
+      expect(diseaseRunner.run).toHaveBeenCalledTimes(1);
+      expect(isRejectedPhoto(result)).toBe(false);
+      if (isRejectedPhoto(result)) throw new Error('Expected prediction');
+      expect(result.predictedClass).toBe('leaf_rust');
+      expect(result.confidence).toBe(0.92);
+      expect(result.isLowConfidence).toBe(false);
+    });
+
+    it('fails closed when the photo gate cannot load or throws, without touching the disease model', async () => {
+      mockSharpPhoto();
+      (loadTensorflowModel as jest.Mock).mockRejectedValueOnce(new Error('gate unavailable'));
+
+      await expect(runInference('file:///test/leaf.jpg', 'banana')).rejects.toThrow(
+        'gate unavailable',
+      );
+      expect(loadTensorflowModel).toHaveBeenCalledTimes(1);
+      expect(loadTensorflowModel).toHaveBeenCalledWith({ url: 'photo_gate_v0_1_0_int8' });
+
+      mockSharpPhoto();
+      const diseaseRunner: TfliteRunner = {
+        run: jest.fn().mockResolvedValue([0.9, 0.05, 0.05]),
+      };
+      await expect(
+        runInference('file:///test/leaf.jpg', 'banana', diseaseRunner, {
+          run: jest.fn().mockRejectedValue(new Error('gate crash')),
+        }),
+      ).rejects.toThrow('gate crash');
+      expect(diseaseRunner.run).not.toHaveBeenCalled();
     });
   });
 

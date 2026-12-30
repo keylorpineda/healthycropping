@@ -304,6 +304,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
 
       // Model, Storage, and Licenses link displayed in English without filler
       expect(screen.getByTestId('settings-storage-title')).toHaveTextContent('Storage');
+      expect(screen.getByTestId('settings-storage-description')).toHaveTextContent(/26 MB/);
       expect(screen.queryByText(/Local Storage/i)).toBeNull();
       expect(screen.getByTestId('settings-model-details')).toHaveTextContent(
         /MobileNetV3-Large Float16 \(Coffee v0\.1\.0, Cacao v0\.1\.1, Banana v0\.1\.0\)/,
