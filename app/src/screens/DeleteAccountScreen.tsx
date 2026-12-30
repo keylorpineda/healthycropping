@@ -141,6 +141,7 @@ export function DeleteAccountScreen({
   const [completedChoice, setCompletedChoice] = useState<LocalDataChoice | null>(null);
   const submittingRef = useRef(false);
   const [confirmed, setConfirmed] = useState(true);
+  const [photosLeft, setPhotosLeft] = useState(false);
 
   const hasPasswordProvider = user?.providers.includes(PASSWORD_PROVIDER_ID) ?? false;
 
@@ -190,6 +191,7 @@ export function DeleteAccountScreen({
       if (outcome.status === 'deleted') {
         setIncomplete(false);
         setConfirmed(outcome.confirmed);
+        setPhotosLeft(outcome.photosLeft);
         setCompletedChoice(localData);
       } else if (outcome.status === 'incomplete') {
         setIncomplete(true);
@@ -241,10 +243,25 @@ export function DeleteAccountScreen({
                 !confirmed
                   ? 'deleteAccount.successUnconfirmed'
                   : completedChoice === 'delete'
-                    ? 'deleteAccount.successDeletedLocal'
+                    ? photosLeft
+                      ? 'deleteAccount.successPhotosLeft'
+                      : 'deleteAccount.successDeletedLocal'
                     : 'deleteAccount.successKeptLocal',
               )}
             </Text>
+            {photosLeft && !confirmed ? (
+              <Text
+                maxFontSizeMultiplier={fontScaleLimits.body}
+                style={[
+                  theme.typography.cardBody,
+                  styles.successBody,
+                  { color: theme.colors.textSecondary, marginTop: theme.spacing.sm },
+                ]}
+                testID="delete-account-photos-left"
+              >
+                {t('deleteAccount.photosLeft')}
+              </Text>
+            ) : null}
             <Button
               title={t('deleteAccount.goHome')}
               onPress={() => onDone?.()}

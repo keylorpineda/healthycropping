@@ -573,6 +573,8 @@
     "successUnconfirmed": "Tu cuenta ya no responde, así que lo más probable es que el borrado haya terminado. Cerramos la sesión en este teléfono. Si todavía puedes iniciar sesión, repite la eliminación.",
     "successKeptLocal": "Tu cuenta y tus datos del servidor fueron eliminados. Tus datos locales siguen disponibles en este teléfono sin cuenta.",
     "successDeletedLocal": "Tu cuenta, tus datos del servidor y los datos guardados en este teléfono fueron eliminados.",
+    "successPhotosLeft": "Tu cuenta y tus datos del servidor fueron eliminados, y se borraron las fincas, los lotes y los diagnósticos de este teléfono. Algunas fotos no se pudieron borrar: la app lo intentará de nuevo al abrirse. También puedes desinstalar la app para borrarlas.",
+    "photosLeft": "Algunas fotos no se pudieron borrar de este teléfono: la app lo intentará de nuevo al abrirse. También puedes desinstalar la app para borrarlas.",
     "goHome": "Ir al inicio",
     "errors": {
       "offline": "Sin conexión a internet. Conéctate e inténtalo de nuevo.",

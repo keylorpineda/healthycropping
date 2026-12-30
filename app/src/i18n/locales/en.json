@@ -573,6 +573,8 @@
     "successUnconfirmed": "Your account no longer responds, so the deletion most likely finished. We signed you out on this phone. If you can still sign in, delete the account again.",
     "successKeptLocal": "Your account and server data have been deleted. Your local data remains available on this phone without an account.",
     "successDeletedLocal": "Your account, server data, and data saved on this phone have been deleted.",
+    "successPhotosLeft": "Your account and server data were deleted, and the farms, plots and diagnoses on this phone were erased. Some photos could not be deleted: the app will try again the next time it opens. You can also uninstall the app to remove them.",
+    "photosLeft": "Some photos could not be deleted from this phone: the app will try again the next time it opens. You can also uninstall the app to remove them.",
     "goHome": "Go to Home",
     "errors": {
       "offline": "No internet connection. Connect and try again.",

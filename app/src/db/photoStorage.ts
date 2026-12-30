@@ -1,6 +1,8 @@
 import * as Crypto from 'expo-crypto';
 import * as FileSystem from 'expo-file-system/legacy';
 
+import { getDatabase } from './database';
+
 export const SCAN_PHOTOS_DIRECTORY = 'scans/';
 
 const SUPPORTED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'heic'];
@@ -41,4 +43,31 @@ export async function deleteAllScanPhotos(): Promise<void> {
   }
   const directory = `${documentDirectory}${SCAN_PHOTOS_DIRECTORY}`;
   await FileSystem.deleteAsync(directory, { idempotent: true });
+}
+
+/**
+ * Deletes the stored scan photos that no scan row references, so a failed
+ * `deleteAllScanPhotos` can be repeated later without touching photos of newer scans.
+ */
+export async function deleteOrphanScanPhotos(): Promise<void> {
+  const { documentDirectory } = FileSystem;
+  if (!documentDirectory) {
+    return;
+  }
+  const directory = `${documentDirectory}${SCAN_PHOTOS_DIRECTORY}`;
+  const info = await FileSystem.getInfoAsync(directory);
+  if (!info.exists) {
+    return;
+  }
+  const names = await FileSystem.readDirectoryAsync(directory);
+  // Read the rows after listing: a photo saved in between is not in `names`.
+  const rows = getDatabase().getAllSync<{ local_photo_uri: string }>(
+    'SELECT local_photo_uri FROM scans',
+  );
+  const inUse = new Set(rows.map((row) => row.local_photo_uri.split('/').pop()));
+  for (const name of names) {
+    if (!inUse.has(name)) {
+      await FileSystem.deleteAsync(`${directory}${name}`, { idempotent: true });
+    }
+  }
 }

@@ -32,7 +32,11 @@ import { useAuthStore } from '@/stores/auth';
 import { PREFERENCES_KEY, usePreferencesStore } from '@/stores/preferences';
 import { useSyncStore } from '@/stores/sync';
 
-import { deleteAccount } from '../accountDeletion';
+import {
+  PHOTO_CLEANUP_PENDING_KEY,
+  deleteAccount,
+  retryPendingPhotoCleanup,
+} from '../accountDeletion';
 
 const mockDb = (SQLite as unknown as { __mockDb: { reset: () => void } }).__mockDb;
 
@@ -191,7 +195,7 @@ describe('accountDeletion service (in-memory test DB)', () => {
       },
     });
 
-    expect(outcome).toEqual({ status: 'deleted', confirmed: true });
+    expect(outcome).toEqual({ status: 'deleted', confirmed: true, photosLeft: false });
     expect(reauthenticatePassword).toHaveBeenCalledWith('MySecretPassword99');
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(fetchImpl).toHaveBeenCalledWith(
@@ -271,7 +275,7 @@ describe('accountDeletion service (in-memory test DB)', () => {
           checkOnline: () => Promise.resolve(true),
         },
       }),
-    ).resolves.toEqual({ status: 'deleted', confirmed: true });
+    ).resolves.toEqual({ status: 'deleted', confirmed: true, photosLeft: false });
 
     // Another account signs in, claims local data, and runs syncAll.
     const syncFetch = jest.fn();
@@ -314,7 +318,7 @@ describe('accountDeletion service (in-memory test DB)', () => {
       },
     });
 
-    expect(outcome).toEqual({ status: 'deleted', confirmed: true });
+    expect(outcome).toEqual({ status: 'deleted', confirmed: true, photosLeft: false });
 
     const db = getDatabase();
     for (const table of [
@@ -345,6 +349,64 @@ describe('accountDeletion service (in-memory test DB)', () => {
     expect(storedPrefs).toContain('"language":"en"');
     expect(storedPrefs).toContain('"hasCompletedOnboarding":true');
     expect(useAuthStore.getState()).toMatchObject({ status: 'signedOut', user: null });
+  });
+
+  it('reports photos that could not be deleted and removes only those on the next start', async () => {
+    seedLocalDatabase();
+    useAuthStore.setState({ status: 'signedIn', user: PASSWORD_USER });
+    const deleteAsync = FileSystem.deleteAsync as jest.Mock;
+    deleteAsync.mockRejectedValueOnce(new Error('EIO'));
+    const fetchImpl = jest.fn().mockResolvedValueOnce(jsonResponse(200, { status: 'deleted' }));
+
+    const outcome = await deleteAccount({
+      localData: 'delete',
+      password: 'secret',
+      deps: {
+        api: createApiClient({
+          baseUrl: 'http://api.test',
+          getToken: () => Promise.resolve('token'),
+          fetchImpl: fetchImpl as unknown as typeof fetch,
+        }),
+        reauthenticatePassword: () => Promise.resolve('fresh-token'),
+        signOutQuietly: () => Promise.resolve(),
+        checkOnline: () => Promise.resolve(true),
+      },
+    });
+
+    expect(outcome).toEqual({ status: 'deleted', confirmed: true, photosLeft: true });
+    await expect(AsyncStorage.getItem(PHOTO_CLEANUP_PENDING_KEY)).resolves.toBe('1');
+
+    // A scan made after the deletion must survive the retry.
+    scansRepository.create({
+      crop: 'coffee',
+      predicted_class: 'healthy',
+      severity: 'healthy',
+      confidence: 0.96,
+      threshold: 0.79,
+      is_low_confidence: false,
+      model_version: 'v0.1.0-coffee-float16',
+      local_photo_uri: 'file:///mock/documents/scans/new.jpg',
+    });
+    (FileSystem.getInfoAsync as jest.Mock).mockResolvedValue({ exists: true });
+    (FileSystem.readDirectoryAsync as jest.Mock).mockResolvedValue(['photo-1.jpg', 'new.jpg']);
+
+    // A second failure keeps the marker for another attempt.
+    deleteAsync.mockClear();
+    deleteAsync.mockRejectedValueOnce(new Error('EIO'));
+    await retryPendingPhotoCleanup();
+    await expect(AsyncStorage.getItem(PHOTO_CLEANUP_PENDING_KEY)).resolves.toBe('1');
+
+    deleteAsync.mockClear();
+    await retryPendingPhotoCleanup();
+    expect(deleteAsync.mock.calls.map((call: unknown[]) => call[0])).toEqual([
+      'file:///mock/documents/scans/photo-1.jpg',
+    ]);
+    await expect(AsyncStorage.getItem(PHOTO_CLEANUP_PENDING_KEY)).resolves.toBeNull();
+
+    // Without the marker nothing is touched.
+    deleteAsync.mockClear();
+    await retryPendingPhotoCleanup();
+    expect(deleteAsync).not.toHaveBeenCalled();
   });
 
   it('blocks deletion when offline without re-authenticating or calling the API', async () => {
@@ -505,7 +567,7 @@ describe('accountDeletion service (in-memory test DB)', () => {
       },
     });
 
-    expect(second).toEqual({ status: 'deleted', confirmed: true });
+    expect(second).toEqual({ status: 'deleted', confirmed: true, photosLeft: false });
     expect(reauthenticatePassword).toHaveBeenCalledTimes(2);
     await expect(AsyncStorage.getItem(DELETION_PENDING_KEY)).resolves.toBeNull();
     expect(farmsRepository.getAll()).toHaveLength(0);
@@ -550,7 +612,7 @@ describe('accountDeletion service (in-memory test DB)', () => {
         },
       });
 
-      expect(second).toEqual({ status: 'deleted', confirmed: false });
+      expect(second).toEqual({ status: 'deleted', confirmed: false, photosLeft: false });
       await expect(AsyncStorage.getItem(DELETION_PENDING_KEY)).resolves.toBeNull();
       expect(countPending()).toBe(0);
       expect(useAuthStore.getState()).toMatchObject({ status: 'signedOut', user: null });
@@ -593,7 +655,7 @@ describe('accountDeletion service (in-memory test DB)', () => {
         },
       });
 
-      expect(outcome).toEqual({ status: 'deleted', confirmed: false });
+      expect(outcome).toEqual({ status: 'deleted', confirmed: false, photosLeft: false });
       expect(reauthenticatePassword).not.toHaveBeenCalled();
       expect(countPending()).toBe(0);
     });
@@ -670,7 +732,7 @@ describe('accountDeletion service (in-memory test DB)', () => {
         checkOnline: () => Promise.resolve(true),
       },
     });
-    expect(deleted).toEqual({ status: 'deleted', confirmed: true });
+    expect(deleted).toEqual({ status: 'deleted', confirmed: true, photosLeft: false });
     expect(signOutQuietly).toHaveBeenCalledWith(true);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });

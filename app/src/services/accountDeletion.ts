@@ -1,6 +1,12 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 
-import { deleteAllScanPhotos, detachLocalDataForOfflineUse, wipeAllLocalData } from '@/db';
+import {
+  deleteAllScanPhotos,
+  deleteOrphanScanPhotos,
+  detachLocalDataForOfflineUse,
+  wipeAllLocalData,
+} from '@/db';
 import { diag } from '@/diagnostics';
 import { useAuthStore } from '@/stores/auth';
 import { useSyncStore } from '@/stores/sync';
@@ -23,6 +29,9 @@ import { isOnline } from './syncTriggers';
 import { weatherRiskQueryClient } from './weatherRisk';
 
 export { DELETION_PENDING_KEY, loadDeletionPendingUid };
+
+/** Set when the photos of an erased account could not be deleted from the phone (#222). */
+export const PHOTO_CLEANUP_PENDING_KEY = 'hc.account.photoCleanupPending';
 
 export type LocalDataChoice = 'keep' | 'delete';
 
@@ -49,7 +58,12 @@ export type DeleteAccountErrorCode =
 
 export type DeleteAccountOutcome =
   /** `confirmed` is false when the server's answer was lost and Firebase no longer knows the user. */
-  | { status: 'deleted'; confirmed: boolean }
+  | {
+      status: 'deleted';
+      confirmed: boolean;
+      /** Some photos could not be deleted from the phone; the app retries on the next start. */
+      photosLeft: boolean;
+    }
   | { status: 'cancelled' }
   | {
       status: 'incomplete';
@@ -114,14 +128,41 @@ function mapAuthErrorCode(error: unknown): DeleteAccountErrorCode {
   }
 }
 
+/** Deletes all scan photos; on failure leaves a marker for `retryPendingPhotoCleanup`. */
+async function erasePhotos(): Promise<boolean> {
+  try {
+    await deleteAllScanPhotos();
+    return true;
+  } catch (error) {
+    diag.error('account_photo_cleanup_error', error);
+    await AsyncStorage.setItem(PHOTO_CLEANUP_PENDING_KEY, '1').catch(() => undefined);
+    return false;
+  }
+}
+
+/** Repeats, at app start, a photo cleanup that failed while erasing an account's local data. */
+export async function retryPendingPhotoCleanup(): Promise<void> {
+  try {
+    if ((await AsyncStorage.getItem(PHOTO_CLEANUP_PENDING_KEY)) !== '1') {
+      return;
+    }
+    await deleteOrphanScanPhotos();
+    await AsyncStorage.removeItem(PHOTO_CLEANUP_PENDING_KEY);
+  } catch (error) {
+    // The marker stays, so the next start tries again.
+    diag.error('account_photo_cleanup_error', error);
+  }
+}
+
 async function finalizeLocalDeletion(
   localData: LocalDataChoice,
   wasGoogleUser: boolean,
   quietSignOut: (wasGoogle: boolean) => Promise<void>,
-): Promise<void> {
+): Promise<{ photosLeft: boolean }> {
+  let photosLeft = false;
   if (localData === 'delete') {
     wipeAllLocalData();
-    await deleteAllScanPhotos().catch(() => undefined);
+    photosLeft = !(await erasePhotos());
   } else {
     detachLocalDataForOfflineUse();
   }
@@ -138,6 +179,7 @@ async function finalizeLocalDeletion(
 
   await quietSignOut(wasGoogleUser).catch(() => undefined);
   useAuthStore.getState().clearSession();
+  return { photosLeft };
 }
 
 /**
@@ -200,13 +242,13 @@ async function executeDeleteAccount({
   });
 
   const finishWithoutConfirmation = async (): Promise<DeleteAccountOutcome> => {
-    await finalizeLocalDeletion(localData, wasGoogleUser, quietSignOut);
+    const { photosLeft } = await finalizeLocalDeletion(localData, wasGoogleUser, quietSignOut);
     diag.event('account_delete_end', {
       ok: true,
       local_data: localData,
       recovered_from_auth_gone: true,
     });
-    return { status: 'deleted', confirmed: false };
+    return { status: 'deleted', confirmed: false, photosLeft };
   };
 
   // Checked before asking for credentials: for a deleted user Firebase may answer
@@ -297,11 +339,11 @@ async function executeDeleteAccount({
     return { status: 'incomplete', reason: 'network' };
   }
 
-  await finalizeLocalDeletion(localData, wasGoogleUser, quietSignOut);
+  const { photosLeft } = await finalizeLocalDeletion(localData, wasGoogleUser, quietSignOut);
   diag.event('account_delete_end', {
     ok: true,
     local_data: localData,
     recovered_from_auth_gone: false,
   });
-  return { status: 'deleted', confirmed: true };
+  return { status: 'deleted', confirmed: true, photosLeft };
 }
