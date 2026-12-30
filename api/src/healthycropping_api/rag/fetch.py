@@ -1,6 +1,7 @@
 """Download official documents into the git-ignored RAG cache, verifying checksums."""
 
 import hashlib
+import ssl
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -12,6 +13,7 @@ USER_AGENT = "HealthyCropping-RAG-fetcher/0.1 (+https://github.com/keylorpineda/
 TIMEOUT_SECONDS = 60
 
 Opener = Callable[[urllib.request.Request], BinaryIO]
+ContextFactory = Callable[[], ssl.SSLContext]
 
 
 class ChecksumMismatchError(RuntimeError):
@@ -26,15 +28,38 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _default_opener(request: urllib.request.Request) -> BinaryIO:
-    response: BinaryIO = urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS)
+def _open(request: urllib.request.Request, context: ssl.SSLContext) -> BinaryIO:
+    response: BinaryIO = urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=context)
     return response
+
+
+def opener_for(
+    source: SourceSpec, context_factory: ContextFactory = ssl.create_default_context
+) -> Opener:
+    """Opener that verifies the server, completing its certificate chain if configured.
+
+    Some servers omit the intermediate certificate. Browsers download it from its issuer;
+    Python does not, so `issuer_certificate_url` names it. The extra certificate only fills
+    the gap: the chain must still end in a trusted root.
+    """
+
+    def opener(request: urllib.request.Request) -> BinaryIO:
+        context = context_factory()
+        if source.issuer_certificate_url is not None:
+            issuer = urllib.request.Request(
+                source.issuer_certificate_url, headers={"User-Agent": USER_AGENT}
+            )
+            with _open(issuer, context_factory()) as response:
+                context.load_verify_locations(cadata=response.read())
+        return _open(request, context)
+
+    return opener
 
 
 def fetch_document(
     source: SourceSpec,
     docs_dir: Path,
-    opener: Opener = _default_opener,
+    opener: Opener | None = None,
 ) -> tuple[Path, str]:
     """Return the cached document path and its SHA-256, downloading it if needed.
 
@@ -48,7 +73,7 @@ def fetch_document(
 
     partial = target.with_suffix(target.suffix + ".part")
     request = urllib.request.Request(source.url, headers={"User-Agent": USER_AGENT})
-    with opener(request) as response, partial.open("wb") as handle:
+    with (opener or opener_for(source))(request) as response, partial.open("wb") as handle:
         for block in iter(lambda: response.read(1 << 20), b""):
             handle.write(block)
 

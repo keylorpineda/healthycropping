@@ -2,13 +2,21 @@
 
 import hashlib
 import io
+import ssl
 import urllib.request
+from dataclasses import replace
 from pathlib import Path
 from typing import BinaryIO
 
 import pytest
 
-from healthycropping_api.rag.fetch import USER_AGENT, ChecksumMismatchError, fetch_document
+from healthycropping_api.rag import fetch
+from healthycropping_api.rag.fetch import (
+    USER_AGENT,
+    ChecksumMismatchError,
+    fetch_document,
+    opener_for,
+)
 from healthycropping_api.rag.sources import SectionSpec, SourceSpec
 
 CONTENT = b"%PDF-1.4 fake manual"
@@ -73,3 +81,45 @@ def test_redownloads_a_cached_file_that_no_longer_matches(tmp_path: Path) -> Non
 def test_reports_the_digest_when_no_checksum_is_pinned(tmp_path: Path) -> None:
     _, digest = fetch_document(spec(None), tmp_path, FakeOpener(CONTENT))
     assert digest == hashlib.sha256(CONTENT).hexdigest()
+
+
+class RecordingContext(ssl.SSLContext):
+    """Real verifying context that records the certificates added to it."""
+
+    added: list[object]
+
+    def load_verify_locations(
+        self, cafile: object = None, capath: object = None, cadata: object = None
+    ) -> None:
+        self.added.append(cadata)
+
+
+def recording_context() -> RecordingContext:
+    context = RecordingContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.added = []
+    return context
+
+
+@pytest.mark.parametrize("issuer_url", [None, "https://ca.example.org/issuer.crt"])
+def test_completes_the_chain_only_when_configured_and_always_verifies(
+    monkeypatch: pytest.MonkeyPatch, issuer_url: str | None
+) -> None:
+    calls: list[tuple[str, ssl.SSLContext]] = []
+
+    def fake_open(request: urllib.request.Request, context: ssl.SSLContext) -> BinaryIO:
+        calls.append((request.full_url, context))
+        return io.BytesIO(b"issuer" if request.full_url == issuer_url else CONTENT)
+
+    monkeypatch.setattr(fetch, "_open", fake_open)
+    source = replace(spec(None), issuer_certificate_url=issuer_url)
+
+    opener = opener_for(source, recording_context)
+    assert opener(urllib.request.Request(source.url)).read() == CONTENT
+
+    assert [url for url, _ in calls] == [url for url in (issuer_url, source.url) if url]
+    for _, context in calls:
+        assert context.verify_mode is ssl.CERT_REQUIRED
+        assert context.check_hostname
+    document_context = calls[-1][1]
+    assert isinstance(document_context, RecordingContext)
+    assert document_context.added == ([b"issuer"] if issuer_url else [])

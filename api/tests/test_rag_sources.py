@@ -111,3 +111,15 @@ def test_rejects_invalid_entries(overrides: dict[str, Any], message: str) -> Non
 def test_rejects_duplicate_ids() -> None:
     with pytest.raises(SourceConfigError, match="duplicate"):
         parse_sources({"sources": [source(), source()]})
+
+
+def test_issuer_certificate_url_is_optional_and_requires_https() -> None:
+    [plain] = parse_sources({"sources": [source()]})
+    assert plain.issuer_certificate_url is None
+
+    url = "https://ca.example.org/issuer.crt"
+    [spec] = parse_sources({"sources": [source(issuer_certificate_url=url)]})
+    assert spec.issuer_certificate_url == url
+
+    with pytest.raises(SourceConfigError, match="issuer_certificate_url"):
+        parse_sources({"sources": [source(issuer_certificate_url="http://ca.example.org/x.crt")]})
