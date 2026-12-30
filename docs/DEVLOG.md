@@ -542,3 +542,8 @@ This log documents what was built, key architectural decisions, and technical pr
 - `#211`: the chip pressable is `48 dp` tall and the `34 dp` pill sits inside it; caller styles (background colour) go to the pill.
 - `#213`: farm form placeholders come from `es.json` / `en.json`, a missing field is explained, and the plot count uses the plural keys.
 - At `2.0` some list rows still show an ellipsis because they use `numberOfLines`; that is intended.
+
+### Services Guide for the Release Credentials (`#223`) (2026-12-30)
+
+- Google shut down `gemini-2.5-flash` on 2026-12-01 and routes its requests to `gemini-3.5-flash-lite`, which has a free tier. The model is a setting (`GEMINI_MODEL`), so no code changed. The new model deprecates `temperature`, which `rag/gemini.py` still sends; it has not been called with a real key yet.
+- The app reads the Firebase *Web* config because it uses the Firebase JS SDK; the Android registration only serves Google Sign-In, by SHA-1. Nothing reads `google-services.json` or `EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME`.

@@ -65,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Services guide (`#223`): the guide and `api/.env.example` recommended `gemini-2.5-flash`, shut down on 2026-12-01; they now use `gemini-3.5-flash-lite`. The guide also gains an ordered route for the release credentials, the release SHA-1 for Google Sign-In, and no longer asks for the unused `google-services.json`.
 - Large system font (`#212`): at 130 % labels were cut ("Escanear hoja de", "Ini...", "Tod"). With React Native `0.76` and the new architecture, a `maxFontSizeMultiplier` below the system scale made Android measure text smaller than it drew it. The caps now sit above Android's largest scale.
 - Chips (`#211`): filter and setting chips were `34 dp` tall; the tappable area is now `48 dp` and the pill keeps its look.
 - Farm form (`#213`): placeholders are translated, a missing name or region now shows a message instead of doing nothing, and one plot reads "1 lote".
