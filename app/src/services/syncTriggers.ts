@@ -1,6 +1,7 @@
 import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 import { AppState } from 'react-native';
 
+import { FEATURES } from '@/constants/features';
 import { useAuthStore } from '@/stores/auth';
 import { useSyncStore } from '@/stores/sync';
 
@@ -18,6 +19,9 @@ export function isOnline(
  * connectivity comes back, and when the app returns to the foreground. Returns a function that removes every listener.
  */
 export function startSyncTriggers(): () => void {
+  if (!FEATURES.accounts) {
+    return () => undefined;
+  }
   const sync = () => void useSyncStore.getState().requestSync();
 
   const stopNetInfo = NetInfo.addEventListener((state) => {

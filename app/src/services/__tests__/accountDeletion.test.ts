@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as SQLite from 'expo-sqlite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import {
   attachCloudinaryPublicId,
   closeDatabase,
@@ -145,6 +146,7 @@ function seedLocalDatabase() {
 describe('accountDeletion service (in-memory test DB)', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    setFeatureOverridesForTests({ accounts: true });
     closeDatabase();
     mockDb.reset();
     getDatabase();
@@ -155,6 +157,10 @@ describe('accountDeletion service (in-memory test DB)', () => {
     explanationsQueryClient.clear();
     ndviQueryClient.clear();
     weatherRiskQueryClient.clear();
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('succeeds while keeping local data: detaches rows, clears Cloudinary IDs, removes soft-deleted rows, clears metadata/caches, signs out despite sign-out error, and logs no PII', async () => {

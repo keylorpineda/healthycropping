@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import {
   explanationId,
   explanationsRepository,
@@ -74,8 +75,13 @@ async function expectFailure(promise: Promise<unknown>, reason: ExplanationFailu
 
 describe('scan explanations link and fallback', () => {
   beforeEach(() => {
+    setFeatureOverridesForTests({ accounts: true, explanations: true });
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('links a network answer and a cached answer to scanId, and does not link not_covered', async () => {

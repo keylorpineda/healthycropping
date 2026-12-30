@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '@/i18n';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { KineticSplash } from '@/components/brand';
+import { FEATURES } from '@/constants/features';
 import {
   diag,
   installGlobalErrorHandlers,
@@ -69,9 +70,15 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
       });
   }, []);
   // Restore the persisted Firebase session; signed-out users keep full offline access.
-  useEffect(() => useAuthStore.getState().start(), []);
+  useEffect(() => {
+    if (!FEATURES.accounts) return;
+    return useAuthStore.getState().start();
+  }, []);
   // Push pending local changes on sign-in, reconnect and foreground.
-  useEffect(() => startSyncTriggers(), []);
+  useEffect(() => {
+    if (!FEATURES.accounts) return;
+    return startSyncTriggers();
+  }, []);
   // Finish deleting the photos of an erased account when the first attempt failed (#222).
   useEffect(() => void retryPendingPhotoCleanup(), []);
 
@@ -93,10 +100,12 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
         <Stack.Screen name="farms" options={{ title: 'Farms' }} />
         <Stack.Screen name="plot-detail" options={{ title: 'Plot Detail' }} />
         <Stack.Screen name="plot-map" options={{ title: 'Plot Map' }} />
-        <Stack.Screen name="sign-in" options={{ title: 'Sign In' }} />
-        <Stack.Screen name="sign-up" options={{ title: 'Sign Up' }} />
-        <Stack.Screen name="account" options={{ title: 'Account' }} />
-        <Stack.Screen name="delete-account" options={{ title: 'Delete Account' }} />
+        <Stack.Protected guard={FEATURES.accounts}>
+          <Stack.Screen name="sign-in" options={{ title: 'Sign In' }} />
+          <Stack.Screen name="sign-up" options={{ title: 'Sign Up' }} />
+          <Stack.Screen name="account" options={{ title: 'Account' }} />
+          <Stack.Screen name="delete-account" options={{ title: 'Delete Account' }} />
+        </Stack.Protected>
         <Stack.Screen name="licenses" options={{ title: 'Licenses' }} />
       </Stack>
       {splashVisible ? (

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 
+import { FEATURES } from '@/constants/features';
 import {
   deleteAllScanPhotos,
   deleteOrphanScanPhotos,
@@ -188,6 +189,9 @@ async function finalizeLocalDeletion(
  * so partial or lost responses can be safely retried without re-uploading deleted data (#222).
  */
 export function deleteAccount(params: DeleteAccountParams): Promise<DeleteAccountOutcome> {
+  if (!FEATURES.accounts) {
+    return Promise.resolve({ status: 'error', code: 'not-configured' });
+  }
   if (activeDeletion) {
     return activeDeletion;
   }

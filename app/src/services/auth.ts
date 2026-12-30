@@ -25,6 +25,8 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 
+import { FEATURES } from '@/constants/features';
+
 /**
  * Firebase Auth client: email/password and Google (#40).
  *
@@ -200,6 +202,9 @@ function currentConfig(): FirebaseClientConfig | null {
 
 /** Lazily initialize Firebase Auth with AsyncStorage-backed session persistence. */
 export function getFirebaseAuth(): Auth | null {
+  if (!FEATURES.accounts) {
+    return null;
+  }
   if (authInstance) {
     return authInstance;
   }
@@ -215,7 +220,7 @@ export function getFirebaseAuth(): Auth | null {
 }
 
 export function isAuthConfigured(): boolean {
-  return currentConfig() !== null;
+  return FEATURES.accounts && currentConfig() !== null;
 }
 
 function requireAuth(): Auth {

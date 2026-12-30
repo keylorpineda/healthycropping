@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { FEATURES } from '@/constants/features';
 import { useAuthStore } from '@/stores/auth';
 import { type SyncPhase, useSyncStore } from '@/stores/sync';
 import { layoutSpacing, useReducedMotion, useTheme } from '@/theme';
@@ -53,7 +54,9 @@ export function SyncStatusPill({
   const pendingCount = useSyncStore((state) => state.pendingCount);
   const requestSync = useSyncStore((state) => state.requestSync);
 
-  const actionable = resolveActionableState(signedIn, phase, pendingCount);
+  const actionable = FEATURES.accounts
+    ? resolveActionableState(signedIn, phase, pendingCount)
+    : null;
   const isSyncing = actionable?.tone === 'progress';
 
   const pulse = useSharedValue(1);
@@ -74,7 +77,7 @@ export function SyncStatusPill({
     opacity: pulse.value,
   }));
 
-  if (!actionable) {
+  if (!FEATURES.accounts || !actionable) {
     return null;
   }
 

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Card, Skeleton } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import { type ExplanationKey } from '@/db';
 import { useExplanation, type UseExplanationOptions } from '@/services/explanations';
 import { useTheme } from '@/theme';
@@ -23,9 +24,10 @@ export function ExplanationCard({
 }: ExplanationCardProps): React.JSX.Element | null {
   const { t } = useTranslation();
   const theme = useTheme();
-  const query = useExplanation(explanationKey, options);
+  const explanationsEnabled = FEATURES.explanations;
+  const query = useExplanation(explanationsEnabled ? explanationKey : null, options);
 
-  if (!explanationKey) {
+  if (!explanationsEnabled || !explanationKey) {
     return null;
   }
 

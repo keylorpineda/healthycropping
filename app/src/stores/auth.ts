@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { FEATURES } from '@/constants/features';
 import {
   type AuthUser,
   linkGoogleAccount,
@@ -38,10 +39,15 @@ export const useAuthStore = create<AuthState>((set) => ({
   status: 'loading',
   user: null,
 
-  start: () =>
-    subscribeToAuthChanges((user) => {
+  start: () => {
+    if (!FEATURES.accounts) {
+      set(SIGNED_OUT);
+      return () => undefined;
+    }
+    return subscribeToAuthChanges((user) => {
       set(user ? signedIn(user) : SIGNED_OUT);
-    }),
+    });
+  },
 
   signIn: async (email, password) => {
     set(signedIn(await authSignIn(email, password)));

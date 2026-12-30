@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { resetFeatureOverridesForTests, setFeatureOverridesForTests } from '@/constants/features';
 import * as syncService from '@/services/sync';
 import { LAST_SYNCED_AT_KEY } from '@/services/syncMeta';
 import { useAuthStore } from '../auth';
@@ -17,12 +18,17 @@ const REPORT = { synced: 1, failed: 0, photosUploaded: 0 };
 
 describe('useSyncStore', () => {
   beforeEach(() => {
+    setFeatureOverridesForTests({ accounts: true });
     syncAll.mockReset();
     useSyncStore.getState().reset();
     useAuthStore.setState({
       status: 'signedIn',
       user: { uid: 'u1', email: 'a@b.cr', providers: ['password'] },
     });
+  });
+
+  afterEach(() => {
+    resetFeatureOverridesForTests();
   });
 
   it('does nothing while signed out, but still counts pending changes', async () => {
