@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar, Badge, BrandMark, Button, Card, Chip, Divider } from '@/components/ui';
 import { FEATURES } from '@/constants/features';
 import { type SupportedLanguage } from '@/i18n';
-import { MODEL_REGISTRIES } from '@/ml/registry';
+import { MODEL_REGISTRIES, PHOTO_GATE_REGISTRY } from '@/ml/registry';
 import { toAuthError } from '@/services/auth';
 import { isScanLocationEnabled, setScanLocationEnabled } from '@/services/scanLocation';
 import { useAuthStore } from '@/stores/auth';
@@ -35,10 +35,11 @@ const LOGO_MARK_SIZE = 19;
 const DIAGNOSTICS_REVEAL_TAPS = 5;
 
 function formatInstalledModelsSize(): string | null {
-  const totalBytes = Object.values(MODEL_REGISTRIES).reduce(
+  const cropBytes = Object.values(MODEL_REGISTRIES).reduce(
     (sum, entry) => sum + (entry?.model_size_bytes ?? 0),
     0,
   );
+  const totalBytes = cropBytes + PHOTO_GATE_REGISTRY.model_size_bytes;
   if (totalBytes <= 0) {
     return null;
   }

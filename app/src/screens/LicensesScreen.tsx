@@ -19,6 +19,7 @@ import {
   getPackageLicenseText,
   getServiceAttributions,
   ICON_ATTRIBUTIONS,
+  MODEL_ATTRIBUTIONS,
   PACKAGE_LICENSES,
   PHOTO_ATTRIBUTIONS,
 } from '@/constants/attributions';
@@ -30,7 +31,7 @@ export interface LicensesScreenProps {
   testID?: string;
 }
 
-type SectionKey = 'datasets' | 'photos' | 'fonts' | 'icons' | 'services' | 'packages';
+type SectionKey = 'models' | 'datasets' | 'photos' | 'fonts' | 'icons' | 'services' | 'packages';
 
 interface LicenseListItem {
   readonly id: string;
@@ -72,6 +73,17 @@ export function LicensesScreen({
   const onlineMapTilesEnabled = FEATURES.onlineMapTiles;
 
   const sections = useMemo<LicenseSection[]>(() => {
+    const modelItems: LicenseListItem[] = MODEL_ATTRIBUTIONS.map((item) => ({
+      id: item.id,
+      title: item.name,
+      subtitle: item.copyright,
+      license: item.license,
+      author: item.copyright,
+      url: item.url,
+      modifications: item.modifications,
+      fullText: item.licenseText,
+    }));
+
     const datasetItems: LicenseListItem[] = DATASET_ATTRIBUTIONS.map((item) => ({
       id: item.id,
       title: item.name,
@@ -140,6 +152,11 @@ export function LicensesScreen({
     });
 
     const list: LicenseSection[] = [
+      {
+        key: 'models',
+        title: t('licenses.sections.models'),
+        data: modelItems,
+      },
       {
         key: 'datasets',
         title: t('licenses.sections.datasets'),

@@ -187,6 +187,26 @@
     "adviceActNow": "Consult official extension service guides or a certified agronomist immediately before applying treatments.",
     "photoLabel": "Analyzed photo: {{disease}}"
   },
+  "photoRejected": {
+    "header": "Result",
+    "titles": {
+      "coffee": "We couldn't make out a coffee leaf",
+      "cacao": "We couldn't make out a cacao pod",
+      "banana": "We couldn't make out a banana leaf"
+    },
+    "guidance": {
+      "coffee": "Move closer to a single leaf, in good light, and take another photo.",
+      "cacao": "Move closer to the pod, in good light, and take another photo.",
+      "banana": "Move closer to the leaf, in good light, and take another photo."
+    },
+    "checkCrop": "Check that {{crop}} is the right crop; if not, go back to change it.",
+    "yourPhoto": "Your photo",
+    "yourPhotoLabel": "Photo you took",
+    "examplePhoto": "{{crop}} example",
+    "examplePhotoLabel": "Example photo of {{crop}}",
+    "retake": "Retake photo",
+    "tips": "View photo tips"
+  },
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
@@ -519,6 +539,7 @@
     "title": "Licenses and attributions",
     "intro": "All license texts and credits are bundled in the app and available offline.",
     "sections": {
+      "models": "Models",
       "datasets": "Datasets",
       "photos": "Photographs",
       "fonts": "Typography",

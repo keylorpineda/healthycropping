@@ -2,19 +2,14 @@ import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tfl
 
 import { diag } from '@/diagnostics';
 import { type SupportedCrop } from '@/version';
+import { getModelSource, loadCachedModel, resetLoadedModelsForTests } from './modelLoader';
+import { runPhotoGate } from './photoGate';
 import { assessPhotoQuality } from './photoQuality';
 import { preprocessImageUri } from './preprocess';
-import {
-  getCropRegistry,
-  getModelResourceName,
-  getModelVersion,
-  getSeverityForClass,
-} from './registry';
-import { type InferencePrediction, type ModelRegistry } from './types';
+import { getCropRegistry, getModelVersion, getSeverityForClass } from './registry';
+import { type InferencePrediction, type InferenceResult, type TfliteRunner } from './types';
 
-export interface TfliteRunner {
-  run: (inputTensor: Float32Array) => Promise<Float32Array | number[]>;
-}
+export { getModelSource, resetLoadedModelsForTests, type TfliteRunner };
 
 /**
  * Numerically stable softmax implementation for raw model logits.
@@ -110,69 +105,11 @@ export function evaluatePrediction(
   };
 }
 
-/**
- * Model source for `react-native-fast-tflite`. A value without `://` is resolved on Android
- * as a raw resource name, which `app/plugins/withTfliteModels.js` bundles at prebuild.
- */
-export function getModelSource(registry: ModelRegistry): { url: string } {
-  return { url: getModelResourceName(registry) };
-}
-
-/**
- * Loaded interpreters per crop. Loading a 5-8 MB model on every scan cost hundreds of
- * milliseconds on the emulator (#75); a failed load is dropped so the next scan retries.
- */
-const loadedModels = new Map<SupportedCrop, Promise<TensorflowModel>>();
-
 export function loadCropModel(
   crop: SupportedCrop,
   load: typeof loadTensorflowModel = loadTensorflowModel,
 ): Promise<TensorflowModel> {
-  const registry = getCropRegistry(crop);
-  const modelVersion = getModelVersion(crop);
-  const modelSha256 = typeof registry.model_sha256 === 'string' ? registry.model_sha256 : null;
-
-  const cached = loadedModels.get(crop);
-  if (cached) {
-    diag.event('model_loaded', {
-      crop,
-      model_version: modelVersion,
-      model_sha256: modelSha256,
-      cache_hit: true,
-      duration_ms: 0,
-    });
-    return cached;
-  }
-
-  const loadStart = Date.now();
-  const loading = load(getModelSource(registry));
-  loadedModels.set(crop, loading);
-  loading.then(
-    () => {
-      diag.event('model_loaded', {
-        crop,
-        model_version: modelVersion,
-        model_sha256: modelSha256,
-        cache_hit: false,
-        duration_ms: Math.max(0, Date.now() - loadStart),
-      });
-    },
-    (error: unknown) => {
-      loadedModels.delete(crop);
-      diag.error('model_load_error', error, {
-        crop,
-        model_version: modelVersion,
-        model_sha256: modelSha256,
-        duration_ms: Math.max(0, Date.now() - loadStart),
-      });
-    },
-  );
-  return loading;
-}
-
-/** Test-only: forget loaded models. */
-export function resetLoadedModelsForTests(): void {
-  loadedModels.clear();
+  return loadCachedModel(getCropRegistry(crop), load);
 }
 
 function top3Probabilities(
@@ -185,18 +122,20 @@ function top3Probabilities(
 }
 
 /**
- * Runs the complete on-device inference pipeline from image URI to structured prediction.
+ * Runs the complete on-device inference pipeline from image URI to structured prediction,
+ * or returns a rejected photo when the on-device photo gate does not see the selected crop.
  */
 export async function runInference(
   imageUri: string,
   crop: SupportedCrop,
   runner?: TfliteRunner,
-): Promise<InferencePrediction> {
+  gateRunner?: TfliteRunner,
+): Promise<InferenceResult> {
   const registry = getCropRegistry(crop);
   const startTime = Date.now();
 
   try {
-    // 1. Preprocess image
+    // 1. Preprocess image (224x224 RGB normalized to [-1, 1], shared with photo gate)
     const preprocessStart = Date.now();
     const inputTensor = await preprocessImageUri(
       imageUri,
@@ -205,6 +144,8 @@ export async function runInference(
       registry.normalization,
     );
     const preprocessMs = Math.max(0, Date.now() - preprocessStart);
+
+    // 2. Photo quality check (too dark / too blurry skip the gate and keep existing behavior)
     const quality = assessPhotoQuality(
       inputTensor,
       registry.input.width,
@@ -212,6 +153,50 @@ export async function runInference(
       registry.normalization,
     );
 
+    // 3. Photo gate: verify the photo shows the selected crop before loading/running the disease model
+    let gateMs: number | null = null;
+    let gateScore: number | null = null;
+    let gateThreshold: number | null = null;
+
+    if (!quality.issue) {
+      const gateStart = Date.now();
+      const gate = await runPhotoGate(inputTensor, crop, gateRunner);
+      gateMs = Math.max(0, Date.now() - gateStart);
+      gateScore = gate.score;
+      gateThreshold = gate.threshold;
+
+      if (!gate.accepted) {
+        const elapsedMs = Math.max(0, Date.now() - startTime);
+        diag.event('ml_inference', {
+          crop,
+          model_version: getModelVersion(crop),
+          preprocess_ms: preprocessMs,
+          gate_ms: gateMs,
+          gate_score: gate.score,
+          gate_threshold: gate.threshold,
+          gate_accepted: false,
+          model_load_ms: 0,
+          model_run_ms: 0,
+          duration_ms: elapsedMs,
+          rejected: true,
+          rejection_reason: 'notCrop',
+          quality_issue: null,
+          brightness: Math.round(quality.brightness),
+          sharpness: Math.round(quality.sharpness * 10) / 10,
+          custom_runner: Boolean(runner),
+        });
+
+        return {
+          rejected: true,
+          crop,
+          reason: 'notCrop',
+          gateScore: gate.score,
+          gateThreshold: gate.threshold,
+        };
+      }
+    }
+
+    // 4. Disease model (never loaded nor run when rejected by the gate)
     let rawOutput: Float32Array | number[];
     let modelRunMs: number;
     let modelLoadMs = 0;
@@ -252,6 +237,10 @@ export async function runInference(
       crop,
       model_version: getModelVersion(crop),
       preprocess_ms: preprocessMs,
+      gate_ms: gateMs,
+      gate_score: gateScore,
+      gate_threshold: gateThreshold,
+      gate_accepted: quality.issue ? null : true,
       model_load_ms: modelLoadMs,
       model_run_ms: prediction.modelRunMs ?? 0,
       duration_ms: prediction.inferenceTimeMs,

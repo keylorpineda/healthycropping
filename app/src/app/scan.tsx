@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import * as FileSystem from 'expo-file-system/legacy';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,12 +8,32 @@ import { AnalyzingOverlay } from '@/components/camera';
 import { Toast } from '@/components/ui';
 import { persistScanPhoto, plotsRepository, scansRepository } from '@/db';
 import { diag } from '@/diagnostics';
-import { getModelVersion, runInference } from '@/ml';
+import { getModelVersion, PHOTO_GATE_REGISTRY, runInference } from '@/ml';
 import { type InferencePrediction } from '@/ml/types';
-import { CameraScreen, ResultScreen } from '@/screens';
+import { CameraScreen, PhotoRejectedScreen, ResultScreen } from '@/screens';
 import { captureScanLocation, plotContaining } from '@/services/scanLocation';
 import { overlay } from '@/theme';
 import { type SupportedCrop } from '@/version';
+
+function isUnderCacheDirectory(uri: string): boolean {
+  const cacheDir = FileSystem.cacheDirectory;
+  if (!cacheDir) {
+    return false;
+  }
+  const prefix = cacheDir.endsWith('/') ? cacheDir : `${cacheDir}/`;
+  if (!uri.startsWith(prefix) || uri.length <= prefix.length) {
+    return false;
+  }
+  const relative = uri.slice(prefix.length);
+  return !relative.split('/').includes('..');
+}
+
+function deleteCachedTempPhoto(uri: string): void {
+  if (!isUnderCacheDirectory(uri)) {
+    return;
+  }
+  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+}
 
 export default function ScanScreen(): React.JSX.Element {
   const router = useRouter();
@@ -20,16 +41,30 @@ export default function ScanScreen(): React.JSX.Element {
   const params = useLocalSearchParams<{ crop?: SupportedCrop }>();
   const crop: SupportedCrop = params.crop || 'coffee';
 
-  const [status, setStatus] = useState<'camera' | 'analyzing' | 'result'>('camera');
+  const [status, setStatus] = useState<'camera' | 'analyzing' | 'result' | 'rejected'>('camera');
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [prediction, setPrediction] = useState<InferencePrediction | null>(null);
   const [scanId, setScanId] = useState<string | null>(null);
   const [errorVisible, setErrorVisible] = useState<boolean>(false);
   const captureVersion = useRef(0);
+  const pendingRejectedTempUri = useRef<string | null>(null);
+
+  const cleanupRejectedTempPhoto = useCallback(() => {
+    const uri = pendingRejectedTempUri.current;
+    pendingRejectedTempUri.current = null;
+    if (uri) {
+      deleteCachedTempPhoto(uri);
+    }
+  }, []);
+
+  useEffect(() => () => cleanupRejectedTempPhoto(), [cleanupRejectedTempPhoto]);
 
   const handlePhotoCaptured = async (uri: string) => {
+    cleanupRejectedTempPhoto();
     const version = ++captureVersion.current;
     setImageUri(uri);
+    setPrediction(null);
+    setScanId(null);
     setStatus('analyzing');
     // Started alongside inference so a GPS fix does not delay the result (#77).
     const gpsStart = Date.now();
@@ -38,7 +73,29 @@ export default function ScanScreen(): React.JSX.Element {
     try {
       const result = await runInference(uri, crop);
       // The user cancelled or retook while inference was running.
-      if (version !== captureVersion.current) return;
+      if (version !== captureVersion.current) {
+        if (result.rejected) {
+          deleteCachedTempPhoto(uri);
+        }
+        return;
+      }
+
+      // Off-crop photo rejected by the on-device photo gate (#230): never persist, sync,
+      // upload, ask for explanations, or keep a location.
+      if (result.rejected) {
+        pendingRejectedTempUri.current = uri;
+        setPrediction(null);
+        setScanId(null);
+        setStatus('rejected');
+        diag.event('scan_rejected', {
+          crop,
+          reason: result.reason,
+          gate_score: result.gateScore,
+          gate_threshold: result.gateThreshold ?? PHOTO_GATE_REGISTRY.thresholds[crop],
+        });
+        return;
+      }
+
       setPrediction(result);
       setStatus('result');
 
@@ -138,6 +195,7 @@ export default function ScanScreen(): React.JSX.Element {
   };
 
   const handleRetake = () => {
+    cleanupRejectedTempPhoto();
     if (status === 'analyzing') {
       diag.event('scan_result_action', {
         action: 'cancel_analyzing',
@@ -153,6 +211,7 @@ export default function ScanScreen(): React.JSX.Element {
   };
 
   const handleDone = () => {
+    cleanupRejectedTempPhoto();
     captureVersion.current += 1;
     router.back();
   };
@@ -183,6 +242,16 @@ export default function ScanScreen(): React.JSX.Element {
           crop={crop}
           onCancel={handleRetake}
           testID="scan-analyzing-overlay"
+        />
+      )}
+
+      {status === 'rejected' && imageUri && (
+        <PhotoRejectedScreen
+          crop={crop}
+          imageUri={imageUri}
+          onRetake={handleRetake}
+          onBack={handleDone}
+          testID="scan-rejected-screen"
         />
       )}
 

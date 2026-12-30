@@ -187,6 +187,26 @@
     "adviceActNow": "Consulte inmediatamente las recomendaciones oficiales de su servicio de extensión o un agrónomo certificado antes de aplicar tratamientos.",
     "photoLabel": "Foto analizada: {{disease}}"
   },
+  "photoRejected": {
+    "header": "Resultado",
+    "titles": {
+      "coffee": "No distinguimos una hoja de café",
+      "cacao": "No distinguimos una mazorca de cacao",
+      "banana": "No distinguimos una hoja de banano"
+    },
+    "guidance": {
+      "coffee": "Acérquese a una sola hoja, con buena luz, y tome otra foto.",
+      "cacao": "Acérquese a la mazorca, con buena luz, y tome otra foto.",
+      "banana": "Acérquese a la hoja, con buena luz, y tome otra foto."
+    },
+    "checkCrop": "Verifique que {{crop}} sea el cultivo correcto; si no, vuelva atrás para cambiarlo.",
+    "yourPhoto": "Su foto",
+    "yourPhotoLabel": "Foto tomada por usted",
+    "examplePhoto": "Ejemplo de {{crop}}",
+    "examplePhotoLabel": "Foto de ejemplo de {{crop}}",
+    "retake": "Tomar otra foto",
+    "tips": "Ver consejos de foto"
+  },
   "settings": {
     "title": "Ajustes",
     "appearance": "Apariencia",
@@ -519,6 +539,7 @@
     "title": "Licencias y atribuciones",
     "intro": "Todo el texto de licencias y créditos se guarda en la app y puede leerse sin conexión.",
     "sections": {
+      "models": "Modelos",
       "datasets": "Conjuntos de datos",
       "photos": "Fotografías",
       "fonts": "Tipografías",

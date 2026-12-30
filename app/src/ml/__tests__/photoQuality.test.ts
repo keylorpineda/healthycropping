@@ -2,6 +2,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import jpeg from 'jpeg-js';
 
 import { runInference } from '../inference';
+import { isRejectedPhoto } from '../photoGate';
 import { assessPhotoQuality } from '../photoQuality';
 import { normalizeRgbTensor } from '../preprocess';
 import { type ModelNormalizationConfig } from '../types';
@@ -61,9 +62,13 @@ describe('runInference with an unusable photo (#198)', () => {
       });
       const classes = crop === 'coffee' ? 6 : 3;
       const run = jest.fn().mockResolvedValue([1, ...new Array<number>(classes - 1).fill(0)]);
+      const gateRun = jest.fn().mockResolvedValue([0, 0, 0]);
 
-      const result = await runInference('file:///test/black.jpg', crop, { run });
+      const result = await runInference('file:///test/black.jpg', crop, { run }, { run: gateRun });
 
+      expect(gateRun).not.toHaveBeenCalled();
+      expect(isRejectedPhoto(result)).toBe(false);
+      if (isRejectedPhoto(result)) throw new Error('Expected low-confidence quality prediction');
       expect(result.confidence).toBe(1);
       expect(result.isLowConfidence).toBe(true);
       expect(result.qualityIssue).toBe('tooDark');

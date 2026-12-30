@@ -24,6 +24,16 @@ export interface PhotoAttribution extends PhotoCredit {
   readonly modifications: string;
 }
 
+export interface ModelAttribution {
+  readonly id: string;
+  readonly name: string;
+  readonly copyright: string;
+  readonly license: string;
+  readonly url: string;
+  readonly modifications: string;
+  readonly licenseText: string;
+}
+
 export interface DatasetAttribution {
   readonly id: string;
   readonly name: string;
@@ -230,6 +240,19 @@ export const PHOTO_ATTRIBUTIONS: readonly PhotoAttribution[] = PHOTO_CREDITS.map
       ? 'Resized (longest edge 720 px) and recompressed as JPEG. The blurry example image is a resized and artificially blurred (Gaussian blur, radius 9) derivative under CC BY-SA 3.0.'
       : 'Resized (longest edge 720 px) and recompressed as JPEG.',
 }));
+
+/** Pretrained third-party models bundled in the app. */
+export const MODEL_ATTRIBUTIONS: readonly ModelAttribution[] = [
+  {
+    id: 'model-tinyclip-vit-8m-16',
+    name: 'TinyCLIP ViT-8M/16 (Text-3M, YFCC15M)',
+    copyright: 'Copyright (c) Microsoft Corporation',
+    license: 'MIT',
+    url: 'https://github.com/microsoft/Cream/tree/main/TinyCLIP',
+    modifications: 'Converted to TensorFlow Lite with fixed text descriptions.',
+    licenseText: `MIT License\n\nCopyright (c) Microsoft Corporation\n\n${MIT_LICENSE_BODY}`,
+  },
+];
 
 /**
  * Six training datasets from `docs/DATASETS.md` with verified licenses, links,

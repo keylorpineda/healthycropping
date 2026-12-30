@@ -85,13 +85,23 @@ describe('Phase 3 diagnostics instrumentation', () => {
     });
 
     const modelLoadedEvents = eventSpy.mock.calls.filter(([name]) => name === 'model_loaded');
-    expect(modelLoadedEvents).toHaveLength(2);
+    expect(modelLoadedEvents).toHaveLength(4);
     expect(modelLoadedEvents[0]?.[1]).toMatchObject({
-      crop: 'cacao',
+      crop: 'photo_gate',
       cache_hit: false,
       model_sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
     });
     expect(modelLoadedEvents[1]?.[1]).toMatchObject({
+      crop: 'cacao',
+      cache_hit: false,
+      model_sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+    expect(modelLoadedEvents[2]?.[1]).toMatchObject({
+      crop: 'photo_gate',
+      cache_hit: true,
+      model_sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+    expect(modelLoadedEvents[3]?.[1]).toMatchObject({
       crop: 'cacao',
       cache_hit: true,
       model_sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
@@ -104,6 +114,7 @@ describe('Phase 3 diagnostics instrumentation', () => {
       predicted_class: 'monilia',
       severity: 'watch',
       abstained: false,
+      gate_ms: expect.any(Number),
       model_run_ms: expect.any(Number),
       preprocess_ms: expect.any(Number),
       top3: expect.arrayContaining([expect.objectContaining({ label: 'monilia' })]),

@@ -14,7 +14,7 @@ export interface ModelNormalizationConfig {
   std: [number, number, number];
 }
 
-export interface ModelRegistry {
+export interface BaseModelRegistry {
   schema_version: number;
   crop: string;
   version: string;
@@ -22,16 +22,36 @@ export interface ModelRegistry {
   model_sha256: string;
   model_size_bytes: number;
   quantization: string;
-  labels: string[];
   input: ModelInputConfig;
   normalization: ModelNormalizationConfig;
+}
+
+export interface ModelRegistry extends BaseModelRegistry {
+  labels: string[];
   confidence_threshold: number;
   metrics?: Record<string, unknown>;
+}
+
+export interface PhotoGateRegistry extends BaseModelRegistry {
+  crop: 'photo_gate';
+  outputs: readonly SupportedCrop[];
+  thresholds: Record<SupportedCrop, number>;
+}
+
+export interface PhotoGateResult {
+  score: number;
+  threshold: number;
+  accepted: boolean;
+}
+
+export interface TfliteRunner {
+  run: (inputTensor: Float32Array) => Promise<Float32Array | number[]>;
 }
 
 export type DiagnosisSeverity = 'healthy' | 'watch' | 'actNow';
 
 export interface InferencePrediction {
+  rejected?: false;
   crop: SupportedCrop;
   predictedClass: string;
   confidence: number;
@@ -47,3 +67,13 @@ export interface InferencePrediction {
   /** Set when the photo itself is unusable; `isLowConfidence` is then true. */
   qualityIssue?: 'tooDark' | 'tooBlurry';
 }
+
+export interface RejectedPhoto {
+  rejected: true;
+  crop: SupportedCrop;
+  reason: 'notCrop';
+  gateScore: number;
+  gateThreshold?: number;
+}
+
+export type InferenceResult = InferencePrediction | RejectedPhoto;
