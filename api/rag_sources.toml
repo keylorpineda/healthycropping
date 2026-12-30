@@ -18,7 +18,9 @@
 #   the section is tagged with both classes instead of guessing.
 #
 # Source options: `drop_lines` (regexes for running headers and page numbers) and
-# `soft_hyphens` (remove line-break hyphens before a lowercase continuation).
+# `soft_hyphens` (remove line-break hyphens before a lowercase continuation) and
+# `issuer_certificate_url` (DER certificate the server forgets to send; see the
+# "CA Issuers" field of its own certificate if this stops working).
 
 [[sources]]
 id = "icafe-guia-tecnica-2020"
@@ -28,6 +30,7 @@ publisher = "Instituto del Café de Costa Rica (ICAFE), Centro de Investigacione
 year = 2020
 language = "es"
 url = "https://www.icafe.cr/wp-content/uploads/cicafe/documentos/GUIA-TECNICA.pdf"
+issuer_certificate_url = "https://cacerts.digicert.com/DigiCertGlobalG2TLSRSASHA2562020CA1-1.crt"
 sha256 = "3e3ffbfcd5faa848ab63fbf2c1a544c6cb20372b6dd124f4371c7f60201d3872"
 # Running header and printed page number repeated on every page.
 drop_lines = ['^GU[IÍ]A T[EÉ]CNICA PARA EL CULTIVO DE CAF[EÉ]\d*$', '^\d{1,3}$']

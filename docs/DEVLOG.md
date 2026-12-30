@@ -535,6 +535,12 @@ This log documents what was built, key architectural decisions, and technical pr
 - The README embeds a `9.4 MB` 1080p copy uploaded as a GitHub attachment. The `84.6 s` full-quality file is in the `media-v1.0.0` pre-release, not in git history.
 - Its photographs are AI-generated samples. The diagnoses shown are real on-device results for those images, which is not field validation.
 
+### ICAFE Certificate Chain on Render (`#225`) (2026-12-30)
+
+- The first Render build failed with `unable to get local issuer certificate`: `www.icafe.cr` sends only its own certificate. Windows hides this because it fetches missing intermediates by itself; Linux does not.
+- `rag_sources.toml` accepts `issuer_certificate_url`; `rag/fetch.py` downloads that certificate over verified HTTPS and adds it to the context. The chain must still end in a trusted root and the document must still match its pinned SHA-256.
+- Reproduced and fixed locally by trusting only the `certifi` roots; self-signed and wrong-host servers are still rejected.
+
 ### Emulator Rehearsal Defects (`#211`-`#213`) (2026-12-22)
 
 - The emulator walkthrough of `#188` (PR `#214`) found three defects, fixed together.
