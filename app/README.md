@@ -1,6 +1,6 @@
 # HealthyCropping Mobile Client (`app/`)
 
-The offline-first Android mobile client for **HealthyCropping** (`com.keylorpineda.healthycropping`), built with React Native 0.76 and Expo 52.
+The offline-first Android mobile client for **HealthyCropping** (`com.keylorpineda.healthycropping`), built with React Native 0.79 and Expo 53.
 
 ---
 

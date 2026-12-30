@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The API rejects revoked tokens and tokens of deleted or disabled users on every authenticated endpoint (`#218`).
 
+### Changed
+
+- The app runs on Expo SDK 53, React Native 0.79 and React 19 (`#216`).
+
 ## [1.0.0] - 2026-12-22
 
 ### Highlights

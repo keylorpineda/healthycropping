@@ -560,3 +560,11 @@ This log documents what was built, key architectural decisions, and technical pr
 - Deletion is physical, including documents already marked as deleted, across `farms`, `plots`, `scans` and `ndviCache`. A new collection with user data must be added to `USER_COLLECTIONS`.
 - `verify_id_token` now uses `check_revoked=True`: a token outlives its account by up to an hour and could have recreated data. The cost is one Firebase Auth lookup per authenticated request.
 - Tested with fakes only; it has not run against real Firebase and Cloudinary accounts yet.
+
+### Expo SDK 53 (`#216`) (2026-12-30)
+
+- First of two single-version hops toward API 36. No app code changed; the target API of the release build went from 34 to 35.
+- `expo-font` now hides its build files behind `exports`, so `jest.config.js` maps the font loader that `jest.setup.ts` mocks.
+- `jest.setup.ts` no longer swallows errors while registering the Reanimated matchers: a cold run once failed later with a misleading "`toHaveAnimatedStyle` is not a function".
+- The three config plugins still match the generated Gradle project.
+- In the arm64 release build only `libVisionCameraTflite.so` (`react-native-fast-tflite`) still has 4 KB segments; before the upgrade 24 of 30 libraries did.

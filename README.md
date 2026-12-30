@@ -141,7 +141,7 @@ healthycropping/
 
 | Workspace | Stack | Purpose |
 | :--- | :--- | :--- |
-| [`app/`](app/README.md) | React Native 0.76, Expo 52, TypeScript, SQLite, TFLite | Offline Android app |
+| [`app/`](app/README.md) | React Native 0.79, Expo 53, TypeScript, SQLite, TFLite | Offline Android app |
 | `api/` | Python 3.12, FastAPI, Firebase Admin, Cloudinary, Gemini | Token verification, sync, RAG advice, weather risk |
 | `ml/` | Python 3.12, TensorFlow 2.18+, Pillow | Training, evaluation and float16 export |
 

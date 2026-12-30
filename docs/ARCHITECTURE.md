@@ -129,18 +129,18 @@ To prevent train/serve skew between Python (`Pillow` / `TensorFlow`) and React N
 | **Node.js** | Node LTS | `24.18.0` (`.nvmrc`) | Pinned for local dev and GitHub Actions |
 | **Package Manager (JS)** | `pnpm` | `11.17.0` (`packageManager`) | Configured with `node-linker=hoisted` in `.npmrc` |
 | **Package Manager (Py)** | `uv` | `>=0.6` (`Python 3.12`) | Independent lockfiles in `api/uv.lock` and `ml/uv.lock` |
-| **App Framework** | Expo SDK (Dev Build) | `expo@~52.0.49` | Managed workflow with custom native build (`com.keylorpineda.healthycropping`) |
-| **React & React Native** | React / React Native | `react@18.3.1`, `react-native@0.76.7` | New Architecture enabled (`newArchEnabled: true`) |
-| **Navigation & Routing** | Expo Router | `expo-router@~4.0.22` | File-based routing rooted at `src/app` |
-| **Animation & Gestures** | Reanimated / Gestures | `react-native-reanimated@~3.16.7`, `react-native-gesture-handler@~2.20.2` | 60/120 fps native driver interactions |
-| **Native UI Primitives** | Screens / Safe Area | `react-native-screens@~4.4.0`, `react-native-safe-area-context@4.12.0` | Native fragment containers and inset handling |
-| **Hardware & Media** | Haptics / Image / Locale | `expo-haptics@~14.0.1`, `expo-image@~2.0.7`, `expo-localization@~16.0.1` | Tactile feedback, SDWebImage/Glide caching, system locale detection |
+| **App Framework** | Expo SDK (Dev Build) | `expo@~53.0.27` | Managed workflow with custom native build (`com.keylorpineda.healthycropping`) |
+| **React & React Native** | React / React Native | `react@19.0.0`, `react-native@0.79.6` | New Architecture enabled (`newArchEnabled: true`) |
+| **Navigation & Routing** | Expo Router | `expo-router@~5.1.11` | File-based routing rooted at `src/app` |
+| **Animation & Gestures** | Reanimated / Gestures | `react-native-reanimated@~3.17.5`, `react-native-gesture-handler@~2.24.0` | 60/120 fps native driver interactions |
+| **Native UI Primitives** | Screens / Safe Area | `react-native-screens@~4.11.1`, `react-native-safe-area-context@5.4.0` | Native fragment containers and inset handling |
+| **Hardware & Media** | Haptics / Image / Locale | `expo-haptics@~14.1.4`, `expo-image@~2.4.1`, `expo-localization@~16.1.6` | Tactile feedback, SDWebImage/Glide caching, system locale detection |
 | **State Management** | Zustand | `zustand@^5.0.15` | Lightweight reactive store for preferences and app state |
 | **Internationalization** | i18next / react-i18next | `i18next@^24.2.3`, `react-i18next@^15.7.4` | Spanish (`es`) default, English (`en`) secondary |
-| **Testing** | Jest / Testing Library | `jest-expo@~52.0.6`, `@testing-library/react-native@^13.3.3` | Unit and component testing with native mocks |
-| **Camera & Capture** | `expo-camera`, `expo-image-picker` | `expo-camera@~16.0.18`, `expo-image-picker@~16.0.6` | Custom camera viewfinder with framing guide, shutter haptics, and gallery picker fallback |
-| **Image Manipulation** | `expo-image-manipulator` | `expo-image-manipulator@~13.0.6` | 224x224 RGB image resizing and cropping for on-device inference |
+| **Testing** | Jest / Testing Library | `jest-expo@~53.0.14`, `@testing-library/react-native@^13.3.3` | Unit and component testing with native mocks |
+| **Camera & Capture** | `expo-camera`, `expo-image-picker` | `expo-camera@~16.1.11`, `expo-image-picker@~16.1.4` | Custom camera viewfinder with framing guide, shutter haptics, and gallery picker fallback |
+| **Image Manipulation** | `expo-image-manipulator` | `expo-image-manipulator@~13.1.7` | 224x224 RGB image resizing and cropping for on-device inference |
 | **Image Decoding** | `jpeg-js` | `jpeg-js@^0.4.4` | Raw RGB pixel decoding from compressed JPEG byte buffers |
 | **On-Device ML** | `react-native-fast-tflite` | `react-native-fast-tflite@1.6.1` | Zero-copy JSI Float32Array TFLite model execution |
-| **Local Database** | `expo-sqlite`, `expo-crypto` | `expo-sqlite@~15.1.2`, `expo-crypto@~14.0.2` | Offline persistence for farms, plots, scans, and sync queue with client UUID v4 |
+| **Local Database** | `expo-sqlite`, `expo-crypto` | `expo-sqlite@~15.2.14`, `expo-crypto@~14.1.5` | Offline persistence for farms, plots, scans, and sync queue with client UUID v4 |
 | **Backend Framework** | `fastapi` + `pydantic` | `fastapi >=0.115`, `pydantic >=2.10` | Hosted on Render free tier (documenting ~30–50s cold starts) |

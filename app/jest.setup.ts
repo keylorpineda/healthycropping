@@ -2,15 +2,9 @@
 // Include testing-library jest matchers
 import '@testing-library/react-native';
 
-// Mock Reanimated
-try {
-  const reanimated = require('react-native-reanimated');
-  if (reanimated.setUpTests) {
-    reanimated.setUpTests();
-  }
-} catch {
-  // Ignore if reanimated is not loaded in node context
-}
+// Registers the Reanimated matchers (toHaveAnimatedStyle). Let it throw: a swallowed error here
+// only shows up later as a missing matcher.
+require('react-native-reanimated').setUpTests();
 
 // jest-expo auto-mocks the expo-font native module without return values; @expo/vector-icons
 // asks it which fonts are loaded on first render. Report the icon font as loaded so icons
