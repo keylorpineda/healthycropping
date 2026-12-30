@@ -17,6 +17,18 @@ jobs:
     env:
       # Upload keystore (base64 .jks); see docs/SETUP_SERVICES_ES.md. Empty -> debug key.
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      # Pre-release whose assets are the .tflite files named in app/src/ml/models/*/registry.json.
+      MODELS_RELEASE_TAG: models-v0.1.0
+      # Public client settings that Expo inlines into the bundle (repository variables, not secrets).
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_FIREBASE_API_KEY: ${{ vars.EXPO_PUBLIC_FIREBASE_API_KEY }}
+      EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_PROJECT_ID }}
+      EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      EXPO_PUBLIC_FIREBASE_APP_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_APP_ID }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+      EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ vars.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -46,6 +58,13 @@ jobs:
       - name: Install JS dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Warn when the app configuration is missing
+        run: |
+          if [ -z "${EXPO_PUBLIC_API_URL}" ]; then
+            echo "::warning title=No API URL::EXPO_PUBLIC_API_URL is not set; this APK has sign-in, sync and cited explanations switched off."
+            echo "> **No API URL:** this APK has sign-in, sync and cited explanations switched off (set the repository variables in docs/SETUP_SERVICES_ES.md section 10.7)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Decide whether to assemble the APK
         id: plan
         run: |
@@ -55,6 +74,28 @@ jobs:
           else
             echo "assemble=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Fetch TFLite models from the models release
+        if: steps.plan.outputs.assemble == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Weights are never committed; they live as assets of a pre-release (see
+          # docs/SETUP_SERVICES_ES.md §10.6). Place each one where the registry expects it;
+          # app/plugins/withTfliteModels.js then verifies its SHA-256 during prebuild.
+          DL_DIR="$RUNNER_TEMP/models"
+          gh release download "$MODELS_RELEASE_TAG" --pattern '*.tflite' --dir "$DL_DIR"
+          for registry in app/src/ml/models/*/registry.json; do
+            crop="$(jq -r '.crop' "$registry")"
+            model_file="$(jq -r '.model_file' "$registry")"
+            if [ ! -f "$DL_DIR/$model_file" ]; then
+              echo "::error title=Missing model::$model_file (${crop}) is not an asset of release $MODELS_RELEASE_TAG"
+              exit 1
+            fi
+            mkdir -p "ml/models/$crop"
+            mv "$DL_DIR/$model_file" "ml/models/$crop/$model_file"
+            echo "$crop: $model_file"
+          done
 
       - name: Decode upload keystore
         if: steps.plan.outputs.assemble == 'true' && env.ANDROID_KEYSTORE_BASE64 != ''
@@ -90,8 +131,38 @@ jobs:
             SUFFIX="-debug-signed"
           fi
           cd android
-          ./gradlew assembleRelease -x lint -x test --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "../../healthycropping-${GITHUB_REF_NAME}${SUFFIX}.apk"
+          # Phones are ARM; x86/x86_64 only serve emulators and nearly double the APK (#75).
+          # One APK per ABI keeps each under 80 MB (app/plugins/withApkSize.js, #180).
+          # R8 and lint run out of memory with the 2 GB heap that prebuild writes.
+          # Maven Central answers 429 to shared runner addresses now and then; a retry passes.
+          attempt=1
+          until ./gradlew assembleRelease -x lint -x test --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
+            -Phealthycropping.abiSplits=true; do
+            if [ "$attempt" -ge 3 ]; then
+              echo "::error title=Gradle build failed::still failing after $attempt attempts"
+              exit 1
+            fi
+            echo "::warning title=Gradle retry::attempt $attempt failed; retrying in 60 s"
+            sleep 60
+            attempt=$((attempt + 1))
+          done
+          MAX_BYTES=$((80 * 1024 * 1024))
+          # Manual runs from a work branch have a "/" in the ref name.
+          SAFE_REF="${GITHUB_REF_NAME//\//-}"
+          # R8 renames Java/Kotlin classes; keep the map to read crash stack traces.
+          cp app/build/outputs/mapping/release/mapping.txt "../../r8-mapping-${SAFE_REF}.txt"
+          for abi in arm64-v8a armeabi-v7a; do
+            dest="../../healthycropping-${SAFE_REF}-${abi}${SUFFIX}.apk"
+            cp "app/build/outputs/apk/release/app-${abi}-release.apk" "$dest"
+            bytes=$(stat -c%s "$dest")
+            echo "$(basename "$dest"): $((bytes / 1024 / 1024)) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$bytes" -ge "$MAX_BYTES" ]; then
+              echo "::error title=APK too large::$(basename "$dest") is $bytes bytes (limit 80 MB, #75)"
+              exit 1
+            fi
+          done
 
       - name: Verify APK signature
         if: steps.plan.outputs.assemble == 'true'
@@ -119,6 +190,15 @@ jobs:
           path: healthycropping-*.apk
           if-no-files-found: error
 
+      - name: Upload R8 mapping
+        if: steps.plan.outputs.assemble == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: r8-mapping
+          path: r8-mapping-*.txt
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Extract release notes from CHANGELOG.md
         if: startsWith(github.ref, 'refs/tags/')
         id: changelog
@@ -128,6 +208,15 @@ jobs:
           if [ ! -s release_notes.md ]; then
             echo "Release ${GITHUB_REF_NAME} of HealthyCropping." > release_notes.md
           fi
+
+      - name: Name each model registry after its crop
+        run: |
+          # Release asset names must be unique and every registry is called registry.json.
+          mkdir -p release-registries
+          for registry in ml/models/*/registry.json; do
+            crop="$(jq -er '.crop' "$registry")"
+            cp "$registry" "release-registries/${crop}_registry.json"
+          done
 
       - name: Create GitHub Release with APK and TFLite models
         if: startsWith(github.ref, 'refs/tags/')
@@ -139,5 +228,6 @@ jobs:
           fail_on_unmatched_files: false
           files: |
             healthycropping-*.apk
+            r8-mapping-*.txt
             ml/models/**/*.tflite
-            ml/models/**/registry.json
+            release-registries/*_registry.json

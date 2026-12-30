@@ -30,9 +30,11 @@ This document records all training, hyperparameter, ablation, and quantization e
 | `coffee-v0.1.0-ft-uncal` | Phase 2 | Coffee | Top projection fine-tuned (uncalibrated) | `4` (`conv_1`, BN frozen) | `2e-3 / 3e-4` | `20 + 21` (best `E11`) | `0.7696` | `0.7240` | **`82.75%`** / — | — | Dihedral spatial aug + `conv_1` fine-tuning (`#17`) |
 | `coffee-v0.1.0-finetuned` | Phase 2 | Coffee | Top projection + `SpatialDropout2D` + `AdamW` + val logit calibration | `4` (`conv_1`, BN frozen) | `2e-3 / 3e-4` | `18 + 18` (best `E08`) | **`0.7911`** (`0.8150` peak trial) | **`0.7290`** (`0.7463` peak trial) | `81.35% / 81.12%` | `6.06 MB` | Best balanced checkpoint, Grad-CAM (`#17`), float16 export (`#18`) |
 | `cacao-v0.1.0-baseline` | Phase 5 | Cacao | Baseline (frozen backbone + val logit calibration) | `0` (frozen) | `2e-3 / —` | `22` (best `E14`) | `0.7748` | `0.7946` | `87.47% / —` | — | Initial frozen `MobileNetV3-Large` cacao baseline (`#28`) |
-| `cacao-v0.1.0-finetuned` | Phase 5 | Cacao | Top-30 block fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `30` (BN frozen) | `2e-3 / 2e-4` | `22 + 25` (best `E19`) | **`0.8233`** | **`0.8502`** (`>= 0.80`) | **`91.73% / 91.73%`** | `6.06 MB` | Exceeds `0.80` Macro-F1 target, Grad-CAM (`#28`), float16 export (`#70`) |
+| `cacao-v0.1.0-finetuned` | Phase 5 | Cacao | `conv_1` fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `conv_1` (flag `30`, BN frozen) | `2e-3 / 2e-4` | `22 + 25` (best `E19`) | **`0.8233`** | **`0.8502`** (`>= 0.80`) | **`91.73% / 91.73%`** | `6.06 MB` | Exceeds `0.80` Macro-F1 target, Grad-CAM (`#28`), float16 export (`#70`) |
+| `cacao-v0.1.1-baseline` | Phase 8 | Cacao | Baseline (frozen backbone) | `0` (frozen) | `2e-3 / —` | `22` (best `E14`) | `0.8140` | `0.8192` | `88.02% / —` | — | Retrain on the full CocoaMoniliaDataSet archive (`#192`) |
+| `cacao-v0.1.1-finetuned` | Phase 8 | Cacao | `conv_1` fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `conv_1` (flag `30`, BN frozen) | `2e-3 / 2e-4` | `16 + 19` (best `E11`) | **`0.8423`** | **`0.8358`** Keras / **`0.8420`** TFLite | **`89.35% / 89.35%`** | `6.06 MB` | Replaces `v0.1.0`, whose weights were lost (`#192`) |
 | `banana-v0.1.0-baseline` | Phase 5 | Banana | Baseline (frozen backbone + val logit calibration) | `0` (frozen) | `2e-3 / —` | `23` (best `E15`) | `0.9947` | `0.9676` | `97.00% / —` | — | Initial frozen `MobileNetV3-Large` banana baseline (`#30`) |
-| `banana-v0.1.0-finetuned` | Phase 5 | Banana | Top-30 block fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `30` (BN frozen) | `2e-3 / 2e-4` | `16 + 12` (best `E04`) | **`0.9947`** | **`0.9731`** (`>= 0.80`) | **`97.50% / 97.50%`** | `6.06 MB` | Grad-CAM (`#30`), float16 export with `0.80` threshold floor (`#71`) |
+| `banana-v0.1.0-finetuned` | Phase 5 | Banana | `conv_1` fine-tuning + `SpatialDropout2D` + `AdamW` + val logit calibration | `conv_1` (flag `30`, BN frozen) | `2e-3 / 2e-4` | `16 + 12` (best `E04`) | **`0.9947`** | **`0.9731`** (`>= 0.80`) | **`97.50% / 97.50%`** | `6.06 MB` | Grad-CAM (`#30`), float16 export with `0.80` threshold floor (`#71`) |
 
 ---
 
@@ -96,7 +98,7 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 ### 3.3 `coffee-v0.1.0` — Float16 TFLite Export & Confidence Calibration (`2026-10-16`, `#18`)
 
-- **Conversion**: `ml/src/healthycroppingping_ml/export_tflite.py` strips the `aug_*` and `head_dropout` layers, exports a batch-1 SavedModel via `keras.export.ExportArchive`, and converts it with `TFLiteConverter.from_saved_model` + `Optimize.DEFAULT` + `supported_types=[float16]`.
+- **Conversion**: `ml/src/healthycropping_ml/export_tflite.py` strips the `aug_*` and `head_dropout` layers, exports a batch-1 SavedModel via `keras.export.ExportArchive`, and converts it with `TFLiteConverter.from_saved_model` + `Optimize.DEFAULT` + `supported_types=[float16]`.
   - Converting a raw `tf.function` (`from_concrete_functions`) left the Keras 3 variables unfrozen, producing a `226 KB` model that output `NaN`; the SavedModel path fixed this.
 - **Parity (test, `n = 429`)**: Keras `81.35%` → TFLite `81.12%` (`-0.23 pp`), Macro-F1 `0.7290` → `0.7222`, top-1 predictions agree on `99.77%` of images. Size: `6,061,508` bytes.
 - **Threshold calibration (val, `n = 426`)**: lowest top-1 probability with accepted precision `>= 0.90` → **`0.79`** (`90.9%` precision, `69.5%` coverage). Test at `0.79`: `87.7%` precision, `72.0%` coverage.
@@ -128,7 +130,7 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 - **Fine-Tuning Protocol**:
   1. **Stage 1 (Frozen Head Warm-Up)**: `22` epochs at `lr = 2e-3` (`val_macro_f1 = 0.7607`).
-  2. **Stage 2 (Top-30 Backbone Fine-Tuning)**: Unfroze the top `30` layers (`expanded_conv_14_add` through `conv_1`, keeping `BatchNormalization` frozen in inference mode) with `SpatialDropout2D(0.20)` and `AdamW(lr = 2e-4, weight_decay = 1e-3)` for `25` epochs (`val_macro_f1 = 0.7917` uncalibrated).
+  2. **Stage 2 (`conv_1` Fine-Tuning)**: Ran with `--fine-tune-top-layers 30`, which trains only the `conv_1` block after `expanded_conv_14_add` (see the depth note in §3.11), keeping `BatchNormalization` frozen in inference mode, with `SpatialDropout2D(0.20)` and `AdamW(lr = 2e-4, weight_decay = 1e-3)` for `25` epochs (`val_macro_f1 = 0.7917` uncalibrated).
   3. **Stage 3 (Validation Logit Bias Calibration)**: Post-hoc validation logit adjustment lifted **validation Accuracy to `90.10%` and validation Macro-F1 to `0.8233`**.
 - **Held-Out Test Results (`n = 399`)**:
   - **Test Accuracy**: **`91.73%`** (`+4.26 pp` over frozen baseline)
@@ -178,7 +180,7 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 - **Fine-Tuning Protocol** (identical to `cacao-v0.1.0-finetuned`):
   1. **Stage 1 (Frozen Head Warm-Up)**: early stop at epoch `16` at `lr = 2e-3` (`val_macro_f1 = 0.9895`).
-  2. **Stage 2 (Top-30 Backbone Fine-Tuning)**: top `30` layers unfrozen (BatchNorm frozen), `SpatialDropout2D(0.20)`, `AdamW(lr = 2e-4, weight_decay = 1e-3)`; best validation Macro-F1 `0.9947` at epoch `4`, early stop at epoch `12`.
+  2. **Stage 2 (`conv_1` Fine-Tuning)**: `--fine-tune-top-layers 30`, which trains only `conv_1` (see the depth note in §3.11), BatchNorm frozen, `SpatialDropout2D(0.20)`, `AdamW(lr = 2e-4, weight_decay = 1e-3)`; best validation Macro-F1 `0.9947` at epoch `4`, early stop at epoch `12`.
   3. **Stage 3 (Validation Logit Bias Calibration)**: validation Macro-F1 unchanged at `0.9947` (saturated).
 - **Held-Out Test Results (`n = 200`)**: Accuracy **`97.50%`** (`+0.50 pp`), Macro-Precision `0.9686`, Macro-Recall `0.9784`, **Macro-F1 `0.9731`** (`+0.55 pp` over the baseline).
 
@@ -205,17 +207,68 @@ This document records all training, hyperparameter, ablation, and quantization e
 
 ---
 
+### 3.10 `cacao-v0.1.1-baseline` — Retrain, Frozen `MobileNetV3-Large` Baseline (`2026-12-10`, `#192`)
+
+- **Why**: the exported `cacao_v0.1.0_fp16.tflite` was lost and TFLite training is not bit-reproducible, so the retrained model is a new version. Recipe and `ml/configs/cacao.yaml` are unchanged.
+- **Dataset Split**: `train = 2,434`, `val = 530`, `test = 526` across `2,210` `group_id`s (`seed = 42`, zero `group_id` overlap), `51` pHash near-duplicates removed ([data report](data_reports/cacao.md)).
+- **Data differs from `v0.1.0`**: `v0.1.0` used `1,055` CocoaMoniliaDataSet images; the archive downloaded now (Zenodo `md5` verified) yields `1,899` after deduplication, almost all of the difference in `monilia` (`556` -> `1,400` images in total). UNAB (`1,591`) is unchanged. The likely cause is an incomplete copy in the first run, which could not be confirmed. **The test split is different, so `v0.1.1` metrics are not directly comparable with `v0.1.0`.**
+- **Training**: `ml/scripts/train_cacao.py --run-id cacao-v0.1.1-baseline` (Adam `2e-3`, `batch_size = 64`, `patience = 8`, early stop at epoch `22`, best from epoch `14`). The script applies logit calibration and minority oversampling only when fine-tuning, so this run has neither.
+- **Results**: validation accuracy `88.49%`, macro-F1 `0.8140`; test accuracy `88.02%`, macro-precision `0.8276`, macro-recall `0.8116`, macro-F1 `0.8192`.
+
+| Class (`label`) | Precision | Recall | F1-Score | Test Support |
+|---|---:|---:|---:|---:|
+| `healthy` | `0.8912` | `0.9129` | `0.9019` | `287` |
+| `monilia` | `0.8878` | `0.8667` | `0.8771` | `210` |
+| `black_pod` | `0.7037` | `0.6552` | `0.6786` | `29` |
+
+![Cacao v0.1.1 Baseline Test Confusion Matrix](assets/confusion_matrices/cacao_v0.1.1_baseline.png)
+
+---
+
+### 3.11 `cacao-v0.1.1-finetuned` — `conv_1` Fine-Tuning & Logit Calibration (`2026-12-10`, `#192`)
+
+- **Command**: `ml/scripts/train_cacao.py --run-id cacao-v0.1.1-finetuned --fine-tune-epochs 25 --fine-tune-lr 2e-4 --fine-tune-top-layers 30` (CPU, `188 s`).
+- **Stages**: frozen head `16` epochs (best val macro-F1 `0.8095`), then `conv_1` fine-tuning with BatchNorm frozen, `SpatialDropout2D(0.20)` and `AdamW(2e-4, weight_decay = 1e-3)`, early stop at epoch `19` (best epoch `11`, `0.8369`), then validation logit bias calibration (`0.8423`).
+- **Depth note**: the training code only goes deeper than `expanded_conv_14_add` when `--fine-tune-top-layers` is `34` or more. The `30` used here, and in the cacao `v0.1.0` and banana runs, therefore trains the same weights as `4`: the `conv_1` block and the classifier head.
+- **Results**: validation accuracy `90.57%`, macro-F1 `0.8423`; test accuracy `89.35%`, macro-precision `0.8291`, macro-recall `0.8429`, macro-F1 `0.8358` (target `>= 0.80`).
+
+| Class (`label`) | Precision | Recall | F1-Score | Test Support |
+|---|---:|---:|---:|---:|
+| `healthy` | `0.9190` | `0.9094` | `0.9142` | `287` |
+| `monilia` | `0.8910` | `0.8952` | `0.8931` | `210` |
+| `black_pod` | `0.6774` | `0.7241` | `0.7000` | `29` |
+
+![Cacao v0.1.1 Fine-Tuned Test Confusion Matrix](assets/confusion_matrices/cacao_v0.1.1_finetuned.png)
+
+---
+
+### 3.12 `cacao-v0.1.1` — Float16 TFLite Export & Confidence Calibration (`2026-12-10`, `#192`)
+
+- **Conversion**: `ml/scripts/export_cacao_tflite.py --version 0.1.1` -> `cacao_v0.1.1_fp16.tflite` (`6,060,084` bytes, SHA-256 `5f0aff26528210f04963222530d4d9a458c0cfe2b5de309a7bb2605693d73e85`).
+- **Parity (test, `n = 526`)**: accuracy `89.35%` in both Keras and TFLite (`470/526`), top-1 agreement `99.62%`; TFLite macro-F1 `0.8420` (Keras `0.8358`).
+- **Threshold calibration (val, `n = 530`)**: accuracy already exceeds the `0.90` precision target at full coverage (`90.38%`), so with the default floor the search returns `0.30`. With 3 classes the top probability is always at least `0.33`, so the app would never abstain. As for banana, the registry uses a **`0.80`** floor (`--threshold-floor 0.80`): `94.10%` validation precision at `86.4%` coverage, and `94.35%` test precision at `87.5%` coverage. It rejects `24` of the `51` validation errors. The weights and their SHA-256 are the same at any threshold.
+- **Thresholds compared**:
+
+| Threshold | Val precision / coverage | Test precision / coverage |
+|---:|---|---|
+| `0.30` | `90.38%` / `100.0%` | `89.35%` / `100.0%` |
+| `0.60` | `91.29%` / `95.3%` | `90.89%` / `96.0%` |
+| `0.70` | `92.62%` / `92.1%` | `92.40%` / `92.6%` |
+| **`0.80`** (applied) | `94.10%` / `86.4%` | `94.35%` / `87.5%` |
+
+---
+
 ## 4. Grad-CAM Visual Explanations (`Phases 2 & 5`)
 
 ### 4.1 Coffee Leaf Disease Grad-CAM (`Phase 2`)
 
-Generated via `ml/src/healthycroppingping_ml/gradcam.py` on held-out test samples for all 6 coffee classes (`Original 224x224` | `Grad-CAM Activation` | `Lesion Focus Overlay`):
+Generated via `ml/src/healthycropping_ml/gradcam.py` on held-out test samples for all 6 coffee classes (`Original 224x224` | `Grad-CAM Activation` | `Lesion Focus Overlay`):
 
 ![Coffee Grad-CAM Visual Explanations per Class](assets/gradcam/coffee_gradcam.png)
 
-### 4.2 Cacao Pod Disease Grad-CAM (`Phase 5`, `#28`)
+### 4.2 Cacao Pod Disease Grad-CAM (`v0.1.1`, `#192`)
 
-Generated via `ml/src/healthycroppingping_ml/gradcam.py` on held-out test samples for all 3 cacao pod classes (`healthy`, `monilia`, `black_pod`), confirming that spatial activations localize onto the white mycelial sporulation / chocolate necrosis of *Moniliophthora roreri* (`monilia`) and the dark advancing water-soaked lesions of *Phytophthora* (`black_pod`) rather than background foliage:
+Generated via `ml/src/healthycropping_ml/gradcam.py` on one held-out test sample per class. Activation sits on the pod for the `healthy` and `black_pod` examples. In the `monilia` example it is concentrated on the **background**, off the pod, although the prediction is correct: the model can rely on context for this class, which field validation should check. This image replaces the `v0.1.0` grid.
 
 ![Cacao Grad-CAM Visual Explanations per Class](assets/gradcam/cacao_gradcam.png)
 

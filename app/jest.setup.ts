@@ -12,6 +12,22 @@ try {
   // Ignore if reanimated is not loaded in node context
 }
 
+// jest-expo auto-mocks the expo-font native module without return values; @expo/vector-icons
+// asks it which fonts are loaded on first render. Report the icon font as loaded so icons
+// render synchronously (no async font-load state update outside act).
+jest.mock('expo-font/build/ExpoFontLoader', () => ({
+  __esModule: true,
+  default: {
+    getLoadedFonts: () => ['material-community'],
+    loadAsync: () => Promise.resolve(),
+  },
+}));
+
+jest.mock('expo-font', () => ({
+  ...jest.requireActual<typeof import('expo-font')>('expo-font'),
+  useFonts: jest.fn(() => [true, null]),
+}));
+
 // Mock AsyncStorage (used by Firebase Auth session persistence)
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -28,14 +44,66 @@ jest.mock('firebase/auth', () => ({
   getReactNativePersistence: jest.fn(),
   createUserWithEmailAndPassword: jest.fn(),
   signInWithEmailAndPassword: jest.fn(),
+  signInWithCredential: jest.fn(),
+  linkWithCredential: jest.fn(),
+  GoogleAuthProvider: { credential: jest.fn((idToken: string) => ({ idToken })) },
   signOut: jest.fn(),
   onAuthStateChanged: jest.fn(() => jest.fn()),
+}));
+
+// Mock native Google Sign-In; tests set the resolved responses per case.
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(() => Promise.resolve(true)),
+    signIn: jest.fn(() => Promise.resolve({ type: 'cancelled', data: null })),
+    signOut: jest.fn(() => Promise.resolve(null)),
+  },
+  statusCodes: {
+    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
+    IN_PROGRESS: 'IN_PROGRESS',
+    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
+  },
+  isCancelledResponse: (response: { type: string }) => response.type === 'cancelled',
+  isErrorWithCode: (error: unknown) =>
+    typeof error === 'object' && error !== null && 'code' in error,
 }));
 
 // Mock NetInfo (native connectivity module)
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
 );
+
+// Mock MapLibre (native map views); MapView forwards props so tests can fire map presses.
+jest.mock('@maplibre/maplibre-react-native', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const passThrough = (name: string) => {
+    const Component = ({ children, ...props }: { children?: unknown }) =>
+      React.createElement(View, { ...props, testID: props.testID ?? `maplibre-${name}` }, children);
+    Component.displayName = name;
+    return Component;
+  };
+  return {
+    MapView: passThrough('MapView'),
+    Camera: passThrough('Camera'),
+    ShapeSource: passThrough('ShapeSource'),
+    FillLayer: passThrough('FillLayer'),
+    LineLayer: passThrough('LineLayer'),
+    CircleLayer: passThrough('CircleLayer'),
+    SymbolLayer: passThrough('SymbolLayer'),
+    OfflineManager: { setMaximumAmbientCacheSize: jest.fn(() => Promise.resolve()) },
+  };
+});
+
+// Mock expo-location; tests override the resolved values per case.
+jest.mock('expo-location', () => ({
+  Accuracy: { Balanced: 3 },
+  requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false })),
+  getForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false })),
+  getLastKnownPositionAsync: jest.fn(() => Promise.resolve(null)),
+  getCurrentPositionAsync: jest.fn(() => Promise.reject(new Error('no fix'))),
+}));
 
 // Mock expo-haptics
 jest.mock('expo-haptics', () => ({
@@ -150,8 +218,21 @@ jest.mock('expo-crypto', () => ({
 // Mock expo-file-system
 jest.mock('expo-file-system', () => ({
   documentDirectory: 'file:///mock/documents/',
+  cacheDirectory: 'file:///mock/cache/',
   makeDirectoryAsync: jest.fn().mockResolvedValue(undefined),
   copyAsync: jest.fn().mockResolvedValue(undefined),
+  getInfoAsync: jest.fn().mockResolvedValue({ exists: false, isDirectory: false, uri: '' }),
+  readAsStringAsync: jest.fn().mockResolvedValue(''),
+  writeAsStringAsync: jest.fn().mockResolvedValue(undefined),
+  deleteAsync: jest.fn().mockResolvedValue(undefined),
+  readDirectoryAsync: jest.fn().mockResolvedValue([]),
+  getFreeDiskStorageAsync: jest.fn().mockResolvedValue(1_000_000_000),
+}));
+
+// Mock expo-sharing
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn().mockResolvedValue(true),
+  shareAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
 // In-memory SQLite mock for expo-sqlite

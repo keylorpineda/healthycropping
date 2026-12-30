@@ -29,7 +29,7 @@ export function ExplanationCard({
     return null;
   }
 
-  const muted = [theme.typography.subhead, { color: theme.colors.textSecondary, lineHeight: 20 }];
+  const muted = [theme.typography.cardBody, { color: theme.colors.textSecondary }];
 
   let body: React.ReactNode;
   if (query.isPending) {
@@ -51,8 +51,9 @@ export function ExplanationCard({
             <Button
               title={t('common.retry')}
               onPress={() => void query.refetch()}
-              variant="outline"
+              variant="tonal"
               size="sm"
+              style={{ backgroundColor: theme.colors.surface }}
               testID={`${testID}-retry-btn`}
             />
           </View>
@@ -71,7 +72,7 @@ export function ExplanationCard({
       body = (
         <View testID={`${testID}-content`}>
           <Text
-            style={[theme.typography.body, { color: theme.colors.textPrimary, lineHeight: 22 }]}
+            style={[theme.typography.cardBody, { color: theme.colors.textPrimary }]}
             testID={`${testID}-summary`}
           >
             {explanation.summary}
@@ -81,7 +82,7 @@ export function ExplanationCard({
             <View style={styles.section}>
               <Text
                 style={[
-                  theme.typography.headline,
+                  theme.typography.alertTitle,
                   { color: theme.colors.textPrimary, marginBottom: 6 },
                 ]}
               >
@@ -102,7 +103,7 @@ export function ExplanationCard({
           <View style={styles.section}>
             <Text
               style={[
-                theme.typography.headline,
+                theme.typography.alertTitle,
                 { color: theme.colors.textPrimary, marginBottom: 6 },
               ]}
             >
@@ -151,9 +152,9 @@ export function ExplanationCard({
   }
 
   return (
-    <Card variant="outlined" style={styles.card} testID={testID}>
+    <Card variant="tonal" testID={testID}>
       <Text
-        style={[theme.typography.headline, { color: theme.colors.textPrimary, marginBottom: 10 }]}
+        style={[theme.typography.alertTitle, { color: theme.colors.textPrimary, marginBottom: 8 }]}
       >
         {t('explanation.title')}
       </Text>
@@ -163,10 +164,6 @@ export function ExplanationCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: 20,
-    marginBottom: 20,
-  },
   skeletonLine: {
     marginBottom: 8,
   },
@@ -175,7 +172,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   section: {
-    marginTop: 16,
+    marginTop: 14,
   },
   step: {
     marginBottom: 4,
@@ -185,7 +182,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   note: {
-    marginTop: 16,
+    marginTop: 14,
     marginBottom: 4,
     lineHeight: 16,
   },

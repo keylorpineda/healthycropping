@@ -57,7 +57,7 @@ export function CitationBadge({
         <View
           style={[
             styles.details,
-            { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.borderSubtle },
+            { backgroundColor: theme.colors.surface, borderRadius: theme.radii.md },
           ]}
           testID={`${testID}-details`}
         >
@@ -98,8 +98,6 @@ const styles = StyleSheet.create({
   details: {
     marginTop: 6,
     padding: 10,
-    borderRadius: 10,
-    borderWidth: 1,
   },
   reference: {
     lineHeight: 16,

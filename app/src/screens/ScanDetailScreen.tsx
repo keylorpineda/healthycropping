@@ -4,7 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ExplanationCard } from '@/components/explanations';
-import { Badge, Button, Card, Chip, ProgressMeter, Sheet } from '@/components/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  Divider,
+  Icon,
+  ProgressMeter,
+  Sheet,
+  StatusDot,
+} from '@/components/ui';
 import {
   farmsRepository,
   plotsRepository,
@@ -13,15 +22,35 @@ import {
   type Plot,
   type Scan,
 } from '@/db';
+import { diag } from '@/diagnostics';
 import { explanationKeyFor } from '@/services/explanations';
 import { usePreferencesStore } from '@/stores/preferences';
-import { useTheme } from '@/theme';
+import { fontScaleLimits, fontWeights, layoutSpacing, useTheme, withFontFamily } from '@/theme';
 
 export interface ScanDetailScreenProps {
   scanId: string;
   onBack?: () => void;
   onDelete?: () => void;
   testID?: string;
+}
+
+const HERO_HEIGHT = 160;
+
+function splitDiseaseTitle(fullTitle: string): {
+  commonName: string;
+  scientificName: string | null;
+} {
+  const match = /^(.+?)\s*\(([^()]+)\)\s*$/.exec(fullTitle);
+  if (!match || !match[1] || !match[2]) {
+    return { commonName: fullTitle, scientificName: null };
+  }
+  return { commonName: match[1].trim(), scientificName: match[2].trim() };
+}
+
+function getConfidenceBandKey(confidence: number): string {
+  if (confidence >= 0.85) return 'result.confidenceHigh';
+  if (confidence >= 0.65) return 'result.confidenceMedium';
+  return 'result.confidenceLow';
 }
 
 export function ScanDetailScreen({
@@ -37,6 +66,7 @@ export function ScanDetailScreen({
   const [scan, setScan] = useState<Scan | null>(null);
   const [farm, setFarm] = useState<Farm | null>(null);
   const [plot, setPlot] = useState<Plot | null>(null);
+  const [showPossibilities, setShowPossibilities] = useState<boolean>(false);
 
   // Location Assignment Sheet state
   const [isAssignSheetVisible, setIsAssignSheetVisible] = useState<boolean>(false);
@@ -63,6 +93,12 @@ export function ScanDetailScreen({
   };
 
   useEffect(() => {
+    const loadedScan = scansRepository.getById(scanId);
+    diag.event('scan_detail_open', {
+      scan_id: scanId,
+      found: loadedScan !== null,
+      crop: loadedScan?.crop ?? null,
+    });
     loadScanData();
   }, [scanId]);
 
@@ -93,14 +129,32 @@ export function ScanDetailScreen({
   const handleSaveLocation = () => {
     if (scan) {
       scansRepository.updateLocation(scan.id, selectedFarmId, selectedPlotId);
+      diag.event('scan_detail_action', {
+        action: 'assign_location',
+        scan_id: scan.id,
+        farm_id: selectedFarmId,
+        plot_id: selectedPlotId,
+      });
       setIsAssignSheetVisible(false);
       loadScanData();
     }
   };
 
+  const handleBack = () => {
+    diag.event('scan_detail_action', {
+      action: 'back',
+      scan_id: scanId,
+    });
+    onBack?.();
+  };
+
   const handleDelete = () => {
     if (scan) {
       scansRepository.delete(scan.id);
+      diag.event('scan_detail_action', {
+        action: 'delete',
+        scan_id: scan.id,
+      });
       onDelete?.();
       onBack?.();
     }
@@ -112,25 +166,28 @@ export function ScanDetailScreen({
         style={[styles.root, { backgroundColor: theme.colors.background }]}
         testID={testID}
       >
-        <View style={styles.header}>
-          {onBack && (
+        <View style={[styles.topBar, { paddingHorizontal: layoutSpacing.screenHorizontal }]}>
+          {onBack ? (
             <Pressable
-              onPress={onBack}
+              onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               style={styles.backButton}
               testID="scan-detail-back-btn"
             >
-              <Text
-                importantForAccessibility="no"
-                accessible={false}
-                style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-              >
-                ←
-              </Text>
+              <Icon name="arrow-left" size={22} color={theme.colors.textPrimary} />
             </Pressable>
-          )}
-          <Text style={[theme.typography.title2, { color: theme.colors.textPrimary }]}>
+          ) : null}
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.heading}
+            accessibilityRole="header"
+            style={[
+              theme.typography.appBarTitle,
+              styles.topBarTitle,
+              { color: theme.colors.textPrimary },
+            ]}
+            testID="scan-detail-title"
+          >
             {t('scanDetail.title')}
           </Text>
         </View>
@@ -145,27 +202,54 @@ export function ScanDetailScreen({
 
   const diseaseKey = `diseases.${scan.crop}.${scan.predicted_class}`;
   const translatedName = t(diseaseKey);
-  const displayTitle = translatedName !== diseaseKey ? translatedName : scan.predicted_class;
+  const fullDisplayTitle = translatedName !== diseaseKey ? translatedName : scan.predicted_class;
+  const { commonName, scientificName } = splitDiseaseTitle(fullDisplayTitle);
 
-  let statusLabel = t('result.statusWatch');
-  if (scan.severity === 'healthy') statusLabel = t('result.statusHealthy');
-  if (scan.severity === 'actNow') statusLabel = t('result.statusActNow');
+  const urgencyColor =
+    scan.severity === 'healthy'
+      ? theme.colors.status.healthy.main
+      : scan.severity === 'actNow'
+        ? theme.colors.status.act.main
+        : theme.colors.status.watch.main;
 
-  let adviceText = t('result.adviceWatch');
-  if (scan.severity === 'healthy') adviceText = t('result.adviceHealthy');
-  if (scan.severity === 'actNow') adviceText = t('result.adviceActNow');
+  const statusLabel =
+    scan.severity === 'healthy'
+      ? t('result.statusHealthy')
+      : scan.severity === 'actNow'
+        ? t('result.statusActNow')
+        : t('result.statusWatch');
+
+  const adviceText =
+    scan.severity === 'healthy'
+      ? t('result.adviceHealthy')
+      : scan.severity === 'actNow'
+        ? t('result.adviceActNow')
+        : t('result.adviceWatch');
+
+  const confidenceBandLabel = t(getConfidenceBandKey(scan.confidence));
 
   let probabilities: Record<string, number> = {};
+  // On-device model time, stored by the scan flow; shown for field benchmarks (#75).
+  let inferenceTimeMs: number | null = null;
+  let modelRunMs: number | null = null;
   if (scan.explanation_json) {
     try {
       const parsed = JSON.parse(scan.explanation_json);
       if (parsed.probabilities) {
         probabilities = parsed.probabilities;
       }
+      if (typeof parsed.inferenceTimeMs === 'number' && parsed.inferenceTimeMs > 0) {
+        inferenceTimeMs = parsed.inferenceTimeMs;
+      }
+      if (typeof parsed.modelRunMs === 'number' && parsed.modelRunMs >= 0) {
+        modelRunMs = parsed.modelRunMs;
+      }
     } catch {
       // Ignored
     }
   }
+
+  const sortedProbabilities = Object.entries(probabilities).sort((a, b) => b[1] - a[1]);
 
   return (
     <SafeAreaView
@@ -177,6 +261,7 @@ export function ScanDetailScreen({
         visible={isAssignSheetVisible}
         onClose={() => setIsAssignSheetVisible(false)}
         title={t('scanDetail.assignFarm')}
+        closeLabel={t('common.close')}
         testID="assign-location-sheet"
       >
         <View style={styles.sheetContent}>
@@ -193,7 +278,7 @@ export function ScanDetailScreen({
             <>
               <Text
                 style={[
-                  theme.typography.headline,
+                  theme.typography.alertTitle,
                   { color: theme.colors.textPrimary, marginBottom: 8 },
                 ]}
               >
@@ -201,7 +286,7 @@ export function ScanDetailScreen({
               </Text>
               <View style={styles.chipRow}>
                 {allFarms.map((f) => (
-                  <View key={f.id} style={{ marginRight: 8, marginBottom: 8 }}>
+                  <View key={f.id} style={styles.chipItem}>
                     <Chip
                       label={f.name}
                       selected={selectedFarmId === f.id}
@@ -216,7 +301,7 @@ export function ScanDetailScreen({
                 <>
                   <Text
                     style={[
-                      theme.typography.headline,
+                      theme.typography.alertTitle,
                       { color: theme.colors.textPrimary, marginTop: 12, marginBottom: 8 },
                     ]}
                   >
@@ -224,7 +309,7 @@ export function ScanDetailScreen({
                   </Text>
                   <View style={styles.chipRow}>
                     {availablePlots.map((p) => (
-                      <View key={p.id} style={{ marginRight: 8, marginBottom: 8 }}>
+                      <View key={p.id} style={styles.chipItem}>
                         <Chip
                           label={p.name}
                           crop={p.crop}
@@ -240,12 +325,12 @@ export function ScanDetailScreen({
             </>
           )}
 
-          <View style={{ marginTop: 20 }}>
+          <View style={styles.sheetFooter}>
             <Button
               title={t('common.confirm')}
               onPress={handleSaveLocation}
               variant="primary"
-              size="lg"
+              size="footer"
               fullWidth
               testID="confirm-location-btn"
             />
@@ -253,166 +338,212 @@ export function ScanDetailScreen({
         </View>
       </Sheet>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          {onBack && (
+      {/* Clean Header: Back + Title + Crop Name Right (no offline/local pills) */}
+      <View style={[styles.topBar, { paddingHorizontal: layoutSpacing.screenHorizontal }]}>
+        <View style={styles.topBarLeft}>
+          {onBack ? (
             <Pressable
-              onPress={onBack}
+              onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               style={styles.backButton}
               testID="scan-detail-back-btn"
             >
-              <Text
-                importantForAccessibility="no"
-                accessible={false}
-                style={[theme.typography.title3, { color: theme.colors.textPrimary }]}
-              >
-                ←
-              </Text>
+              <Icon name="arrow-left" size={22} color={theme.colors.textPrimary} />
             </Pressable>
-          )}
-          <View style={{ flex: 1 }}>
-            <Text
-              style={[theme.typography.title2, { color: theme.colors.textPrimary }]}
-              testID="scan-detail-title"
-            >
-              {t('scanDetail.title')}
-            </Text>
-          </View>
-          <Badge
-            label={
-              scan.sync_status === 'synced' ? t('history.syncSynced') : t('history.syncPending')
-            }
-            variant={scan.sync_status === 'synced' ? 'healthy' : 'neutral'}
-            size="sm"
-            testID="scan-sync-badge"
-          />
+          ) : null}
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={fontScaleLimits.heading}
+            accessibilityRole="header"
+            style={[
+              theme.typography.appBarTitle,
+              styles.topBarTitle,
+              { color: theme.colors.textPrimary },
+            ]}
+            testID="scan-detail-title"
+          >
+            {t('scanDetail.title')}
+          </Text>
         </View>
+        <Text
+          maxFontSizeMultiplier={fontScaleLimits.control}
+          style={[theme.typography.chipLabel, { color: theme.colors.textSecondary }]}
+          testID="scan-detail-crop-label"
+        >
+          {t(`crops.${scan.crop}`)}
+        </Text>
+      </View>
 
-        {/* Hero Photo Card */}
-        <View style={[styles.heroCard, theme.elevation.md]}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingHorizontal: layoutSpacing.screenHorizontal,
+            paddingTop: layoutSpacing.scrollTop,
+            paddingBottom: layoutSpacing.scrollBottom,
+            gap: layoutSpacing.scrollGap,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Hero Photo: height 160, radius 20 */}
+        <View
+          style={[
+            styles.heroCard,
+            {
+              borderRadius: theme.radii.hero,
+              backgroundColor: theme.colors.tonal,
+            },
+          ]}
+        >
           <Image
             source={{ uri: scan.local_photo_uri }}
             style={styles.heroImage}
             resizeMode="cover"
             accessible
             accessibilityRole="image"
-            accessibilityLabel={t('result.photoLabel', { disease: displayTitle })}
+            accessibilityLabel={t('result.photoLabel', { disease: fullDisplayTitle })}
             testID="scan-detail-hero-image"
           />
         </View>
 
-        {/* Diagnosis Card */}
-        <Card
-          variant="elevated"
-          style={[
-            styles.card,
-            {
-              borderLeftWidth: 5,
-              borderLeftColor:
-                scan.severity === 'healthy'
-                  ? theme.colors.status.healthy.main
-                  : scan.severity === 'actNow'
-                    ? theme.colors.status.actNow.main
-                    : theme.colors.status.watch.main,
-            },
-          ]}
-          testID="scan-detail-diagnosis-card"
-        >
-          <View style={styles.cardHeaderBadges}>
-            <Badge label={t(`crops.${scan.crop}`)} variant={scan.crop} size="sm" />
-            <View style={{ width: 8 }} />
-            <Badge label={statusLabel} variant={scan.severity} size="sm" />
+        {/* Open Diagnosis Block (v7 Spec 2.5 language) */}
+        <View style={styles.diagnosisBlock} testID="scan-detail-diagnosis-card">
+          <View style={styles.eyebrowRow}>
+            <StatusDot tone={scan.severity} size="md" testID="scan-detail-status-dot" />
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.control}
+              style={[theme.typography.statusEyebrow, { color: urgencyColor }]}
+              testID="scan-detail-status-badge"
+            >
+              {statusLabel}
+            </Text>
           </View>
 
+          <View style={styles.titleBlock}>
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.heading}
+              style={[theme.typography.diseaseTitle, { color: theme.colors.textPrimary }]}
+              testID="scan-detail-disease-name"
+            >
+              {commonName}
+            </Text>
+            {scientificName ? (
+              <Text
+                maxFontSizeMultiplier={fontScaleLimits.body}
+                style={[
+                  theme.typography.cardBody,
+                  withFontFamily('body', 'italic'),
+                  { color: theme.colors.textSecondary },
+                ]}
+                testID="scan-detail-scientific-name"
+              >
+                {scientificName}
+              </Text>
+            ) : null}
+          </View>
+
+          <ProgressMeter
+            value={scan.confidence}
+            label={confidenceBandLabel}
+            severityVariant={scan.severity}
+            size="sm"
+            testID="scan-detail-progress-meter"
+          />
+        </View>
+
+        {/* "Qué hacer hoy" tonal card + collapsible probabilities */}
+        <Card variant="tonal">
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
             style={[
-              theme.typography.title1,
-              { color: theme.colors.textPrimary, marginTop: 8, marginBottom: 16 },
+              theme.typography.compactAction,
+              withFontFamily('body', fontWeights.bold),
+              styles.cardHeading,
+              { color: theme.colors.textPrimary },
             ]}
-            testID="scan-detail-disease-name"
           >
-            {displayTitle}
+            {t('result.whatToDoToday')}
+          </Text>
+          <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
+            style={[theme.typography.cardBody, { color: theme.colors.textSecondary }]}
+            testID="scan-detail-advice-text"
+          >
+            {adviceText}
           </Text>
 
-          {/* Confidence Progress Meter */}
-          <View style={{ marginBottom: 16 }}>
-            <ProgressMeter
-              value={scan.confidence}
-              label={t('result.confidence')}
-              severityVariant={scan.severity}
-              size="md"
-              testID="scan-detail-progress-meter"
-            />
-          </View>
-
-          {/* Recommended Next Steps */}
-          <View
-            style={[
-              styles.adviceBox,
-              {
-                backgroundColor: theme.colors.surfaceSubtle,
-                borderColor: theme.colors.borderSubtle,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                theme.typography.headline,
-                { color: theme.colors.textPrimary, marginBottom: 6 },
-              ]}
-            >
-              {t('result.nextSteps')}
-            </Text>
-            <Text
-              style={[
-                theme.typography.subhead,
-                { color: theme.colors.textSecondary, lineHeight: 20 },
-              ]}
-              testID="scan-detail-advice-text"
-            >
-              {adviceText}
-            </Text>
-          </View>
-
-          {/* Probabilities Breakdown if present */}
-          {Object.keys(probabilities).length > 0 && (
-            <View style={{ marginBottom: 16 }}>
-              <Text
-                style={[
-                  theme.typography.bodyBold,
-                  { color: theme.colors.textPrimary, marginBottom: 8 },
-                ]}
+          {sortedProbabilities.length > 0 ? (
+            <>
+              <Divider style={styles.possibilitiesDivider} />
+              <Pressable
+                onPress={() => setShowPossibilities((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityLabel={t('result.otherPossibilities')}
+                accessibilityState={{ expanded: showPossibilities }}
+                style={styles.possibilitiesToggle}
+                testID="scan-detail-possibilities-toggle"
               >
-                {t('result.probabilities')}
-              </Text>
-              {Object.entries(probabilities).map(([key, prob]) => (
-                <View key={key} style={styles.probRow}>
-                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
-                    {t(`diseases.${scan.crop}.${key}`)}
-                  </Text>
-                  <Text
-                    style={[
-                      theme.typography.caption,
-                      {
-                        color:
-                          key === scan.predicted_class
-                            ? theme.colors.primary
-                            : theme.colors.textTertiary,
-                        fontWeight: key === scan.predicted_class ? '700' : '400',
-                      },
-                    ]}
-                  >
-                    {`${Math.round(prob * 100)}%`}
-                  </Text>
+                <Text
+                  maxFontSizeMultiplier={fontScaleLimits.control}
+                  style={[theme.typography.chipLabel, { color: theme.colors.primary }]}
+                >
+                  {t('result.otherPossibilities')}
+                </Text>
+                <Icon
+                  name={showPossibilities ? 'chevron-down' : 'chevron-right'}
+                  size={18}
+                  color={theme.colors.textTertiary}
+                />
+              </Pressable>
+
+              {showPossibilities ? (
+                <View style={styles.possibilitiesList} testID="scan-detail-possibilities-list">
+                  {sortedProbabilities.map(([key, prob]) => {
+                    const classKey = `diseases.${scan.crop}.${key}`;
+                    const translated = t(classKey);
+                    const rawName = translated !== classKey ? translated : key;
+                    const { commonName: itemName } = splitDiseaseTitle(rawName);
+                    const isTop = key === scan.predicted_class;
+                    return (
+                      <View key={key} style={styles.probRow}>
+                        <Text
+                          numberOfLines={1}
+                          maxFontSizeMultiplier={fontScaleLimits.body}
+                          style={[
+                            theme.typography.eyebrow,
+                            withFontFamily('body', isTop ? fontWeights.bold : fontWeights.regular),
+                            styles.probName,
+                            {
+                              color: isTop ? theme.colors.textPrimary : theme.colors.textSecondary,
+                            },
+                          ]}
+                        >
+                          {itemName}
+                        </Text>
+                        <Text
+                          maxFontSizeMultiplier={fontScaleLimits.control}
+                          style={[
+                            theme.typography.eyebrow,
+                            withFontFamily('body', isTop ? fontWeights.bold : fontWeights.medium),
+                            styles.tabular,
+                            { color: isTop ? urgencyColor : theme.colors.textSecondary },
+                          ]}
+                        >
+                          {`${Math.round(prob * 100)}%`}
+                        </Text>
+                      </View>
+                    );
+                  })}
                 </View>
-              ))}
-            </View>
-          )}
+              ) : null}
+            </>
+          ) : null}
         </Card>
 
+        {/* Grounded Gemini RAG Explanation */}
         <ExplanationCard
           explanationKey={explanationKeyFor(
             {
@@ -427,90 +558,100 @@ export function ScanDetailScreen({
           scanId={scan.id}
         />
 
-        {/* Location Assignment Card */}
-        <Card variant="outlined" style={styles.card} testID="scan-detail-location-card">
+        {/* Location Assignment Card (tonal, borderless) */}
+        <Card variant="tonal" testID="scan-detail-location-card">
           <Text
             style={[
-              theme.typography.headline,
-              { color: theme.colors.textPrimary, marginBottom: 8 },
+              theme.typography.alertTitle,
+              styles.cardHeading,
+              { color: theme.colors.textPrimary },
             ]}
           >
             {t('scanDetail.location')}
           </Text>
 
-          <View style={styles.locationInfoRow}>
-            <Text
-              style={[theme.typography.subhead, { color: theme.colors.textSecondary }]}
-              testID="scan-detail-location-text"
-            >
-              {farm
-                ? `${farm.name}${plot ? ` • ${plot.name}` : ''}`
-                : t('scanDetail.noFarmAssigned')}
-            </Text>
-          </View>
+          <Text
+            style={[theme.typography.cardBody, { color: theme.colors.textSecondary }]}
+            testID="scan-detail-location-text"
+          >
+            {farm ? `${farm.name}${plot ? ` • ${plot.name}` : ''}` : t('scanDetail.noFarmAssigned')}
+          </Text>
 
-          <View style={{ marginTop: 12 }}>
+          <View style={styles.assignAction}>
             <Button
               title={t('scanDetail.assignFarm')}
               onPress={handleOpenAssignSheet}
-              variant="outline"
+              variant="tonal"
               size="md"
+              style={{ backgroundColor: theme.colors.surface }}
               testID="scan-detail-assign-btn"
             />
           </View>
         </Card>
 
-        {/* Metadata Card */}
-        <Card variant="outlined" style={styles.card}>
+        {/* Metadata Card (tonal, borderless) */}
+        <Card variant="tonal">
           <Text
             style={[
-              theme.typography.headline,
-              { color: theme.colors.textPrimary, marginBottom: 8 },
+              theme.typography.alertTitle,
+              styles.cardHeading,
+              { color: theme.colors.textPrimary },
             ]}
           >
             {t('scanDetail.modelInfo')}
           </Text>
-          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+          <Text style={[theme.typography.eyebrow, { color: theme.colors.textSecondary }]}>
             {`${t('scanDetail.modelInfo')}: ${scan.model_version}`}
           </Text>
+          {inferenceTimeMs !== null && (
+            <Text
+              style={[
+                theme.typography.eyebrow,
+                styles.metaLine,
+                { color: theme.colors.textSecondary },
+              ]}
+              testID="scan-detail-inference-time"
+            >
+              {modelRunMs !== null
+                ? t('scanDetail.inferenceTimeSplit', { ms: inferenceTimeMs, model: modelRunMs })
+                : t('scanDetail.inferenceTime', { ms: inferenceTimeMs })}
+            </Text>
+          )}
           <Text
-            style={[theme.typography.caption, { color: theme.colors.textTertiary, marginTop: 4 }]}
+            style={[
+              theme.typography.eyebrow,
+              styles.metaLine,
+              { color: theme.colors.textTertiary },
+            ]}
           >
             {`${t('scanDetail.scannedAt')}: ${new Date(scan.scanned_at).toLocaleString()}`}
           </Text>
         </Card>
 
         {/* Delete Scan Action */}
-        <View style={{ marginTop: 8, marginBottom: 16 }}>
-          <Button
-            title={t('scanDetail.deleteScan')}
-            onPress={handleDelete}
-            variant="ghost"
-            size="md"
-            testID="scan-detail-delete-btn"
-          />
-        </View>
+        <Button
+          title={t('scanDetail.deleteScan')}
+          onPress={handleDelete}
+          variant="text"
+          size="md"
+          textStyle={{ color: theme.colors.status.act.main }}
+          testID="scan-detail-delete-btn"
+        />
 
-        {/* Agronomic Disclaimer */}
-        <View
-          style={[
-            styles.disclaimerContainer,
-            {
-              backgroundColor: theme.colors.surfaceSubtle,
-              borderColor: theme.colors.borderSubtle,
-            },
-          ]}
-          testID="scan-detail-disclaimer-box"
-        >
+        {/* Agronomic Disclaimer (tonal, borderless) */}
+        <Card variant="tonal" testID="scan-detail-disclaimer-box">
           <Text
+            maxFontSizeMultiplier={fontScaleLimits.body}
             style={[
-              theme.typography.caption,
-              { color: theme.colors.textTertiary, textAlign: 'center', lineHeight: 18 },
+              theme.typography.eyebrow,
+              withFontFamily('body', fontWeights.regular),
+              styles.disclaimerText,
+              { color: theme.colors.textSecondary },
             ]}
           >
             {t('common.disclaimer')}
           </Text>
-        </View>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
@@ -520,22 +661,36 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 32,
-  },
-  header: {
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'space-between',
+    minHeight: 52,
+    paddingTop: 4,
+    gap: 8,
+  },
+  topBarLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  topBarTitle: {
+    flexShrink: 1,
   },
   backButton: {
     minWidth: 48,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginLeft: -12,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   notFound: {
     flex: 1,
@@ -544,48 +699,73 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     width: '100%',
-    height: 240,
-    borderRadius: 20,
+    height: HERO_HEIGHT,
     overflow: 'hidden',
-    marginBottom: 20,
-    backgroundColor: '#000000',
   },
   heroImage: {
     width: '100%',
     height: '100%',
   },
-  card: {
-    padding: 20,
-    marginBottom: 16,
+  diagnosisBlock: {
+    gap: 8,
   },
-  cardHeaderBadges: {
+  eyebrowRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 7,
   },
-  adviceBox: {
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 16,
+  titleBlock: {
+    gap: 2,
+  },
+  cardHeading: {
+    marginBottom: 4,
+  },
+  possibilitiesDivider: {
+    marginTop: 10,
+  },
+  possibilitiesToggle: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  possibilitiesList: {
+    gap: 6,
+    paddingBottom: 4,
   },
   probRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 3,
+    gap: 10,
   },
-  locationInfoRow: {
-    paddingVertical: 4,
+  probName: {
+    flex: 1,
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
+  },
+  assignAction: {
+    marginTop: 12,
+  },
+  metaLine: {
+    marginTop: 4,
   },
   sheetContent: {
-    paddingVertical: 12,
+    paddingVertical: 8,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  disclaimerContainer: {
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
+  chipItem: {
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  sheetFooter: {
+    marginTop: 20,
+  },
+  disclaimerText: {
+    lineHeight: 18,
   },
 });

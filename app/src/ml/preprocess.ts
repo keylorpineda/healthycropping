@@ -1,6 +1,7 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 import jpeg from 'jpeg-js';
 
+import { diag } from '@/diagnostics';
 import { type ModelNormalizationConfig } from './types';
 
 /**
@@ -90,22 +91,49 @@ export async function preprocessImageUri(
     std: [127.5, 127.5, 127.5],
   },
 ): Promise<Float32Array> {
-  const manipulated = await ImageManipulator.manipulateAsync(
-    imageUri,
-    [{ resize: { width: targetWidth, height: targetHeight } }],
-    {
-      format: ImageManipulator.SaveFormat.JPEG,
-      compress: 0.95,
-      base64: true,
-    },
-  );
+  const totalStart = Date.now();
+  try {
+    const resizeStart = Date.now();
+    const manipulated = await ImageManipulator.manipulateAsync(
+      imageUri,
+      [{ resize: { width: targetWidth, height: targetHeight } }],
+      {
+        format: ImageManipulator.SaveFormat.JPEG,
+        compress: 0.95,
+        base64: true,
+      },
+    );
+    const resizeMs = Date.now() - resizeStart;
 
-  if (!manipulated.base64) {
-    throw new Error('ImageManipulator did not return base64 payload');
+    if (!manipulated.base64) {
+      throw new Error('ImageManipulator did not return base64 payload');
+    }
+
+    const decodeStart = Date.now();
+    const jpegBytes = base64ToUint8Array(manipulated.base64);
+    const { rgb } = decodeJpegToRgb(jpegBytes);
+    const decodeMs = Date.now() - decodeStart;
+
+    const normalizeStart = Date.now();
+    const tensor = normalizeRgbTensor(rgb, targetWidth, targetHeight, normalization);
+    const normalizeMs = Date.now() - normalizeStart;
+
+    diag.event('ml_preprocess', {
+      target_width: targetWidth,
+      target_height: targetHeight,
+      resize_ms: Math.max(0, resizeMs),
+      decode_ms: Math.max(0, decodeMs),
+      normalize_ms: Math.max(0, normalizeMs),
+      duration_ms: Math.max(0, Date.now() - totalStart),
+    });
+
+    return tensor;
+  } catch (error) {
+    diag.error('ml_preprocess_error', error, {
+      target_width: targetWidth,
+      target_height: targetHeight,
+      duration_ms: Math.max(0, Date.now() - totalStart),
+    });
+    throw error;
   }
-
-  const jpegBytes = base64ToUint8Array(manipulated.base64);
-  const { rgb } = decodeJpegToRgb(jpegBytes);
-
-  return normalizeRgbTensor(rgb, targetWidth, targetHeight, normalization);
 }

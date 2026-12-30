@@ -19,6 +19,8 @@ import {
   getModelVersion,
   getSeverityForClass,
   isCropAvailable,
+  loadCropModel,
+  resetLoadedModelsForTests,
   runInference,
   softmax,
   type TfliteRunner,
@@ -31,6 +33,16 @@ jest.mock('expo-image-manipulator', () => ({
     JPEG: 'jpeg',
   },
 }));
+
+/** A checkerboard: bright and sharp enough to pass the photo quality check (#198). */
+function texturedRgba(): Uint8Array {
+  const data = new Uint8Array(224 * 224 * 4);
+  for (let i = 0; i < 224 * 224; i++) {
+    const light = (((i % 224) >> 3) + (Math.floor(i / 224) >> 3)) % 2 === 0;
+    data.fill(light ? 200 : 60, i * 4, i * 4 + 4);
+  }
+  return data;
+}
 
 describe('Inference & Prediction Pipeline', () => {
   beforeEach(() => {
@@ -78,10 +90,10 @@ describe('Inference & Prediction Pipeline', () => {
     it('retrieves the cacao registry with its own model file and 3 classes', () => {
       const reg = getCropRegistry('cacao');
       expect(reg.crop).toBe('cacao');
-      expect(reg.model_file).toBe('cacao_v0.1.0_fp16.tflite');
+      expect(reg.model_file).toBe('cacao_v0.1.1_fp16.tflite');
       expect(reg.model_file).not.toBe(COFFEE_REGISTRY.model_file);
       expect(reg.labels).toEqual(['healthy', 'monilia', 'black_pod']);
-      expect(reg.confidence_threshold).toBe(0.51);
+      expect(reg.confidence_threshold).toBe(0.8);
     });
 
     it('keeps app registries identical to the ml/ exported registries', () => {
@@ -106,13 +118,13 @@ describe('Inference & Prediction Pipeline', () => {
 
     it('derives the persisted model version from the crop registry', () => {
       expect(getModelVersion('coffee')).toBe('v0.1.0-coffee-float16');
-      expect(getModelVersion('cacao')).toBe('v0.1.0-cacao-float16');
+      expect(getModelVersion('cacao')).toBe('v0.1.1-cacao-float16');
     });
 
     it('resolves bundled models by Android raw resource name', () => {
       expect(getModelResourceName(COFFEE_REGISTRY)).toBe('coffee_v0_1_0_fp16');
-      expect(getModelResourceName(CACAO_REGISTRY)).toBe('cacao_v0_1_0_fp16');
-      expect(getModelSource(CACAO_REGISTRY)).toEqual({ url: 'cacao_v0_1_0_fp16' });
+      expect(getModelResourceName(CACAO_REGISTRY)).toBe('cacao_v0_1_1_fp16');
+      expect(getModelSource(CACAO_REGISTRY)).toEqual({ url: 'cacao_v0_1_1_fp16' });
     });
 
     it('throws error on unsupported crop', () => {
@@ -201,7 +213,7 @@ describe('Inference & Prediction Pipeline', () => {
   describe('runInference with runner', () => {
     it('runs full pipeline through runner mock and returns structured prediction', async () => {
       // Create a mock JPEG base64 payload
-      const mockRaw = new Uint8Array(224 * 224 * 4);
+      const mockRaw = texturedRgba();
       const encoded = jpeg.encode({ width: 224, height: 224, data: mockRaw }, 50);
       const base64Jpeg = Buffer.from(encoded.data).toString('base64');
 
@@ -229,7 +241,7 @@ describe('Inference & Prediction Pipeline', () => {
 
   describe('runInference with bundled model', () => {
     it('loads the cacao model resource and maps its 3 outputs to cacao labels', async () => {
-      const mockRaw = new Uint8Array(224 * 224 * 4);
+      const mockRaw = texturedRgba();
       const encoded = jpeg.encode({ width: 224, height: 224, data: mockRaw }, 50);
       (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValueOnce({
         base64: Buffer.from(encoded.data).toString('base64'),
@@ -240,10 +252,47 @@ describe('Inference & Prediction Pipeline', () => {
 
       const result = await runInference('file:///test/cacao_pod.jpg', 'cacao');
 
-      expect(loadTensorflowModel).toHaveBeenCalledWith({ url: 'cacao_v0_1_0_fp16' });
+      expect(loadTensorflowModel).toHaveBeenCalledWith({ url: 'cacao_v0_1_1_fp16' });
       expect(result.crop).toBe('cacao');
       expect(result.predictedClass).toBe('monilia');
       expect(result.isLowConfidence).toBe(false);
+      expect(result.modelRunMs).toBeGreaterThanOrEqual(0);
+      expect(result.modelRunMs).toBeLessThanOrEqual(result.inferenceTimeMs);
+    });
+  });
+
+  describe('loadCropModel (#75)', () => {
+    beforeEach(() => resetLoadedModelsForTests());
+
+    it('loads each crop model once and reuses it', async () => {
+      const model = { run: jest.fn() };
+      const load = jest.fn().mockResolvedValue(model);
+
+      const first = await loadCropModel('banana', load);
+      const second = await loadCropModel('banana', load);
+
+      expect(first).toBe(model);
+      expect(second).toBe(model);
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(load).toHaveBeenCalledWith({ url: 'banana_v0_1_0_fp16' });
+    });
+
+    it('keeps one model per crop', async () => {
+      const load = jest.fn().mockResolvedValue({ run: jest.fn() });
+
+      await loadCropModel('banana', load);
+      await loadCropModel('coffee', load);
+
+      expect(load).toHaveBeenCalledTimes(2);
+    });
+
+    it('retries after a failed load', async () => {
+      const model = { run: jest.fn() };
+      const load = jest.fn().mockRejectedValueOnce(new Error('missing')).mockResolvedValue(model);
+
+      await expect(loadCropModel('banana', load)).rejects.toThrow('missing');
+      await expect(loadCropModel('banana', load)).resolves.toBe(model);
+      expect(load).toHaveBeenCalledTimes(2);
     });
   });
 });

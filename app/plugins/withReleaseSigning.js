@@ -13,7 +13,8 @@
  *
  * Without HEALTHYCROPPING_KEYSTORE_PATH the release build keeps the debug key (local
  * builds keep working; CI warns). It also derives `versionCode` from the semantic
- * version (major * 10000 + minor * 100 + patch) unless `android.versionCode` is set,
+ * version ((major * 10000 + minor * 100 + patch) * 10, the last digit left for the ABI of
+ * split APKs, see withApkSize.js) unless `android.versionCode` is set,
  * so every release can be installed over the previous one.
  */
 const { withAppBuildGradle } = require('expo/config-plugins');
@@ -50,7 +51,8 @@ function versionCodeFor(version) {
   if (minor > 99 || patch > 99) {
     throw new Error(`withReleaseSigning: minor and patch must be <= 99 (got ${version})`);
   }
-  return major * 10000 + minor * 100 + patch;
+  // The last digit is the ABI of a split APK (withApkSize.js): 0 universal, 1 v7a, 2 arm64.
+  return (major * 10000 + minor * 100 + patch) * 10;
 }
 
 /** Pure transform of the generated build.gradle; idempotent, fails loudly on template drift. */

@@ -9,7 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { fontScaleLimits, layoutSpacing, palette, useTheme } from '@/theme';
 
 export interface TextFieldProps extends Pick<
   TextInputProps,
@@ -49,14 +49,15 @@ export function TextField({
     ? theme.colors.status.actNow.main
     : focused
       ? theme.colors.primary
-      : theme.colors.controlBorder;
+      : palette.transparent;
 
   return (
     <View style={[styles.root, { marginBottom: theme.spacing.lg }, style]}>
       <Text
+        maxFontSizeMultiplier={fontScaleLimits.control}
         style={[
-          theme.typography.subhead,
-          { color: theme.colors.textPrimary, marginBottom: theme.spacing.xs },
+          theme.typography.eyebrow,
+          { color: theme.colors.textSecondary, marginBottom: theme.spacing.xs },
         ]}
       >
         {label}
@@ -76,9 +77,10 @@ export function TextField({
           styles.input,
           {
             color: theme.colors.textPrimary,
-            backgroundColor: theme.colors.surface,
+            backgroundColor: theme.colors.tonal,
+            borderWidth: layoutSpacing.hairlineWidth,
             borderColor,
-            borderRadius: theme.radii.md,
+            borderRadius: theme.radii.button,
             paddingHorizontal: theme.spacing.md,
             opacity: editable ? 1 : 0.6,
           },
@@ -88,6 +90,7 @@ export function TextField({
         <Text
           accessibilityLiveRegion="polite"
           accessibilityRole="alert"
+          maxFontSizeMultiplier={fontScaleLimits.body}
           style={[
             theme.typography.caption,
             { color: theme.colors.status.actNow.text, marginTop: theme.spacing.xs },
@@ -107,6 +110,5 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 48,
-    borderWidth: 1.5,
   },
 });

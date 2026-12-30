@@ -1,6 +1,9 @@
 # HealthyCropping — Costa Rican Field Validation Protocol & Results
 
-This document specifies the real-world validation procedure and records empirical results for **HealthyCropping** (`com.keylorpineda.healthycroppingping`) using smartphone photos of Costa Rican coffee, cacao, and banana crops (completed in Phase 8 prior to the `v1.0.0` release).
+This document specifies the real-world validation procedure and records empirical results for **HealthyCropping** (`com.keylorpineda.healthycropping`) using smartphone photos of Costa Rican coffee, cacao, and banana crops.
+
+> [!IMPORTANT]
+> **Status (2026-12-03): not run yet.** The protocol, the results template and the analyzer (`ml/scripts/analyze_field_validation.py`) are ready, but no Costa Rican field photo has been evaluated (`#38`, `#51`). Until sections 3 and 4 hold real results, the crop classifiers' reported metrics come from public datasets, and field accuracy and the confidence thresholds are unverified on Costa Rican photos.
 
 ---
 
@@ -16,7 +19,7 @@ Public benchmark datasets (RoCoLe, BRACOL, CocoaMoniliaDataSet, UNAB, NM-AIST, B
 ## 2. Capture & Evaluation Procedure
 
 1. **Test Device & Build**:
-   - Physical Android smartphone running the standalone/development build of `com.keylorpineda.healthycroppingping` in **Airplane Mode** (verifying 100% offline execution).
+   - Physical Android smartphone running the standalone/development build of `com.keylorpineda.healthycropping` in **Airplane Mode** (verifying 100% offline execution).
 2. **Sample Selection**:
    - Collect a validation set of real Costa Rican photos across the three target crops (**Coffee**, **Cacao**, **Banana**) covering healthy organs, primary disease classes, and challenging edge cases (wet leaves, harsh sunlight, off-angle framing).
    - Ensure no validation photo was present in any training or benchmark dataset.
@@ -30,6 +33,22 @@ Public benchmark datasets (RoCoLe, BRACOL, CocoaMoniliaDataSet, UNAB, NM-AIST, B
 ---
 
 ## 3. Field Validation Results Table *(Populated in Phase 8)*
+
+Record one row per photo in a copy of [`field_validation/results_template.csv`](field_validation/results_template.csv) (UTF-8; keep the photos and the filled CSV out of Git if they show people or farm locations). Allowed values:
+
+- `crop`: `coffee`, `cacao`, `banana`.
+- `reference_condition`: one of the crop's model labels in `ml/models/<crop>/registry.json`, or `other` for a photo outside the model's classes (another disease, wrong organ, not a crop). `other` rows measure how often the threshold rejects out-of-scope photos.
+- `predicted_class`, `severity`, `status`: as shown by the app; `status` is `healthy`, `watch`, `act_now` or `low_confidence`.
+- `confidence`: between `0` and `1` (the app shows a percentage; divide by 100).
+- `lighting`: `shade`, `direct_sun`, `overcast`, `wet`. `capture_source`: `camera`, `gallery`. `latency_ms` may be empty.
+
+Then generate the tables for section 4:
+
+```bash
+cd ml && uv run python scripts/analyze_field_validation.py --csv path/to/results.csv --out path/to/summary.md
+```
+
+The script rejects unknown values and duplicate sample IDs with the line number, and flags samples whose recorded `low_confidence` status disagrees with the registry threshold (a sign the phone runs a different model build).
 
 | Sample ID | Crop | Region (CR) | Lighting | Reference Condition | Predicted Class | Severity | Confidence | Status | Latency (ms) | Outcome / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

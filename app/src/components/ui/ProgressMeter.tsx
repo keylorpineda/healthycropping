@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { useReducedMotion, useTheme } from '@/theme';
+import { fontWeights, useReducedMotion, useTheme, withFontFamily } from '@/theme';
 
 export type ProgressSeverityVariant = 'auto' | 'healthy' | 'watch' | 'actNow' | 'primary';
 
@@ -106,7 +106,8 @@ export function ProgressMeter({
             <Text
               style={[
                 theme.typography.subhead,
-                { color: theme.colors.textPrimary, fontWeight: '700' },
+                withFontFamily('body', fontWeights.bold),
+                { color: barColor, fontVariant: ['tabular-nums'] },
               ]}
               testID={testID ? `${testID}-percentage` : 'progress-percentage'}
             >
@@ -121,8 +122,8 @@ export function ProgressMeter({
           styles.track,
           {
             height: barHeight,
-            borderRadius: theme.radii.full,
-            backgroundColor: theme.colors.borderSubtle,
+            borderRadius: theme.radii.pill,
+            backgroundColor: theme.colors.hairline,
           },
         ]}
       >
@@ -132,7 +133,7 @@ export function ProgressMeter({
             styles.fill,
             {
               backgroundColor: barColor,
-              borderRadius: theme.radii.full,
+              borderRadius: theme.radii.pill,
             },
             animatedBarStyle,
           ]}
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 5,
   },
   track: {
     width: '100%',

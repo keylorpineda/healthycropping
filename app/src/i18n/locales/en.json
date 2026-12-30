@@ -27,6 +27,15 @@
     "cacao": "Cacao",
     "banana": "Banana"
   },
+  "cropParts": {
+    "coffee": "Leaf",
+    "cacao": "Pod",
+    "banana": "Leaf"
+  },
+  "splash": {
+    "subtitle": "Crop health",
+    "accessibilityLabel": "HealthyCropping — Crop health"
+  },
   "status": {
     "healthy": "Healthy",
     "watch": "Watch",
@@ -64,29 +73,53 @@
     "slide2Description": "Deep learning models running on-device with calibrated confidence thresholds and abstention coverage.",
     "slide3Title": "Agronomic Decision Support",
     "slide3Description": "HealthyCropping supports your integrated management decisions but does not replace a certified agronomist.",
-    "progress": "Step {{current}} of {{total}}"
+    "progress": "Step {{current}} of {{total}}",
+    "slide1Badge": "100% offline",
+    "slide2Badge": "On-device AI",
+    "slide3Badge": "Plant health notice",
+    "calibratedConfidence": "Calibrated confidence"
   },
   "home": {
-    "selectCrop": "Select Crop to Diagnose",
+    "selectCrop": "Which crop are you checking?",
     "scanAction": "Scan Crop",
     "scanHint": "Take a clear, focused photo of the leaf",
-    "recentScans": "Recent Scans",
+    "recentScans": "Recent",
     "noScansTitle": "No scans recorded yet",
     "noScansDescription": "Tap the scan button to assess the phytosanitary condition of your crop.",
-    "offlinePill": "100% Offline",
-    "syncPill": "Local Storage",
     "cropComingSoon": "Coming soon",
-    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, {{confidence}}% confidence"
+    "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, {{confidence}}% confidence",
+    "scanTitle": "Scan {{crop}}",
+    "scanCta": {
+      "coffee": "Scan coffee leaf",
+      "cacao": "Scan cacao pod",
+      "banana": "Scan banana leaf"
+    },
+    "seeAllScans": "See all",
+    "takePhoto": "Take photo",
+    "dateToday": "Today",
+    "dateYesterday": "Yesterday"
   },
   "camera": {
     "tipsTitle": "Photo Tips",
-    "tipsUnderstood": "Got it, take photo",
+    "viewTips": "View photo tips",
+    "tipsUnderstood": "Got it",
     "shutter": "Capture photo",
+    "takePhoto": "Take photo",
     "gallery": "Pick from gallery",
+    "galleryShort": "Gallery",
+    "torchOn": "Light: On",
+    "torchOff": "Light: Off",
+    "torchEnableLabel": "Turn on flashlight",
+    "torchDisableLabel": "Turn off flashlight",
     "permissionTitle": "Camera Permission Required",
     "permissionMessage": "HealthyCropping needs camera access to diagnose your crops directly in the field.",
     "grantPermission": "Grant Permission",
     "framingHint": "Frame the leaf inside the guide box",
+    "framingHints": {
+      "coffee": "Center a single leaf at 15–20 cm",
+      "cacao": "Frame the entire pod",
+      "banana": "Frame the spots on the leaf"
+    },
     "analysisFailed": "Analysis failed. Please try again."
   },
   "photoTips": {
@@ -112,20 +145,42 @@
   "analyzing": {
     "title": "Analyzing crop...",
     "subtitle": "Running neural network model on-device...",
-    "offline": "100% local on-device processing"
+    "offline": "100% local on-device processing",
+    "checkingLeaf": "Checking your leaf…",
+    "checkingPod": "Checking your pod…"
   },
   "result": {
     "title": "Diagnosis Result",
+    "headerDiagnosis": "Diagnosis",
+    "lowConfidenceHeader": "Result",
     "confidence": "Confidence level",
+    "confidenceHigh": "High confidence",
+    "confidenceMedium": "Moderate confidence",
+    "confidenceLow": "Low confidence",
     "statusHealthy": "Healthy crop",
     "statusWatch": "Under observation",
     "statusActNow": "Phytosanitary action required",
-    "lowConfidenceTitle": "Low confidence — retake the photo",
+    "lowConfidenceTitle": "The photo came out unclear",
+    "lowConfidenceSubtitle": "We couldn't distinguish the symptoms reliably. Let's compare:",
     "lowConfidenceAdvice": "The image lacks sharpness or framing for reliable classification. Please retake closer to the leaf with good lighting.",
+    "comparisonBad": "Too far or blurry",
+    "comparisonGood": "Close and focused",
+    "lowConfidenceSteps": {
+      "step1Title": "Move within 15–20 cm",
+      "step1Subtitle": "Let the leaf fill most of the frame",
+      "step2Title": "Find even natural light",
+      "step2Subtitle": "Shade the plant with your body in harsh sun",
+      "step3Title": "Hold steady for one second",
+      "step3Subtitle": "Avoid moving the phone as you shoot"
+    },
     "retake": "Retake photo",
+    "retakeShort": "Retake",
+    "backToHome": "Back to home",
     "save": "Save to history",
     "done": "Done",
     "nextSteps": "Recommended Next Steps",
+    "whatToDoToday": "What to do today",
+    "otherPossibilities": "See other possibilities",
     "probabilities": "Probability distribution",
     "adviceHealthy": "Maintain standard agronomic practices and continue periodic plot monitoring.",
     "adviceWatch": "Increase inspection frequency and evaluate symptom dispersion on neighboring plants.",
@@ -134,31 +189,63 @@
   },
   "settings": {
     "title": "Settings",
+    "appearance": "Appearance",
     "language": "Language",
     "theme": "Theme",
-    "themeSystem": "System default",
+    "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark",
+    "storageTitle": "Storage",
+    "storageWithSize": "Installed models ({{size}}) and diagnoses saved on your device.",
+    "storageWithoutSize": "Installed models and diagnoses saved on your device.",
     "accountSection": "Account & Sync",
-    "accountPlaceholder": "Local mode active (no account required)",
+    "accountPlaceholder": "Not signed in. Sign in to sync your farms and diagnoses.",
     "about": "About HealthyCropping",
+    "aboutTitle": "About",
     "version": "Version",
     "credits": "Data credits and licenses",
+    "photoCreditsTitle": "Photo credits",
+    "photoCreditsEmpty": "Photo credits listed in the project repository.",
     "author": "Author",
     "modelTitle": "Active TFLite Model",
-    "modelDetails": "MobileNetV3-Large Float16 (Coffee v0.1.0)",
+    "modelDetails": "MobileNetV3-Large Float16 (Coffee v{{coffee}}, Cacao v{{cacao}}, Banana v{{banana}})",
     "datasetsTitle": "Datasets & Training",
-    "datasetsDetails": "RoCoLe (CC BY 4.0) and BRACOL (CC BY-NC 4.0)",
+    "datasetsDetails": "Coffee: RoCoLe, Parraga-Alava et al. (CC BY 4.0); BRACOL, Krohling et al. (CC BY 4.0).\nCacao: CocoaMoniliaDataSet, Alvarado Molina et al. (CC BY 4.0); UNAB Cocoa Diseases, Heredia Gómez & Serrano (ODbL 1.0).\nBanana: Banana Imagery Dataset - Tanzania, Mduma & Elinisa (CC BY 4.0); BananaLSD, Arman et al. (CC BY 4.0).",
+    "assetsTitle": "Fonts & assets",
+    "assetsDetails": "OFL fonts: Fraunces, Bricolage Grotesque, and Figtree. Crop images: project artwork. Weather data: Open-Meteo (CC BY 4.0).",
+    "replayOnboarding": "View introduction",
     "accountSignIn": "Sign in to sync",
     "accountSignedIn": "Signed in as {{email}}",
     "accountManage": "Manage account",
     "lastSynced": "Last synced: {{time}}",
     "neverSynced": "Not synced yet",
     "nothingPending": "Everything is synced",
-    "syncNow": "Sync now"
+    "syncNow": "Sync now",
+    "scanLocation": "Scan location",
+    "scanLocationDescription": "Saves where each photo was taken to place disease hotspots on the plot map. Only the point is stored, never the photo's metadata.",
+    "scanLocationOff": "Off",
+    "scanLocationOn": "On",
+    "scanLocationDenied": "Location permission denied. You can grant it in Android settings.",
+    "diagnostics": {
+      "title": "Diagnostics",
+      "description": "Technical log kept on this phone. It holds no photos, names or locations and is only shared if you export it.",
+      "record": "Record diagnostics",
+      "export": "Export logs",
+      "delete": "Delete logs",
+      "deleteConfirmTitle": "Delete logs?",
+      "deleteBody": "The diagnostic logs stored on this phone will be erased.",
+      "deleted": "Logs deleted.",
+      "result": {
+        "empty": "There are no logs to export yet.",
+        "unavailable": "Sharing is not available on this device.",
+        "error": "The logs could not be exported."
+      }
+    }
   },
   "history": {
-    "title": "Diagnosis History",
+    "title": "History",
+    "records_one": "{{count}} record",
+    "records_other": "{{count}} records",
     "filterAll": "All",
     "filterCrops": "Crops",
     "filterSeverity": "Severity",
@@ -181,12 +268,22 @@
     "noFarmAssigned": "No farm assigned",
     "assignFarm": "Assign Farm & Plot",
     "modelInfo": "Model",
-    "inferenceTime": "Inference time",
+    "inferenceTime": "On-device model time: {{ms}} ms",
     "deleteScan": "Delete diagnosis",
-    "deleteConfirm": "Do you want to delete this diagnosis?"
+    "deleteConfirm": "Do you want to delete this diagnosis?",
+    "inferenceTimeSplit": "On-device time: {{ms}} ms (model: {{model}} ms)"
   },
   "farms": {
-    "title": "Farms & Plots",
+    "title": "Farms",
+    "farmsTotal_one": "{{count}} farm",
+    "farmsTotal_other": "{{count}} farms",
+    "plotsTotal_one": "{{count}} plot",
+    "plotsTotal_other": "{{count}} plots",
+    "riskLevels": {
+      "low": "Low risk",
+      "moderate": "Moderate risk",
+      "high": "High risk"
+    },
     "addFarm": "New farm",
     "editFarm": "Edit farm",
     "deleteFarm": "Delete farm",
@@ -196,8 +293,25 @@
     "addPlot": "New plot",
     "plotName": "Plot name",
     "areaHa": "Area (ha)",
+    "openPlotHint": "Opens the plot's location and weather risk.",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "locationHint": "Optional: a point inside the plot, in decimal degrees, used for weather risk.",
+    "locationPair": "Enter both latitude and longitude, or leave both empty.",
+    "latitudeRange": "Latitude must be a number between -90 and 90.",
+    "longitudeRange": "Longitude must be a number between -180 and 180.",
     "selectCrop": "Crop",
-    "plotsCount": "plots",
+    "requiredFarm": "Enter the farm name and the region to save.",
+    "requiredPlot": "Enter the plot name to save.",
+    "placeholders": {
+      "farmName": "e.g. El Cafetal farm",
+      "region": "e.g. Tarrazú, San José",
+      "altitude": "e.g. 1500",
+      "plotName": "e.g. Las Nubes plot",
+      "area": "e.g. 2.5",
+      "latitude": "e.g. 9.6611",
+      "longitude": "e.g. -84.0225"
+    },
     "noFarms": "No farms registered",
     "noFarmsDescription": "Register your farms and plots to organize field diagnoses.",
     "save": "Save",
@@ -236,10 +350,17 @@
       "too-many-requests": "Too many attempts. Wait a few minutes and try again.",
       "network": "No connection. Check your internet and try again.",
       "not-configured": "Accounts are not configured in this build of the app.",
-      "unknown": "Something went wrong. Please try again."
+      "unknown": "Something went wrong. Please try again.",
+      "account-exists": "That email already has a password account. Sign in with your password and Google will be linked.",
+      "google-in-use": "That Google account already belongs to another user.",
+      "play-services": "Google Play Services is unavailable or needs an update.",
+      "in-progress": "A sign-in is already in progress."
     },
     "signOutConfirmTitle": "Sign out?",
-    "signOutConfirmBody": "Your farms and diagnoses stay on this phone. Pending changes will sync the next time you sign in."
+    "signOutConfirmBody": "Your farms and diagnoses stay on this phone. Pending changes will sync the next time you sign in.",
+    "continueWithGoogle": "Continue with Google",
+    "linkGoogle": "Link Google account",
+    "googleLinked": "Google account linked. You can sign in with Google or your password."
   },
   "sync": {
     "ready": "Account connected",
@@ -279,5 +400,125 @@
       "es": "Spanish",
       "en": "English"
     }
+  },
+  "plotDetail": {
+    "title": "Plot",
+    "notFound": "Plot not found",
+    "notFoundDescription": "It may have been deleted.",
+    "location": "Location: {{latitude}}, {{longitude}}",
+    "noLocation": "No location saved.",
+    "setLocation": "Add location",
+    "editLocation": "Change location"
+  },
+  "plotMap": {
+    "title": "Plot map",
+    "hint": "Tap the map to mark each corner of the plot.",
+    "area": "Drawn area: {{area}} ha",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "undo": "Undo",
+    "clear": "Clear",
+    "remove": "Remove boundary",
+    "draw": "Draw boundary",
+    "edit": "Edit boundary",
+    "noBoundary": "This plot has no boundary or location on the map.",
+    "mapLabel_one": "Plot map with {{count}} marked point",
+    "mapLabel_other": "Plot map with {{count}} marked points",
+    "previewLabel": "Map with the plot boundary",
+    "pointLabel": "Map centered on the plot location",
+    "errors": {
+      "tooFewPoints": "Mark at least 3 distinct points.",
+      "tooManyPoints": "Use at most 100 points.",
+      "outOfRange": "A point is outside the valid coordinate range."
+    }
+  },
+  "hotspots": {
+    "allCrops": "All crops",
+    "allDiseases": "All",
+    "ranges": {
+      "30d": "30 days",
+      "90d": "90 days",
+      "365d": "1 year",
+      "all": "All time"
+    }
+  },
+  "weather": {
+    "title": "Weather disease risk",
+    "loading": "Loading the weather risk",
+    "levels": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "notEvaluated": "Not evaluated",
+    "recentDays": "Last {{days}} days: {{count}} with weather favourable to the disease.",
+    "upcomingDays": "Next {{days}} days: {{count}} with weather favourable to the disease.",
+    "insufficientEvidence": "There are no verified weather thresholds to estimate this risk yet.",
+    "sources": "Sources",
+    "provisional": "Some thresholds are provisional and await an agronomist's review.",
+    "disclaimer": "Estimated from weather data with published thresholds; it is not a diagnosis. Inspect the plot and consult an agronomist before applying agrochemicals.",
+    "stale": "Open-Meteo did not respond; showing the latest available data.",
+    "updatedAt": "Updated: {{date}}",
+    "savedAt": "Saved on this phone: {{date}}",
+    "refresh": "Refresh",
+    "attribution": "Weather data by Open-Meteo.com ({{license}})",
+    "attributionHint": "Opens the Open-Meteo website.",
+    "banner": "{{level}} risk of {{disease}} in {{plot}}",
+    "bannerLevels": {
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "bannerMore": "{{count}} more alert(s) in your plots.",
+    "bannerNote": "Estimated from the weather, not a diagnosis.",
+    "bannerHint": "Opens the plot detail.",
+    "errors": {
+      "noLocation": "Add the plot's location to estimate its weather risk.",
+      "notConfigured": "Weather risk is not available in this version of the app.",
+      "signedOut": "Sign in to see the plot's weather risk.",
+      "notSynced": "The plot has not synced yet. Connect and try again.",
+      "offline": "You are offline. Connect to load the risk; it will then be saved on this phone.",
+      "rateLimited": "You reached the hourly limit of requests. Try again later.",
+      "unavailable": "Weather risk is not available right now. Try again later."
+    }
+  },
+  "ndvi": {
+    "title": "Satellite vigor (NDVI)",
+    "loading": "Loading the plot's NDVI",
+    "latest": "{{month}}: NDVI {{value}}",
+    "levels": {
+      "low": "Low vigor",
+      "moderate": "Moderate vigor",
+      "high": "High vigor"
+    },
+    "trends": {
+      "below": "Below usual",
+      "normal": "As usual",
+      "above": "Above usual"
+    },
+    "noClearMonth": "No recent month had clear images over this plot.",
+    "monthValue": "{{month}}: NDVI {{value}}",
+    "monthStatus": {
+      "cloudy": "{{month}}: cloudy, no value",
+      "noData": "{{month}}: no images"
+    },
+    "chartLabel": "NDVI for the last 12 months. {{months}}",
+    "legend": "Bars: monthly NDVI from 0 to 1. Dashed line: cloudy month or no images.",
+    "disclaimer": "Sentinel-2 NDVI (10 m) summarizes canopy greenness; shade trees and weeds count too. Use it as a signal to check the plot, not as a diagnosis.",
+    "errors": {
+      "noLocation": "Add the plot location or draw its boundary to see NDVI.",
+      "notConfigured": "The app has no server configured.",
+      "serverNotConfigured": "The server does not have satellite NDVI enabled yet.",
+      "signedOut": "Sign in to check NDVI.",
+      "notSynced": "The plot has not synced yet. Sync and try again.",
+      "offline": "Offline and no saved data for this plot.",
+      "rateLimited": "Too many requests. Try again later.",
+      "quotaExceeded": "The daily satellite quota is used up. Try tomorrow.",
+      "unavailable": "NDVI is not available right now."
+    }
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred on this screen. Your saved data is still safe on this phone.",
+    "retry": "Try again"
   }
 }

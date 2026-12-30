@@ -40,6 +40,7 @@ class SourceSpec:
     drop_lines: tuple[str, ...]
     sections: tuple[SectionSpec, ...]
     soft_hyphens: bool = False
+    issuer_certificate_url: str | None = None
 
     @property
     def filename(self) -> str:
@@ -111,6 +112,9 @@ def _parse_source(raw: dict[str, Any], index: int) -> SourceSpec:
     url = _require(raw, "url", str, where)
     if not url.startswith("https://"):
         raise SourceConfigError(f"{where}: 'url' must use https")
+    issuer_certificate_url = _optional_str(raw, "issuer_certificate_url", where)
+    if issuer_certificate_url is not None and not issuer_certificate_url.startswith("https://"):
+        raise SourceConfigError(f"{where}: 'issuer_certificate_url' must use https")
     sha256 = _optional_str(raw, "sha256", where)
     if sha256 is not None and not SHA256_PATTERN.match(sha256):
         raise SourceConfigError(f"{where}: 'sha256' must be 64 lowercase hex characters")
@@ -144,6 +148,7 @@ def _parse_source(raw: dict[str, Any], index: int) -> SourceSpec:
         drop_lines=tuple(drop_lines),
         sections=sections,
         soft_hyphens=soft_hyphens,
+        issuer_certificate_url=issuer_certificate_url,
     )
 
 
