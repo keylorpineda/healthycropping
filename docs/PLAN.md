@@ -171,6 +171,16 @@ This document tracks the phased delivery of **HealthyCropping** (`com.keylorpine
 - [x] Finalize `README.md` and `docs/MODEL_CARD.md` with empirical metrics tables, confusion matrices, Grad-CAM samples, and Android screenshots/demo GIF (`#53`). There is no demo GIF yet, and the diagnosis result screenshot comes with the field validation (`#38`).
 - [ ] Configure release APK Gradle signing and verify clean standalone installation and offline launch on Android (`#76`).
 - [ ] Tag `v1.0.0`, trigger `.github/workflows/release.yml`, and publish the GitHub Release containing `CHANGELOG.md` notes, the installable Android `.apk`, and the three `.tflite` models + `registry.json` files (`#39`).
+- [x] Upgrade the app to Expo SDK 53 as the first hop toward Android API 36 (`#216`).
+- [x] Upgrade the app to Expo SDK 54, React Native 0.81, React 19.1, target Android 16 (API 36), and `react-native-fast-tflite` 2.0 with 16 KB memory-page alignment (`#217`).
+- [x] Implement `DELETE /me` in `api/` (erasing Cloudinary photos, Firestore documents, and Firebase account in order) and reject revoked tokens on authenticated endpoints (`#218`).
+- [ ] Inventory third-party licenses and services in `docs/COMMERCIAL_READINESS.md`; the inventory is written, its doubtful items still need a legal decision (`#219`).
+- [x] Add the offline "Licenses and attributions" screen in Settings and compile-time switches for weather risk, NDVI, and online map tiles, all off by default (`#220`).
+- [x] Build the Google Play AAB alongside per-ABI APKs in `.github/workflows/release.yml`, publish `SHA256SUMS.txt`, fail builds without a signing key, check models/16 KB/signatures, and remove unused permissions (`#221`).
+- [x] Add in-app account deletion from the Account screen with a separate choice to keep or remove local phone data and retry on partial photo deletion (`#222`).
+- [x] Add compile-time switches for accounts/sync (`EXPO_PUBLIC_FEATURE_ACCOUNTS`) and cited explanations (`EXPO_PUBLIC_FEATURE_EXPLANATIONS`), both off by default (`#229`).
+- [x] Add the on-device `TinyCLIP ViT-8M/16` int8 photo gate (`photo_gate_v0.1.0_int8.tflite`) before disease inference so off-crop photos ask for a retake without saving, adding to history, or syncing (`#230`).
+- [x] Update project documentation for commercial readiness, compile-time feature switches, the photo gate, and planned Google Play and GitHub Releases channels (`#233`).
 
 ### Done when
 - `ci.yml` is green across all suites, `docs/FIELD_VALIDATION.md` and `README.md` are complete with real evaluation artifacts, and GitHub Release `v1.0.0` is live with the signed/installable APK and `.tflite` models attached.

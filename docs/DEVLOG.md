@@ -575,3 +575,10 @@ This log documents what was built, key architectural decisions, and technical pr
 - The app keeps the previous file API through `expo-file-system/legacy`. Its types point at library sources that fail our strict flags, so `pnpm typecheck` uses `tsconfig.typecheck.json` to map them to the declaration files. That mapping must stay out of `tsconfig.json`, which Metro reads at run time.
 - SDK 54 renamed the Gradle property that turns R8 on. `withApkSize.js` kept setting the old name and the build would have shipped unminified without a warning; the plugin now fails if the generated `build.gradle` does not read the property it sets.
 - `react-native-fast-tflite` 2.0.0 keeps the 1.x API and adds 16 KB alignment. Version 3 moves to Nitro modules and is not needed for this.
+
+### Commercial-Use and Dual-Channel Docs (`#233`) (2026-12-30)
+
+- Updated `README.md`, `AGENTS.md`, `SUPPORT.md`, `docs/ARCHITECTURE.md`, `docs/DATASETS.md`, `docs/PLAN.md`, and `CHANGELOG.md` to remove outdated "non-commercial" and "APK-only" claims and reflect the current codebase.
+- Documented the free, no-ads, MIT-code commercial-readiness posture while explicitly linking `docs/COMMERCIAL_READINESS.md` and its `DOUBTFUL` items pending legal review (UNAB cacao dataset under ODbL 1.0 / Kaggle terms and ImageNet pretrained base weights).
+- Documented the five compile-time feature switches in `app/src/constants/features.ts` (`accounts`, `explanations`, `weather`, `ndvi`, `onlineMapTiles`, all off by default), the `TinyCLIP ViT-8M/16` int8 photo gate (`#230`) with its held-out measurements and weak cross-crop separation, and the two planned unpublished channels (Google Play AAB starting in closed testing and GitHub Releases per-ABI APKs, with signing key and version undecided).
+- Added Phase 8 items `#216`-`#222`, `#229`, `#230`, and `#233` to `docs/PLAN.md` based on `CHANGELOG.md` (leaving `#219` unchecked until its doubtful items have a legal decision) and noted that this version has not yet been tested on a physical phone.

@@ -26,11 +26,11 @@ https://github.com/user-attachments/assets/18f831d2-b64c-44c4-a842-386354c3bce8
 ## HealthyCropping
 
 > [!NOTE]
-> **In active development.** There is no installable APK yet: the first signed APK is planned for `v1.0.0`, after field validation. Today the app can be built from source (see [Run locally](#run-locally)).
+> **In active development.** No public release is published yet on Google Play or GitHub Releases, and this build has not been tested on a physical phone. Today the app can be built from source (see [Run locally](#run-locally)).
 
 Smallholder and medium-scale producers of coffee (*Coffea arabica*), cacao (*Theobroma cacao*) and banana (*Musa* spp.) in Costa Rica often work in mountain or rural plots with weak or no mobile signal. Spotting diseases early, such as coffee leaf rust (*Hemileia vastatrix*), cacao frosty pod rot (*Moniliophthora roreri*) or banana black Sigatoka (*Pseudocercospora fijiensis*), matters for timing controls, yet cloud-only tools fail when the connection drops.
 
-**HealthyCropping** (`com.keylorpineda.healthycropping`) is an open-source, non-commercial, offline-first Android app. It runs float16 TensorFlow Lite models on the phone and keeps scans, farms and plots in SQLite, so diagnosis works without a signal. When online, an optional account syncs data through a FastAPI backend, and a Gemini RAG layer explains the result with citations from official manuals (ICAFE, CATIE, CORBANA).
+**HealthyCropping** (`com.keylorpineda.healthycropping`) is a free, open-source (MIT source code), offline-first Android app with no ads or fees, prepared for commercial use (third-party license status and open legal review items are tracked in [`docs/COMMERCIAL_READINESS.md`](docs/COMMERCIAL_READINESS.md)). On the phone, an int8 `TinyCLIP ViT-8M/16` photo gate checks the image before float16 TensorFlow Lite crop models run, and SQLite stores scans, farms and plots so diagnosis works without a signal. Optional cloud features (accounts and sync, cited Gemini RAG explanations, weather risk, NDVI and online map tiles) are controlled by compile-time switches in `app/src/constants/features.ts` and are off by default; when all switches are off, the app makes no network calls.
 
 > **Agronomic disclaimer**: HealthyCropping supports field decisions and **does not replace a certified agronomist or phytosanitary laboratory**. Always consult an agricultural professional before applying agrochemicals or removing plants.
 
@@ -40,7 +40,9 @@ Smallholder and medium-scale producers of coffee (*Coffea arabica*), cacao (*The
 | :--- | :--- |
 | Crops | 3 (coffee, cacao, banana), one model each |
 | Classes | 12 health and disease classes in total |
+| Photo gate | `TinyCLIP ViT-8M/16` (Microsoft, MIT), int8 TFLite, `8.9 MB`, runs before the disease model |
 | Model | `MobileNetV3-Large`, `224x224` RGB, float16 TFLite, about `6.1 MB` each |
+| Default online features | Off by default (compile-time switches in `app/src/constants/features.ts`) |
 | Network calls to diagnose | 0 |
 
 ### How a scan works
@@ -48,16 +50,19 @@ Smallholder and medium-scale producers of coffee (*Coffea arabica*), cacao (*The
 ```mermaid
 flowchart LR
     A["1. Photo\n(camera or gallery)"] --> B["2. 224x224 RGB\n(same math as training)"]
-    B --> C["3. TFLite float16\n(MobileNetV3)"]
-    C --> D["4. Verdict\n(class, severity, confidence)"]
-    D -. "only when online" .-> E["5. Advice\n(cited manuals, Gemini RAG)"]
+    B --> C["3. Photo gate\n(TinyCLIP int8, 8.9 MB)"]
+    C -- "rejected" --> R["Retake\n(not saved or synced)"]
+    C -- "accepted" --> D["4. TFLite float16\n(MobileNetV3)"]
+    D --> E["5. Verdict\n(class, severity, confidence)"]
+    E -. "optional, if enabled\nand online" .-> F["6. Advice\n(cited manuals, Gemini RAG)"]
 ```
 
 1. **Crop selection**: the user picks coffee (leaf underside), cacao (pod) or banana (leaf) so the right model runs.
 2. **Preprocessing**: the photo is resized to `224x224`, decoded to RGB and normalized exactly as in training. A shared fixture test proves the Python and React Native tensors match.
-3. **On-device inference** with `react-native-fast-tflite`.
-4. **Verdict**: if confidence is under the crop's calibrated threshold, the app asks for a new photo instead of guessing. Otherwise it shows the class, severity, confidence and one of `healthy`, `watch` or `act now`.
-5. **Advice (optional, online)**: the backend retrieves passages from official manuals and Gemini explains next steps, citing source and section, and declines when the manuals do not cover the case. Explanations are stored for offline re-reading.
+3. **Photo gate**: an on-device `TinyCLIP ViT-8M/16` int8 model (`8.9 MB`, Microsoft, MIT) checks the same tensor before the disease model runs. Rejected photos ask for a retake and are never saved, added to history or synced.
+4. **On-device inference** with `react-native-fast-tflite`.
+5. **Verdict**: if confidence is under the crop's calibrated threshold, the app asks for a new photo instead of guessing. Otherwise it shows the class, severity, confidence and one of `healthy`, `watch` or `act now`.
+6. **Advice (optional, gated by build switches and online)**: only when the `accounts` and `explanations` switches in `app/src/constants/features.ts` are enabled and the phone is online, the backend retrieves passages from official manuals and Gemini explains next steps, citing source and section, and declines when the manuals do not cover the case. Explanations are stored for offline re-reading.
 
 ### The models
 
@@ -125,9 +130,9 @@ Work follows the phases in [`docs/PLAN.md`](docs/PLAN.md):
 | 5 | `v0.3.0` | Cacao and banana models, all three crops in the app | Done; on-device check pending |
 | 6 | `v0.4.0` | FastAPI, Firebase auth, farm/plot/scan sync | Done |
 | 7 | `v0.5.0` | Gemini RAG explanations with cited sources | Done |
-| 8 | `v1.0.0` | Field validation, benchmarks, signed APK release | In progress |
+| 8 | `v1.0.0` | Field validation, benchmarks, release preparation | In progress |
 
-Next: plot maps, disease hotspots and weather risk alerts (`v1.1.0`), then Sentinel-2 NDVI and one more Costa Rican crop (`v1.2.0`).
+Plot maps, disease hotspots, weather risk alerts and Sentinel-2 NDVI are implemented behind compile-time switches (off by default in `app/src/constants/features.ts`); an additional Costa Rican crop remains planned (`v1.2.0`).
 
 ### What is inside
 
@@ -187,6 +192,8 @@ Contributions are welcome. Please check our open issues and guidelines before op
 2. **Field Lighting Sensitivity**: Direct specular glare on wet foliage or extreme motion blur can reduce model confidence.
 3. **Backend Cold Starts**: The optional FastAPI API runs on Render's free tier, which sleeps after 15 minutes of inactivity. Disease diagnosis and SQLite storage run fully offline on the phone and do not depend on it.
 4. **Public Training Data**: Models are trained on public datasets whose cameras, cultivars and backgrounds differ from Costa Rican farms; real-field accuracy is unmeasured until field validation (Phase 8).
+5. **Photo Gate Limits**: On held-out photos not used for tuning, the `TinyCLIP ViT-8M/16` int8 photo gate rejects non-plant photos at `100%` (coffee), `95.1%` (cacao) and `100%` (banana), while rejecting good photos at `1.2%` (coffee), `6.5%` (cacao, above the `5%` target) and `3.0%` (banana). Cross-crop separation is weak: it rejects only `11%` (coffee), `57%` (cacao) and `66%` (banana) of photos from other crops.
+6. **Not Yet Tested on a Physical Phone**: This version has not been tested on a physical Android phone.
 
 ---
 
@@ -203,11 +210,16 @@ The MIT license in [`LICENSE`](LICENSE) applies **solely to the source code** in
 
 ---
 
-### Non-Commercial Distribution Note
+### Distribution and commercial use
 
-**HealthyCropping** (`com.keylorpineda.healthycropping`) is strictly non-commercial. Starting with `v1.0.0`, it will be distributed free of charge as an installable Android `.apk` exclusively through [GitHub Releases](https://github.com/keylorpineda/healthycropping/releases), with no advertisements or paid subscriptions. Until then, releases only include the exported `.tflite` models.
+**HealthyCropping** (`com.keylorpineda.healthycropping`) is free to use, with no advertisements or fees. Its source code is licensed under the MIT License ([`LICENSE`](LICENSE)), and the project is prepared for commercial use. Third-party datasets, pretrained weights, agronomic manuals and external services have their own terms, inventoried in [`docs/COMMERCIAL_READINESS.md`](docs/COMMERCIAL_READINESS.md). That inventory still has **DOUBTFUL** items pending legal counsel review (including the UNAB cacao dataset under ODbL 1.0 / Kaggle terms and ImageNet pretrained base weights), and optional online features (`accounts`, `explanations`, `weather`, `ndvi`, `onlineMapTiles`) remain off by default in `app/src/constants/features.ts`. With all switches off, the app runs completely offline with diagnosis, farms, plots and history.
 
-Each release will carry two APKs so each stays under 80 MB: download `healthycropping-<version>-arm64-v8a.apk` first (most phones from 2019 on); if Android says the app is not compatible, use `healthycropping-<version>-armeabi-v7a.apk` (older or 32-bit Android Go phones).
+Two distribution channels are planned, and neither is published yet:
+
+- **Google Play**: Android App Bundle (`.aab`), starting with a closed test track.
+- **GitHub Releases**: per-ABI Android `.apk` builds (`arm64-v8a` and `armeabi-v7a`) alongside the exported `.tflite` models. Most phones from 2019 on use `arm64-v8a`; older or 32-bit Android Go phones use `armeabi-v7a`.
+
+The signing key and release version are not yet decided, and this version has not been tested on a physical phone.
 
 ---
 
