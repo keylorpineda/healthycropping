@@ -290,6 +290,8 @@ describe('offline beta visible copy (#235)', () => {
         <SettingsScreen
           onSignIn={jest.fn()}
           onManageAccount={jest.fn()}
+          onOpenPrivacy={jest.fn()}
+          onOpenTerms={jest.fn()}
           onOpenLicenses={jest.fn()}
           onReplayOnboarding={jest.fn()}
         />,

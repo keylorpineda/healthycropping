@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppBar, Badge, BrandMark, Button, Card, Chip, Divider } from '@/components/ui';
 import { FEATURES } from '@/constants/features';
+import { SOURCE_CODE_URL } from '@/constants/legal';
 import { type SupportedLanguage } from '@/i18n';
 import { MODEL_REGISTRIES, PHOTO_GATE_REGISTRY } from '@/ml/registry';
 import { toAuthError } from '@/services/auth';
@@ -24,6 +25,8 @@ export interface SettingsScreenProps {
   onReplayOnboarding?: () => void;
   onSignIn?: () => void;
   onManageAccount?: () => void;
+  onOpenPrivacy?: () => void;
+  onOpenTerms?: () => void;
   onOpenLicenses?: () => void;
   /** Bottom tab bar selection handler. */
   onSelectTab?: (tab: MainTabKey) => void;
@@ -52,6 +55,8 @@ export function SettingsScreen({
   onReplayOnboarding,
   onSignIn,
   onManageAccount,
+  onOpenPrivacy,
+  onOpenTerms,
   onOpenLicenses,
   onSelectTab,
   testID = 'settings-screen',
@@ -76,7 +81,15 @@ export function SettingsScreen({
   const [scanLocation, setScanLocation] = useState<boolean>(false);
   const [locationDenied, setLocationDenied] = useState<boolean>(false);
   const [versionTaps, setVersionTaps] = useState<number>(0);
+  const [sourceLinkFailed, setSourceLinkFailed] = useState<boolean>(false);
   const diagnosticsVisible = versionTaps >= DIAGNOSTICS_REVEAL_TAPS;
+
+  const handleOpenSource = () => {
+    setSourceLinkFailed(false);
+    void Promise.resolve()
+      .then(() => Linking.openURL(SOURCE_CODE_URL))
+      .catch(() => setSourceLinkFailed(true));
+  };
 
   const installedSize = useMemo(() => formatInstalledModelsSize(), []);
 
@@ -494,6 +507,32 @@ export function SettingsScreen({
             </Text>
           </View>
 
+          {onOpenPrivacy ? (
+            <View style={styles.actionSpacing}>
+              <Button
+                title={t('settings.privacyButton')}
+                onPress={onOpenPrivacy}
+                variant="tonal"
+                size="md"
+                style={{ backgroundColor: nestedControlBg }}
+                testID="settings-privacy-btn"
+              />
+            </View>
+          ) : null}
+
+          {onOpenTerms ? (
+            <View style={styles.actionSpacing}>
+              <Button
+                title={t('settings.termsButton')}
+                onPress={onOpenTerms}
+                variant="tonal"
+                size="md"
+                style={{ backgroundColor: nestedControlBg }}
+                testID="settings-terms-btn"
+              />
+            </View>
+          ) : null}
+
           {onOpenLicenses ? (
             <View style={styles.actionSpacing}>
               <Button
@@ -506,6 +545,32 @@ export function SettingsScreen({
               />
             </View>
           ) : null}
+
+          <View style={styles.actionSpacing}>
+            <Button
+              title={t('settings.sourceButton')}
+              onPress={handleOpenSource}
+              variant="tonal"
+              size="md"
+              style={{ backgroundColor: nestedControlBg }}
+              testID="settings-source-btn"
+            />
+            {sourceLinkFailed ? (
+              <Text
+                selectable
+                accessibilityLiveRegion="polite"
+                maxFontSizeMultiplier={fontScaleLimits.body}
+                style={[
+                  theme.typography.caption,
+                  styles.errorNote,
+                  { color: theme.colors.textSecondary },
+                ]}
+                testID="settings-source-url-fallback"
+              >
+                {t('settings.sourceOpenFailed', { url: SOURCE_CODE_URL })}
+              </Text>
+            ) : null}
+          </View>
 
           {onReplayOnboarding ? (
             <View style={styles.actionSpacing}>

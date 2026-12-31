@@ -46,6 +46,7 @@ describe('withReleaseSigning config plugin', () => {
     it('derives versionCode from semantic versions', () => {
       expect(versionCodeFor('0.5.0')).toBe(5000);
       expect(versionCodeFor('1.0.0')).toBe(100000);
+      expect(versionCodeFor('1.1.0')).toBe(101000);
       expect(versionCodeFor('1.2.3')).toBe(102030);
     });
 

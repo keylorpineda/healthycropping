@@ -19,6 +19,8 @@ import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 export interface OnboardingScreenProps {
   onComplete?: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   testID?: string;
 }
 
@@ -33,6 +35,8 @@ interface SlideCopy {
 
 export function OnboardingScreen({
   onComplete,
+  onOpenTerms,
+  onOpenPrivacy,
   testID = 'onboarding-screen',
 }: OnboardingScreenProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -228,6 +232,53 @@ export function OnboardingScreen({
                   {t('onboarding.acceptDisclaimer')}
                 </Text>
               </Pressable>
+
+              <View style={styles.legalLinksRow} testID="onboarding-legal-links">
+                <Pressable
+                  onPress={() => onOpenTerms?.()}
+                  accessibilityRole="link"
+                  accessibilityLabel={t('onboarding.termsLink')}
+                  android_ripple={{ color: theme.colors.hairline }}
+                  style={styles.legalLinkButton}
+                  testID="onboarding-terms-link"
+                >
+                  <Text
+                    maxFontSizeMultiplier={fontScaleLimits.control}
+                    style={[
+                      theme.typography.compactAction,
+                      styles.legalLinkText,
+                      { color: theme.colors.primary },
+                    ]}
+                  >
+                    {t('onboarding.termsLink')}
+                  </Text>
+                </Pressable>
+                <Text
+                  importantForAccessibility="no"
+                  style={[theme.typography.compactAction, { color: theme.colors.textTertiary }]}
+                >
+                  ·
+                </Text>
+                <Pressable
+                  onPress={() => onOpenPrivacy?.()}
+                  accessibilityRole="link"
+                  accessibilityLabel={t('onboarding.privacyLink')}
+                  android_ripple={{ color: theme.colors.hairline }}
+                  style={styles.legalLinkButton}
+                  testID="onboarding-privacy-link"
+                >
+                  <Text
+                    maxFontSizeMultiplier={fontScaleLimits.control}
+                    style={[
+                      theme.typography.compactAction,
+                      styles.legalLinkText,
+                      { color: theme.colors.primary },
+                    ]}
+                  >
+                    {t('onboarding.privacyLink')}
+                  </Text>
+                </Pressable>
+              </View>
             </>
           ) : null}
         </View>
@@ -478,6 +529,23 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     flex: 1,
+  },
+  legalLinksRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  legalLinkButton: {
+    minHeight: 48,
+    minWidth: 48,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  legalLinkText: {
+    textDecorationLine: 'underline',
   },
   footer: {
     paddingTop: 14,

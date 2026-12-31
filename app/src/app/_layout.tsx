@@ -110,6 +110,8 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
           <Stack.Screen name="delete-account" options={{ title: 'Delete Account' }} />
         </Stack.Protected>
         <Stack.Screen name="licenses" options={{ title: 'Licenses' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy Policy' }} />
+        <Stack.Screen name="terms" options={{ title: 'Terms of Use' }} />
       </Stack>
       {splashVisible ? (
         <KineticSplash ready={fontsReady && preferencesHydrated} onFinish={handleSplashFinish} />
