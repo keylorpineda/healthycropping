@@ -34,6 +34,7 @@
         "backgroundColor": "#125B41"
       },
       "package": "com.keylorpineda.healthycropping",
+      "allowBackup": false,
       "permissions": [
         "android.permission.CAMERA"
       ],
@@ -62,6 +63,7 @@
       "./plugins/withTfliteModels",
       "./plugins/withReleaseSigning",
       "./plugins/withApkSize",
+      "./plugins/withOfflineBuild",
       "expo-font",
       "expo-localization",
       "expo-sqlite"

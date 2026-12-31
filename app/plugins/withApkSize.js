@@ -147,6 +147,7 @@ function withApkSize(config) {
 }
 
 module.exports = withApkSize;
+module.exports.upsertBlock = upsertBlock;
 module.exports.applyAbiSplits = applyAbiSplits;
 module.exports.applyProguardRules = applyProguardRules;
 module.exports.applyGradleProperties = applyGradleProperties;
