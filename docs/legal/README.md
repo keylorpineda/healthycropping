@@ -45,6 +45,20 @@ To verify that `legal.json` is up to date without modifying files:
 node app/scripts/generate-legal.mjs --check
 ```
 
+## Public web page
+
+Google Play needs the privacy policy at a public HTTPS address. `app/scripts/build-legal-site.mjs` builds a small static site from the same `legal.json` the app shows. To preview it:
+
+```bash
+node app/scripts/build-legal-site.mjs <output folder>
+```
+
+To publish it, once no `[[COMPLETAR` marker is left:
+
+1. The repository owner sets **Settings > Pages > Source** to **GitHub Actions** (one time, admin only).
+2. Run the **Legal Site** workflow by hand (`.github/workflows/legal-site.yml`). It fails if a text is unfinished.
+3. The expected address is `https://keylorpineda.github.io/healthycropping/`. Open it without a session before using it in `docs/PLAY_SUBMISSION.md`.
+
 ## Release prebuild guard
 
 `app/plugins/withLegalDocs.js` runs during `expo prebuild`. When `HEALTHYCROPPING_REQUIRE_LEGAL=1` (set automatically in `.github/workflows/release.yml` for tags and non-test manual release builds), prebuild fails if:

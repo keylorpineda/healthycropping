@@ -1,0 +1,43 @@
+# Publishes the privacy policy and terms to GitHub Pages. Manual only: it needs the owner to set
+# Settings > Pages > Source to "GitHub Actions" and fails while a legal text is unfinished.
+name: Legal Site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legal-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish Legal Site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Build pages
+        run: node app/scripts/build-legal-site.mjs _site --require-complete
+
+      - name: Upload pages
+        uses: actions/upload-pages-artifact@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

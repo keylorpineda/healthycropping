@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Public web page for the privacy policy and terms, built from the same texts as the app and published by hand with the `Legal Site` workflow (`#254`).
 - Offline legal documents (`docs/legal/privacy-policy.{es,en}.md`, `docs/legal/terms-of-use.{es,en}.md`, `docs/legal/README.md`) with shared `[[COMPLETAR: ...]]` placeholders, strict Markdown parser/generator (`app/scripts/generate-legal.mjs`, `generate:legal` script, `--check` mode) outputting `app/src/constants/generated/legal.json`, offline `LegalScreen` (`/privacy`, `/terms`), Settings About links (Privacy policy, Terms of use, Licenses and attributions, Source code with URL fallback), and Onboarding slide 3 Terms/Privacy links (`#236`).
 - Prebuild guard plugin `app/plugins/withLegalDocs.js` failing `expo prebuild` when `HEALTHYCROPPING_REQUIRE_LEGAL=1` if any legal doc or `legal.json` still contains `[[COMPLETAR` or is stale, and warning otherwise (`#236`).
 - `test_build` boolean input on `workflow_dispatch` in `.github/workflows/release.yml` (default `false`): tags and non-test manual release runs set `HEALTHYCROPPING_REQUIRE_LEGAL=1`, while manual `test_build=true` runs skip the placeholder gate, append `-TEST` to artifact names, and mark the job summary as not for publication (`#236`).

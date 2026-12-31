@@ -12,7 +12,7 @@ https://support.google.com/googleplay/android-developer/answer/11926878
 Complete all blocking items before uploading to a public or closed Play track:
 
 - **Legal placeholders**: Replace every `[[COMPLETAR: ...]]` marker in `docs/legal/privacy-policy.es.md`, `docs/legal/privacy-policy.en.md`, `docs/legal/terms-of-use.es.md`, and `docs/legal/terms-of-use.en.md`, have the texts reviewed by a lawyer, and run `corepack pnpm --dir app generate:legal`. See `docs/legal/README.md`. Release builds fail prebuild while any `[[COMPLETAR` marker remains (`app/plugins/withLegalDocs.js`).
-- **Public privacy policy URL**: Host the finalized privacy policy at a public, non-geoblocked HTTPS web page (not a PDF and not editable by third parties) and replace `[[COMPLETAR: URL publica]]` below.
+- **Public privacy policy URL**: Host the finalized privacy policy at a public, non-geoblocked HTTPS web page (not a PDF and not editable by third parties; `docs/legal/README.md` explains the ready-made GitHub Pages workflow) and replace `[[COMPLETAR: URL publica]]` below.
 - **Public support/contact email**: Prepare the public developer email for the store listing and replace `[[COMPLETAR: correo publico]]`.
 - **App signing key decision**: Decide between a Google-generated Play App Signing key or uploading your own signing key (see Section 8).
 - **Third-party legal review**: Resolve the `DOUBTFUL` commercial-use items in `docs/COMMERCIAL_READINESS.md`, specifically the UNAB cacao dataset (ODbL 1.0 / Kaggle Terms) and the ImageNet-1K pretrained base weights.
