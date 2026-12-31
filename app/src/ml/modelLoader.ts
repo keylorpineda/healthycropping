@@ -20,6 +20,11 @@ export function getModelSource(registry: Pick<BaseModelRegistry, 'model_file'>):
  */
 const loadedModels = new Map<string, Promise<TensorflowModel>>();
 
+/** Asks Hermes to collect now, which frees the native memory held by unreachable JS objects. */
+export function collectNativeMemory(): void {
+  (globalThis as { gc?: () => void }).gc?.();
+}
+
 /**
  * Forgets the other crops' models. `react-native-fast-tflite` 2 has no dispose call: native memory
  * is freed when the model object is garbage collected, and Hermes does not see that memory, so it
@@ -33,9 +38,7 @@ function releaseOtherCropModels(key: string): void {
       released = loadedModels.delete(loadedKey) || released;
     }
   }
-  if (released) {
-    (globalThis as { gc?: () => void }).gc?.();
-  }
+  if (released) collectNativeMemory();
 }
 
 export function loadCachedModel(

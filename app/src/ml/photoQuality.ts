@@ -8,8 +8,14 @@ import { type ModelNormalizationConfig } from './types';
  */
 export const MIN_MEAN_BRIGHTNESS = 20;
 export const MIN_SHARPNESS = 5;
+/**
+ * An overexposed pod with moniliasis was shown as healthy at 95% (#261): burnt-out pixels hide the
+ * symptoms. Of the dataset photos, 17 of 3,490 cacao and none of 1,313 banana exceed this limit.
+ */
+export const BURNT_OUT_LUMA = 250;
+export const MAX_BURNT_OUT_SHARE = 0.35;
 
-export type PhotoQualityIssue = 'tooDark' | 'tooBlurry';
+export type PhotoQualityIssue = 'tooDark' | 'tooBright' | 'tooBlurry';
 
 export interface PhotoQuality {
   /** Mean luma, 0-255. */
@@ -28,6 +34,7 @@ export function assessPhotoQuality(
 ): PhotoQuality {
   const luma = new Float32Array(width * height);
   let lumaSum = 0;
+  let burntOut = 0;
   for (let p = 0; p < luma.length; p++) {
     const r = (tensor[p * 3] ?? 0) * std[0] + mean[0];
     const g = (tensor[p * 3 + 1] ?? 0) * std[1] + mean[1];
@@ -35,6 +42,7 @@ export function assessPhotoQuality(
     const y = 0.299 * r + 0.587 * g + 0.114 * b;
     luma[p] = y;
     lumaSum += y;
+    if (y >= BURNT_OUT_LUMA) burntOut++;
   }
 
   let sum = 0;
@@ -57,9 +65,16 @@ export function assessPhotoQuality(
 
   const brightness = luma.length > 0 ? lumaSum / luma.length : 0;
   const sharpness = count > 0 ? sumOfSquares / count - (sum / count) ** 2 : 0;
-  // A dark photo also has no edges; report the cause the user can act on first.
+  const burntOutShare = luma.length > 0 ? burntOut / luma.length : 0;
+  // Dark and burnt-out photos can also lack edges; report the cause the user can act on first.
   const issue =
-    brightness < MIN_MEAN_BRIGHTNESS ? 'tooDark' : sharpness < MIN_SHARPNESS ? 'tooBlurry' : null;
+    brightness < MIN_MEAN_BRIGHTNESS
+      ? 'tooDark'
+      : burntOutShare > MAX_BURNT_OUT_SHARE
+        ? 'tooBright'
+        : sharpness < MIN_SHARPNESS
+          ? 'tooBlurry'
+          : null;
 
   return { brightness, sharpness, issue };
 }

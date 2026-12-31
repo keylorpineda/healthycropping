@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Image as ExpoImage } from 'expo-image';
 import { useTranslation } from 'react-i18next';
@@ -226,10 +226,11 @@ export function ResultScreen({
                   },
                 ]}
               >
-                <Image
+                <ExpoImage
                   source={{ uri: imageUri }}
                   style={styles.comparisonImage}
-                  resizeMode="cover"
+                  contentFit="cover"
+                  cachePolicy="none"
                   accessible
                   accessibilityRole="image"
                   accessibilityLabel={t('result.photoLabel', { disease: fullDisplayTitle })}
@@ -468,10 +469,11 @@ export function ResultScreen({
             },
           ]}
         >
-          <Image
+          <ExpoImage
             source={{ uri: imageUri }}
             style={styles.heroImage}
-            resizeMode="cover"
+            contentFit="cover"
+            cachePolicy="none"
             accessible
             accessibilityRole="image"
             accessibilityLabel={t('result.photoLabel', { disease: fullDisplayTitle })}

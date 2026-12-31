@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
@@ -248,10 +249,11 @@ export function AnalyzingOverlay({
         style={[StyleSheet.absoluteFill, reduceMotion ? styles.reducedPhoto : photoAnimStyle]}
         testID={`${testID}-photo-wrap`}
       >
-        <Image
+        <ExpoImage
           source={imageUri ? { uri: imageUri } : CROP_IMAGE_SOURCES[crop]}
           style={StyleSheet.absoluteFill}
-          resizeMode="cover"
+          contentFit="cover"
+          cachePolicy="none"
           accessible={false}
           importantForAccessibility="no"
           testID={`${testID}-image`}
