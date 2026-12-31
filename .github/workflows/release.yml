@@ -6,6 +6,12 @@ on:
       - "v*.*.*"
   # Build and verify the APKs and the Google Play bundle without publishing (artifacts only).
   workflow_dispatch:
+    inputs:
+      test_build:
+        description: "Build a test artifact (skips legal placeholder check, appends -TEST, never for publication)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -74,12 +80,23 @@ jobs:
 
       - name: Decide whether to assemble the APK
         id: plan
+        env:
+          INPUT_TEST_BUILD: ${{ inputs.test_build }}
         run: |
           # Tags from v1.0.0 on and manual runs build the APK; earlier tags only check prebuild.
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] || [[ "${GITHUB_REF_NAME}" =~ ^v([1-9][0-9]*)\. ]]; then
             echo "assemble=true" >> "$GITHUB_OUTPUT"
           else
             echo "assemble=false" >> "$GITHUB_OUTPUT"
+          fi
+          # A tag can never be a test build.
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_TEST_BUILD}" = "true" ]; then
+            echo "test_build=true" >> "$GITHUB_OUTPUT"
+            echo "artifact_suffix=-TEST" >> "$GITHUB_OUTPUT"
+            echo "> **Test build: not for publication**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "test_build=false" >> "$GITHUB_OUTPUT"
+            echo "artifact_suffix=" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Fetch TFLite models from the models release
@@ -119,6 +136,8 @@ jobs:
         env:
           CI: "1"
           ASSEMBLE: ${{ steps.plan.outputs.assemble }}
+          TEST_BUILD: ${{ steps.plan.outputs.test_build }}
+          ARTIFACT_SUFFIX: ${{ steps.plan.outputs.artifact_suffix }}
           # In this monorepo Expo would make the repo root Metro's server root, and the
           # release bundle then resolves the app entry one level too high; use app/.
           EXPO_NO_METRO_WORKSPACE_ROOT: "1"
@@ -131,6 +150,10 @@ jobs:
             export HEALTHYCROPPING_REQUIRE_MODELS=1
             # Fail the Gradle build instead of falling back to the debug key.
             export HEALTHYCROPPING_REQUIRE_SIGNING=1
+            if [ "${TEST_BUILD}" != "true" ]; then
+              # Fail prebuild if legal docs have placeholders or legal.json is stale (app/plugins/withLegalDocs.js).
+              export HEALTHYCROPPING_REQUIRE_LEGAL=1
+            fi
           fi
           # app/plugins/withReleaseSigning.js reads HEALTHYCROPPING_* at Gradle time.
           pnpm exec expo prebuild --platform android --no-install
@@ -164,9 +187,9 @@ jobs:
           # Manual runs from a work branch have a "/" in the ref name.
           SAFE_REF="${GITHUB_REF_NAME//\//-}"
           # R8 renames Java/Kotlin classes; keep the map to read crash stack traces.
-          cp app/build/outputs/mapping/release/mapping.txt "../../r8-mapping-${SAFE_REF}.txt"
+          cp app/build/outputs/mapping/release/mapping.txt "../../r8-mapping-${SAFE_REF}${ARTIFACT_SUFFIX}.txt"
           for abi in arm64-v8a armeabi-v7a; do
-            dest="../../healthycropping-${SAFE_REF}-${abi}.apk"
+            dest="../../healthycropping-${SAFE_REF}${ARTIFACT_SUFFIX}-${abi}.apk"
             cp "app/build/outputs/apk/release/app-${abi}-release.apk" "$dest"
             bytes=$(stat -c%s "$dest")
             echo "$(basename "$dest"): $((bytes / 1024 / 1024)) MB" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -175,7 +198,7 @@ jobs:
               exit 1
             fi
           done
-          cp app/build/outputs/bundle/release/app-release.aab "../../healthycropping-${SAFE_REF}-play.aab"
+          cp app/build/outputs/bundle/release/app-release.aab "../../healthycropping-${SAFE_REF}${ARTIFACT_SUFFIX}-play.aab"
 
       - name: Verify models, manifest and 16 KB native libraries
         if: steps.plan.outputs.assemble == 'true'
@@ -234,7 +257,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: healthycropping-apk
+          name: healthycropping-apk${{ steps.plan.outputs.artifact_suffix }}
           path: |
             healthycropping-*.apk
             SHA256SUMS.txt
@@ -246,7 +269,7 @@ jobs:
         if: steps.plan.outputs.assemble == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: healthycropping-play-aab
+          name: healthycropping-play-aab${{ steps.plan.outputs.artifact_suffix }}
           path: healthycropping-*-play.aab
           if-no-files-found: error
           retention-days: 90
@@ -255,7 +278,7 @@ jobs:
         if: steps.plan.outputs.assemble == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: r8-mapping
+          name: r8-mapping${{ steps.plan.outputs.artifact_suffix }}
           path: r8-mapping-*.txt
           if-no-files-found: error
           retention-days: 90
