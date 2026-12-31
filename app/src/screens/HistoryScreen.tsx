@@ -172,18 +172,6 @@ function HistoryScanRow({
             >
               {statusLabel}
             </Text>
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={fontScaleLimits.control}
-              style={[
-                theme.typography.chipLabel,
-                withFontFamily('body', fontWeights.regular),
-                styles.metaTail,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              {`· ${cropLabel}`}
-            </Text>
           </View>
           <Text
             numberOfLines={1}
@@ -191,12 +179,12 @@ function HistoryScanRow({
             style={[
               theme.typography.chipLabel,
               withFontFamily('body', fontWeights.regular),
-              styles.rowDate,
+              styles.rowTail,
               { color: theme.colors.textSecondary },
             ]}
-            testID={`history-scan-date-${item.id}`}
+            testID={`history-scan-meta-${item.id}`}
           >
-            {formattedDate}
+            {`${cropLabel} · ${formattedDate}`}
           </Text>
         </View>
 
@@ -583,12 +571,8 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 3,
   },
-  rowDate: {
+  rowTail: {
     marginTop: 2,
-  },
-  metaTail: {
-    flex: 1,
-    minWidth: 0,
   },
   rowTrailing: {
     flexDirection: 'row',
