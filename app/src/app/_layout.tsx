@@ -18,6 +18,7 @@ import {
   useNavigationDiagnostics,
 } from '@/diagnostics';
 import { retryPendingPhotoCleanup } from '@/services/accountDeletion';
+import { purgeDeletedRecords } from '@/services/localCleanup';
 import { startSyncTriggers } from '@/services/syncTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
@@ -79,8 +80,10 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
     if (!FEATURES.accounts) return;
     return startSyncTriggers();
   }, []);
-  // Finish deleting the photos of an erased account when the first attempt failed (#222).
-  useEffect(() => void retryPendingPhotoCleanup(), []);
+  // Finish deleting photos of an erased account (#222), then purge offline tombstones (#235).
+  useEffect(() => {
+    void retryPendingPhotoCleanup().then(() => purgeDeletedRecords());
+  }, []);
 
   return (
     <View style={styles.root}>

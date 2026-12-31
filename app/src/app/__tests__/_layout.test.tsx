@@ -3,6 +3,8 @@ import { act, render, waitFor } from '@testing-library/react-native';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 
+import { retryPendingPhotoCleanup } from '@/services/accountDeletion';
+import { purgeDeletedRecords } from '@/services/localCleanup';
 import { usePreferencesStore } from '@/stores/preferences';
 import { duration, fontAssets } from '@/theme';
 import RootLayout from '../_layout';
@@ -42,6 +44,14 @@ jest.mock('react-native-safe-area-context', () => {
 
 jest.mock('@/services/syncTriggers', () => ({
   startSyncTriggers: jest.fn(() => jest.fn()),
+}));
+
+jest.mock('@/services/accountDeletion', () => ({
+  retryPendingPhotoCleanup: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('@/services/localCleanup', () => ({
+  purgeDeletedRecords: jest.fn(() => Promise.resolve()),
 }));
 
 describe('RootLayout font loading', () => {
@@ -99,5 +109,35 @@ describe('RootLayout font loading', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('runs purgeDeletedRecords sequentially after retryPendingPhotoCleanup on startup', async () => {
+    const order: string[] = [];
+    let finishRetry!: () => void;
+    jest.mocked(retryPendingPhotoCleanup).mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          order.push('retry:start');
+          finishRetry = () => {
+            order.push('retry:end');
+            resolve();
+          };
+        }),
+    );
+    jest.mocked(purgeDeletedRecords).mockImplementationOnce(async () => {
+      order.push('purge:start');
+    });
+
+    render(<RootLayout />);
+
+    expect(retryPendingPhotoCleanup).toHaveBeenCalledTimes(1);
+    expect(purgeDeletedRecords).not.toHaveBeenCalled();
+
+    finishRetry();
+
+    await waitFor(() => {
+      expect(purgeDeletedRecords).toHaveBeenCalledTimes(1);
+    });
+    expect(order).toEqual(['retry:start', 'retry:end', 'purge:start']);
   });
 });

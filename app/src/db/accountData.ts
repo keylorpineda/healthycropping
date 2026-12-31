@@ -1,8 +1,32 @@
+import type * as SQLite from 'expo-sqlite';
+
 import { getDatabase } from './database';
 
 /**
- * Local database transitions executed after server-side account deletion succeeds (#222).
+ * Local database transitions for account deletion (#222) and offline record purging (#235).
  */
+
+/**
+ * Permanently deletes soft-deleted rows from `scans`, `plots`, and `farms`, plus any
+ * `scan_explanations` entries whose scan no longer exists. Caller must wrap in a transaction.
+ */
+export function deleteSoftDeletedRows(db: SQLite.SQLiteDatabase): void {
+  db.runSync('DELETE FROM scans WHERE deleted_at IS NOT NULL');
+  db.runSync('DELETE FROM scan_explanations WHERE id NOT IN (SELECT id FROM scans)');
+  db.runSync('DELETE FROM plots WHERE deleted_at IS NOT NULL');
+  db.runSync('DELETE FROM farms WHERE deleted_at IS NOT NULL');
+}
+
+/**
+ * Permanently deletes soft-deleted tombstones and orphaned scan explanations inside a
+ * single transaction (#235).
+ */
+export function purgeSoftDeletedRecords(): void {
+  const db = getDatabase();
+  db.withTransactionSync(() => {
+    deleteSoftDeletedRows(db);
+  });
+}
 
 /**
  * Keeps local farms, plots, and scans usable offline after account deletion while
@@ -13,9 +37,7 @@ import { getDatabase } from './database';
 export function detachLocalDataForOfflineUse(): void {
   const db = getDatabase();
   db.withTransactionSync(() => {
-    db.runSync('DELETE FROM scans WHERE deleted_at IS NOT NULL');
-    db.runSync('DELETE FROM plots WHERE deleted_at IS NOT NULL');
-    db.runSync('DELETE FROM farms WHERE deleted_at IS NOT NULL');
+    deleteSoftDeletedRows(db);
 
     db.runSync("UPDATE farms SET sync_status = 'local'");
     db.runSync("UPDATE plots SET sync_status = 'local'");
