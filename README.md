@@ -182,6 +182,7 @@ Contributions are welcome. Please check our open issues and guidelines before op
 - **Community Spotlight**: [GitHub Discussions Announcement](https://github.com/community/community/discussions/137746#discussioncomment-19118448)
 - **Contributing Guidelines**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **Architecture Overview**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Legal Documents (Privacy Policy & Terms of Use)**: [`docs/legal/`](docs/legal/README.md)
 - **Code of Conduct**: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
 ---
