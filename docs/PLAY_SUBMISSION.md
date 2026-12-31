@@ -122,14 +122,18 @@ Upload the screenshots in their numbered order. They come from the v1.1.0 offlin
 
 Not included: the camera screen. The emulator shows a synthetic scene there, so take that one on a real phone. Do not use `docs/assets/screenshots/`: those files are 360 px wide and older.
 
-Photo credits (CC BY 4.0, dataset test split): cacao pods from CocoaMoniliaDataSet (Alvarado Molina et al., 2025, https://doi.org/10.5281/zenodo.17156051); banana leaf from Banana Leaves Imagery (Mduma and Elinisa, 2023, https://doi.org/10.5281/zenodo.7670326). Add this line at the end of the store description, so the credit travels with the images:
+Photo credits (CC BY 4.0, dataset test split): cacao pods from CocoaMoniliaDataSet (Alvarado Molina et al., 2025, https://doi.org/10.5281/zenodo.17156051); banana leaf from Banana Leaves Imagery (Mduma and Elinisa, 2023, https://doi.org/10.5281/zenodo.7670326). Add this block at the end of the store description, so the credit travels with the images:
 
 ```text
-Fotos de las capturas: CocoaMoniliaDataSet (Alvarado Molina et al., 2025) y Banana Imagery Dataset - Tanzania (Mduma y Elinisa, 2023), CC BY 4.0, recortadas.
+Fotos de las capturas (recortadas), con licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- CocoaMoniliaDataSet, Alvarado Molina et al., 2025: https://doi.org/10.5281/zenodo.17156051
+- Banana Imagery Dataset - Tanzania, Mduma y Elinisa, 2023: https://doi.org/10.5281/zenodo.7670326
 ```
 
 ```text
-Screenshot photos: CocoaMoniliaDataSet (Alvarado Molina et al., 2025) and Banana Imagery Dataset - Tanzania (Mduma and Elinisa, 2023), CC BY 4.0, cropped.
+Screenshot photos (cropped), licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- CocoaMoniliaDataSet, Alvarado Molina et al., 2025: https://doi.org/10.5281/zenodo.17156051
+- Banana Imagery Dataset - Tanzania, Mduma and Elinisa, 2023: https://doi.org/10.5281/zenodo.7670326
 ```
 
 Rules for visual assets:

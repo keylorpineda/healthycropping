@@ -586,7 +586,7 @@ This log documents what was built, key architectural decisions, and technical pr
 ### Google Play Graphics (`#243`) (2026-12-31)
 
 - Added `docs/assets/play/`: the 512 px icon, 1024x500 feature graphics (Spanish and English, built from the app icon and bundled fonts, no generated imagery) and seven 1080x2160 screenshots from the offline build. The emulator ran at 1080x2160 because Google Play rejects screenshots taller than twice their width.
-- The photos come from the test split of two CC BY 4.0 datasets; `docs/PLAY_SUBMISSION.md` has the credit line for the store description.
+- The photos come from the test split of two CC BY 4.0 datasets; `docs/PLAY_SUBMISSION.md` has the credit block for the store description, with the license and DOI links that CC BY 4.0 asks for (`#248`).
 - **Not done**: the camera screenshot, which needs a real phone, and English screenshots.
 
 ### First Offline-Only Beta (`#235`) (2026-12-30)
