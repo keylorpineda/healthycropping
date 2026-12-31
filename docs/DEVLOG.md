@@ -583,6 +583,12 @@ This log documents what was built, key architectural decisions, and technical pr
 - Documented the five compile-time feature switches in `app/src/constants/features.ts` (`accounts`, `explanations`, `weather`, `ndvi`, `onlineMapTiles`, all off by default), the `TinyCLIP ViT-8M/16` int8 photo gate (`#230`) with its held-out measurements and weak cross-crop separation, and the two planned unpublished channels (Google Play AAB starting in closed testing and GitHub Releases per-ABI APKs, with signing key and version undecided).
 - Added Phase 8 items `#216`-`#222`, `#229`, `#230`, and `#233` to `docs/PLAN.md` based on `CHANGELOG.md` (leaving `#219` unchecked until its doubtful items have a legal decision) and noted that this version has not yet been tested on a physical phone.
 
+### Google Play Graphics (`#243`) (2026-12-31)
+
+- Added `docs/assets/play/`: the 512 px icon, 1024x500 feature graphics (Spanish and English, built from the app icon and bundled fonts, no generated imagery) and seven 1080x2160 screenshots from the offline build. The emulator ran at 1080x2160 because Google Play rejects screenshots taller than twice their width.
+- The photos come from the test split of two CC BY 4.0 datasets; `docs/PLAY_SUBMISSION.md` has the credit line for the store description.
+- **Not done**: the camera screenshot, which needs a real phone, and English screenshots.
+
 ### First Offline-Only Beta (`#235`) (2026-12-30)
 
 - **Native dependency and permission hygiene**: `expo-camera` 17.0.10 pulls in ML Kit barcode scanning, `play-services-code-scanner`, `camera-mlkit-vision`, `datatransport`, and Firebase components even though the app never scans barcodes (`CameraUtils.isMLKitBarcodeScannerAvailable()` checks via `Class.forName`). `app/plugins/withOfflineBuild.js` (registered after `withApkSize`) excludes those groups/modules from all Gradle configurations via `upsertBlock` (shared from `withApkSize.js`), adds `-dontwarn` rules in a separate ProGuard marker block so `withApkSize` rules stay intact, and writes a marker-guarded `android/app/src/release/AndroidManifest.xml` removing `android.permission.INTERNET` whenever all five `EXPO_PUBLIC_FEATURE_*` switches are off (deleting that file when any switch is `"1"` and refusing to overwrite an unmanaged manifest). Debug builds keep `INTERNET` for Metro, and `ACCESS_NETWORK_STATE` stays for NetInfo and MapLibre.
@@ -604,9 +610,3 @@ This log documents what was built, key architectural decisions, and technical pr
 - **Version bump**: Updated app version to `1.1.0` across `app/app.json`, `app/package.json`, root `package.json`, `app/src/version.ts`, and version-checking tests (leaving `api/`, `ml/`, and `[Unreleased]` in `CHANGELOG.md` untouched). `withReleaseSigning` + `withApkSize` produce `versionCode` `101001` (`armeabi-v7a` APK), `101002` (`arm64-v8a` APK), and `101003` (Google Play AAB).
 - **Submission guide**: Added `docs/PLAY_SUBMISSION.md` with copy-paste `es-419` and `en-US` store listings (verified 12 classes: 9 diseases/pests plus healthy per crop), graphics requirements, AI media warning for the launch video, step-by-step App content and Data safety ("No" collected/shared) justifications, expected permissions table marked `TO VERIFY`, Play App Signing trade-offs (leaving key choice open), closed testing requirements (12 testers / 14 days) with invitation and release notes copy, and a final pre-submission checklist.
 - **Not done**: Physical phone validation, actual AAB permission inspection (`aapt2 dump permissions`), feature graphic creation, public privacy policy hosting, signing key decision, and Play Console upload.
-
-### Google Play Graphics (`#243`) (2026-12-31)
-
-- Added `docs/assets/play/`: the 512 px icon, 1024x500 feature graphics (Spanish and English, built from the app icon and bundled fonts, no generated imagery) and seven 1080x2160 screenshots from the offline build. The emulator ran at 1080x2160 because Google Play rejects screenshots taller than twice their width.
-- The photos come from the test split of two CC BY 4.0 datasets; `docs/PLAY_SUBMISSION.md` has the credit line for the store description.
-- **Not done**: the camera screenshot, which needs a real phone, and English screenshots.
