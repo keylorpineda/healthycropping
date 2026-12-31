@@ -82,7 +82,7 @@
     "calibratedConfidence": "Confianza calibrada"
   },
   "home": {
-    "selectCrop": "¿Qué cultivo vas a revisar?",
+    "selectCrop": "¿Qué cultivo va a revisar?",
     "scanAction": "Escanear cultivo",
     "scanHint": "Tome una foto clara y enfocada de la hoja",
     "recentScans": "Recientes",

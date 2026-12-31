@@ -95,7 +95,7 @@ describe('IndexScreen (App Entrypoint / Router Dispatcher)', () => {
     expect(screen.getByTestId('home-screen')).toBeTruthy();
     expect(screen.getByTestId('home-title')).toHaveTextContent('HealthyCropping');
     expect(screen.getByTestId('home-crop-selector-title')).toHaveTextContent(
-      '¿Qué cultivo vas a revisar?',
+      '¿Qué cultivo va a revisar?',
     );
     expect(screen.getByTestId('home-scan-cta-btn')).toHaveTextContent(/Escanear hoja de café/);
     expect(screen.getByTestId('home-scan-cta-btn').props.accessibilityLabel).toBe(

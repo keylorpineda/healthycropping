@@ -1,19 +1,9 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  AppBar,
-  Button,
-  CROP_IMAGE_SOURCES,
-  Card,
-  Chip,
-  EmptyState,
-  Icon,
-  Sheet,
-} from '@/components/ui';
+import { AppBar, Button, CropGlyph, Card, Chip, EmptyState, Icon, Sheet } from '@/components/ui';
 import { FEATURES } from '@/constants/features';
 import {
   farmsRepository,
@@ -276,12 +266,7 @@ export function FarmsScreen({
                     },
                   ]}
                 >
-                  <Image
-                    source={CROP_IMAGE_SOURCES[p.crop]}
-                    style={styles.plotThumb}
-                    contentFit="cover"
-                    accessible={false}
-                  />
+                  <CropGlyph crop={p.crop} size={28} />
                 </View>
 
                 <View style={styles.plotTextCol}>
@@ -770,12 +755,10 @@ const styles = StyleSheet.create({
   plotThumbWrap: {
     width: PLOT_THUMB_SIZE,
     height: PLOT_THUMB_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
     overflow: 'hidden',
     flexShrink: 0,
-  },
-  plotThumb: {
-    width: '100%',
-    height: '100%',
   },
   plotTextCol: {
     flex: 1,

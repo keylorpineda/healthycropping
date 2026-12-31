@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The offline plan asks for the plot location before drawing a boundary; without it the plan opened at country scale and the area was meaningless (`#241`).
 - The "New farm" and "Add plot" sheets move above the keyboard and scroll when they do not fit; on Android 16 the keyboard covered every field (`#246`).
 - Spanish camera, tips and result texts use "usted" like the rest of the app, and the flash label no longer says "On/Off" (`#246`).
+- The crop symbol of each plot is visible in the light theme; it was white on white (`#246`).
 
 ### Changed
 
