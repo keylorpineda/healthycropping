@@ -30,6 +30,18 @@ Public benchmark datasets (RoCoLe, BRACOL, CocoaMoniliaDataSet, UNAB, NM-AIST, B
 4. **Recorded Variables per Sample**:
    - Sample ID, Crop, Region/Canton in Costa Rica, Reference Condition, Lighting (`shade`, `direct_sun`, `overcast`, `wet`), Capture Source (`camera` vs. `gallery`), Predicted Class, Severity, Confidence (`%`), Status Badge (`healthy` / `watch` / `act_now` / `low_confidence`), Inference Latency (`ms`), and Notes.
 
+### 2.1 Phone Benchmark, Not Field Validation (2026-12-31, `#75`, `#250`)
+
+Measured with dataset photos picked from the gallery, not with plants in the field. HONOR WDY-LX3, Android 14, 6 GB RAM, arm64, airplane mode, 1.1.0 test build.
+
+| Measure | Result | Target | Met |
+|---|---|---|---|
+| Model inference (two scans) | 177 ms and 277 ms | < 300 ms | Yes |
+| Photo to result, total | about 2.1 to 2.35 s | none set | n/a |
+| Cold start | 0.8 to 1.3 s | none set | n/a |
+| App memory (PSS) | 292 MB | < 250 MB | **No** |
+| arm64 APK size | 78.4 MB | < 80 MB | Yes |
+
 ---
 
 ## 3. Field Validation Results Table *(Populated in Phase 8)*
