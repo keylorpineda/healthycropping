@@ -12,18 +12,19 @@ The four Markdown files in this folder are the single source of truth for both r
 
 Both languages must keep the exact same sections and block counts, and only a strict Markdown subset is allowed: `# title`, `## section`, plain paragraphs, and `- ` bullets (no tables, formatted links, bold/italic, code fences, or HTML; write URLs as plain text).
 
-## Placeholders to fill before release
+## Legal details
 
-Every missing legal detail uses the same `[[COMPLETAR: ...]]` marker in both Spanish and English so prebuild verification can catch unfinished drafts reliably. The app owner / legal holder (`@keylorpineda`) must replace all placeholders below before cutting a public release:
+The four files carry these details, filled on 2026-12-31 (`#259`). The controller is the owner of the Google Play developer account, so the store and the texts name the same person.
 
-| Placeholder | Files | Owner |
+| Detail | Value | Files |
 | :--- | :--- | :--- |
-| `[[COMPLETAR: nombre legal del responsable]]` | `privacy-policy.*.md`, `terms-of-use.*.md` | App owner / legal holder |
-| `[[COMPLETAR: direccion o pais]]` | `privacy-policy.*.md` | App owner / legal holder |
-| `[[COMPLETAR: correo de privacidad]]` | `privacy-policy.*.md` | App owner / legal holder |
-| `[[COMPLETAR: fecha de vigencia]]` | `privacy-policy.*.md`, `terms-of-use.*.md` | App owner / legal holder |
-| `[[COMPLETAR: ley aplicable]]` | `terms-of-use.*.md` | App owner / legal holder (with legal counsel) |
-| `[[COMPLETAR: correo de contacto]]` | `terms-of-use.*.md` | App owner / legal holder |
+| Controller and provider | Jefferson Abarca Pérez | `privacy-policy.*.md`, `terms-of-use.*.md` |
+| Country | Costa Rica | `privacy-policy.*.md` |
+| Privacy and support contact | `jabarca840@gmail.com` | `privacy-policy.*.md`, `terms-of-use.*.md` |
+| Effective date | 2027-01-01 | `privacy-policy.*.md`, `terms-of-use.*.md` |
+| Governing law and courts | Costa Rica | `terms-of-use.*.md` |
+
+If one of them changes, update both languages and move the effective date. Mark any detail that is still unknown as `[[COMPLETAR: ...]]` in both languages: the release build and the public page refuse to go out while a marker is left.
 
 ## Regenerating the in-app bundle
 

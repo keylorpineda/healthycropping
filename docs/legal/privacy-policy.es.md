@@ -8,11 +8,11 @@ Esta versión de HealthyCropping funciona sin conexión. No pide permiso de inte
 
 Esta política aplica a la aplicación HealthyCropping, con identificador de paquete com.keylorpineda.healthycropping. Su distribución está prevista por Google Play y por archivo APK en GitHub.
 
-Responsable: [[COMPLETAR: nombre legal del responsable]], [[COMPLETAR: direccion o pais]].
+Responsable: Jefferson Abarca Pérez, Costa Rica.
 
-Contacto de privacidad: [[COMPLETAR: correo de privacidad]].
+Contacto de privacidad: jabarca840@gmail.com.
 
-Vigente desde: [[COMPLETAR: fecha de vigencia]].
+Vigente desde: 1 de enero de 2027.
 
 ## Datos que se guardan solo en el teléfono
 
@@ -70,7 +70,7 @@ Esta aplicación está dirigida a personas adultas que trabajan en agricultura y
 
 Como los datos no salen de su teléfono, usted puede verlos, corregirlos y borrarlos directamente desde la aplicación.
 
-En Costa Rica aplica la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales y la supervisión de la PRODHAB. Para consultas sobre privacidad, escriba a [[COMPLETAR: correo de privacidad]].
+En Costa Rica aplica la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales y la supervisión de la PRODHAB. Para consultas sobre privacidad, escriba a jabarca840@gmail.com.
 
 ## Cambios en esta política
 

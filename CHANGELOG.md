@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The privacy policy and terms name the controller, contact address, effective date and governing law, in the app and in the store guide (`#259`).
 - Jefferson Abarca and Keylor Pineda are both credited as authors in the app, license, citation, package metadata and docs (`#251`).
 - App version bumped to `1.1.0` (`app/app.json`, `app/package.json`, root `package.json`, `app/src/version.ts`, yielding `versionCode` `101001`/`101002` for per-ABI APKs and `101003` for the Play AAB) and Onboarding slide 3 checkbox copy updated to accept the agronomic notice and terms of use (`#236`, `#238`).
 - Offline-visible copy in Settings and Plot Map updated so no visible string promises online features when all switches are off, adding a local-only storage notice (`settings.storageLocalOnly`) when `accounts` is off (`#235`).

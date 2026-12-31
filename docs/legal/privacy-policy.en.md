@@ -8,11 +8,11 @@ This version of HealthyCropping works offline. It does not request the internet 
 
 This policy applies to the HealthyCropping app, package com.keylorpineda.healthycropping. Distribution is planned through Google Play and as an APK file on GitHub.
 
-Controller: [[COMPLETAR: nombre legal del responsable]], [[COMPLETAR: direccion o pais]].
+Controller: Jefferson Abarca Pérez, Costa Rica.
 
-Privacy contact: [[COMPLETAR: correo de privacidad]].
+Privacy contact: jabarca840@gmail.com.
 
-Effective date: [[COMPLETAR: fecha de vigencia]].
+Effective date: January 1, 2027.
 
 ## Data stored only on your phone
 
@@ -70,7 +70,7 @@ This app is intended for adults who work in agriculture and is not directed at m
 
 Because your data does not leave your phone, you can view, edit, and delete it directly inside the app.
 
-In Costa Rica, Law 8968 on the Protection of Individuals Regarding the Processing of Personal Data and oversight by PRODHAB apply. For privacy inquiries, write to [[COMPLETAR: correo de privacidad]].
+In Costa Rica, Law 8968 on the Protection of Individuals Regarding the Processing of Personal Data and oversight by PRODHAB apply. For privacy inquiries, write to jabarca840@gmail.com.
 
 ## Changes to this policy
 

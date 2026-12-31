@@ -2,9 +2,9 @@
 
 ## Aceptación y proveedor
 
-Al usar HealthyCropping, usted acepta estos términos de uso. La aplicación es ofrecida por [[COMPLETAR: nombre legal del responsable]]. Es gratuita, sin compras ni anuncios.
+Al usar HealthyCropping, usted acepta estos términos de uso. La aplicación es ofrecida por Jefferson Abarca Pérez. Es gratuita, sin compras ni anuncios.
 
-Vigente desde: [[COMPLETAR: fecha de vigencia]].
+Vigente desde: 1 de enero de 2027.
 
 ## Qué hace la aplicación y aviso agronómico
 
@@ -38,6 +38,6 @@ Nuestra responsabilidad queda limitada en la medida que permita la ley, sin afec
 
 ## Ley aplicable y contacto
 
-Ley aplicable y tribunales: [[COMPLETAR: ley aplicable]].
+Ley aplicable y tribunales: los de la República de Costa Rica.
 
-Contacto: [[COMPLETAR: correo de contacto]].
+Contacto: jabarca840@gmail.com.

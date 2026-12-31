@@ -2,9 +2,9 @@
 
 ## Acceptance and provider
 
-By using HealthyCropping, you accept these terms of use. The app is offered by [[COMPLETAR: nombre legal del responsable]]. It is free, with no purchases and no ads.
+By using HealthyCropping, you accept these terms of use. The app is offered by Jefferson Abarca Pérez. It is free, with no purchases and no ads.
 
-Effective date: [[COMPLETAR: fecha de vigencia]].
+Effective date: January 1, 2027.
 
 ## What the app does and agronomic notice
 
@@ -38,6 +38,6 @@ Our liability is limited to the extent permitted by law, without affecting non-w
 
 ## Governing law and contact
 
-Governing law and courts: [[COMPLETAR: ley aplicable]].
+Governing law and courts: those of the Republic of Costa Rica.
 
-Contact: [[COMPLETAR: correo de contacto]].
+Contact: jabarca840@gmail.com.
