@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Android 8 is now the minimum version. The app opened on Android 7 but closed when starting a scan, because the TensorFlow Lite library does not run there (`#256`).
 - The splash waits for the temporary photo cleanup, so a slow launch can no longer delete a photo taken right after it (`#241`).
 - The offline plan asks for the plot location before drawing a boundary; without it the plan opened at country scale and the area was meaningless (`#241`).
 - The "New farm" and "Add plot" sheets move above the keyboard and scroll when they do not fit; on Android 16 the keyboard covered every field (`#246`).
