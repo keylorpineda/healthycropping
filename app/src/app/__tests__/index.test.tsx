@@ -57,6 +57,15 @@ describe('IndexScreen (App Entrypoint / Router Dispatcher)', () => {
     expect(screen.getByTestId('slide-1-title')).toHaveTextContent('Diagnóstico fuera de línea');
   });
 
+  it('opens the legal texts from the first-run onboarding (#236)', () => {
+    renderWithTheme(<IndexScreen />);
+    fireEvent.press(screen.getByTestId('onboarding-skip-btn'));
+    fireEvent.press(screen.getByTestId('onboarding-terms-link'));
+    fireEvent.press(screen.getByTestId('onboarding-privacy-link'));
+
+    expect(mockPush.mock.calls).toEqual([['/terms'], ['/privacy']]);
+  });
+
   it('shows a new scan on Home after the route regains focus (#178)', () => {
     mockSQLite.__mockDb.reset();
     initDatabase(mockSQLite.__mockDb);

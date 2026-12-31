@@ -45,6 +45,23 @@ export async function deleteAllScanPhotos(): Promise<void> {
   await FileSystem.deleteAsync(directory, { idempotent: true });
 }
 
+/** Cache folders where Expo leaves copies of captured, picked, cropped and resized photos. */
+const TEMP_PHOTO_DIRECTORIES = ['Camera/', 'ImagePicker/', 'ImageManipulator/'];
+
+/**
+ * Deletes the temporary photo copies left in the cache by earlier sessions (#235).
+ * Call it only at launch: a scan in progress still needs its own copy.
+ */
+export async function deleteTemporaryPhotos(): Promise<void> {
+  const { cacheDirectory } = FileSystem;
+  if (!cacheDirectory) {
+    return;
+  }
+  for (const name of TEMP_PHOTO_DIRECTORIES) {
+    await FileSystem.deleteAsync(`${cacheDirectory}${name}`, { idempotent: true });
+  }
+}
+
 /**
  * Deletes the stored scan photos that no scan row references, so a failed
  * `deleteAllScanPhotos` can be repeated later without touching photos of newer scans.

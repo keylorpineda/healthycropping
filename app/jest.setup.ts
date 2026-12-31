@@ -381,6 +381,16 @@ class MockSQLiteDatabase {
         );
         return { changes: before - this.tables[table].length, lastInsertRowId: 0 };
       }
+      const notInMatch = wherePart
+        .trim()
+        .match(/^(\w+)\s+NOT\s+IN\s*\(\s*SELECT\s+(\w+)\s+FROM\s+(\w+)\s*\)$/i);
+      if (notInMatch) {
+        const [, targetCol, sourceCol, sourceTable] = notInMatch;
+        const allowed = new Set((this.tables[sourceTable!] || []).map((r) => r[sourceCol!]));
+        const before = (this.tables[table] || []).length;
+        this.tables[table] = (this.tables[table] || []).filter((r) => allowed.has(r[targetCol!]));
+        return { changes: before - this.tables[table].length, lastInsertRowId: 0 };
+      }
       if (wherePart.includes('id = ?')) {
         const targetId = flatParams[0];
         const before = (this.tables[table] || []).length;

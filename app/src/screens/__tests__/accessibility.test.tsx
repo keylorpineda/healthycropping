@@ -15,6 +15,7 @@ import {
   FarmsScreen,
   HistoryScreen,
   HomeScreen,
+  LegalScreen,
   LicensesScreen,
   OnboardingScreen,
   PhotoRejectedScreen,
@@ -201,7 +202,9 @@ describe('Accessibility Suite', () => {
   });
 
   it('audits OnboardingScreen and verifies 52dp primary buttons, progressbar dots, and slide 3 checkbox', () => {
-    renderWithTheme(<OnboardingScreen onComplete={jest.fn()} />);
+    renderWithTheme(
+      <OnboardingScreen onComplete={jest.fn()} onOpenTerms={jest.fn()} onOpenPrivacy={jest.fn()} />,
+    );
 
     const dots = screen.getByTestId('onboarding-dots');
     expect(dots.props.accessibilityRole).toBe('progressbar');
@@ -360,6 +363,8 @@ describe('Accessibility Suite', () => {
         onReplayOnboarding={jest.fn()}
         onSignIn={jest.fn()}
         onManageAccount={jest.fn()}
+        onOpenPrivacy={jest.fn()}
+        onOpenTerms={jest.fn()}
         onOpenLicenses={jest.fn()}
       />,
     );
@@ -382,6 +387,18 @@ describe('Accessibility Suite', () => {
     const { unmount: unmountLicenses } = renderWithTheme(<LicensesScreen onBack={jest.fn()} />);
     auditInteractive(screen.UNSAFE_root);
     unmountLicenses();
+
+    const { unmount: unmountPrivacy } = renderWithTheme(
+      <LegalScreen document="privacy" onBack={jest.fn()} />,
+    );
+    auditInteractive(screen.UNSAFE_root);
+    unmountPrivacy();
+
+    const { unmount: unmountTerms } = renderWithTheme(
+      <LegalScreen document="terms" onBack={jest.fn()} />,
+    );
+    auditInteractive(screen.UNSAFE_root);
+    unmountTerms();
 
     const { unmount: unmountSignIn } = renderWithTheme(
       <SignInScreen onSuccess={jest.fn()} onSkip={jest.fn()} onSwitchMode={jest.fn()} />,

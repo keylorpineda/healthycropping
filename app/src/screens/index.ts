@@ -13,4 +13,5 @@ export * from './AccountScreen';
 export * from './DeleteAccountScreen';
 export * from './PlotMapScreen';
 export * from './LicensesScreen';
+export * from './LegalScreen';
 export * from './MainTabBar';

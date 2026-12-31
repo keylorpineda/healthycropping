@@ -18,6 +18,7 @@ import {
   useNavigationDiagnostics,
 } from '@/diagnostics';
 import { retryPendingPhotoCleanup } from '@/services/accountDeletion';
+import { clearTemporaryPhotos, purgeDeletedRecords } from '@/services/localCleanup';
 import { startSyncTriggers } from '@/services/syncTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
@@ -79,8 +80,14 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
     if (!FEATURES.accounts) return;
     return startSyncTriggers();
   }, []);
-  // Finish deleting the photos of an erased account when the first attempt failed (#222).
-  useEffect(() => void retryPendingPhotoCleanup(), []);
+  // Remove camera and gallery copies left by earlier sessions, before any new scan (#235).
+  useEffect(() => {
+    void clearTemporaryPhotos();
+  }, []);
+  // Finish deleting photos of an erased account (#222), then purge offline tombstones (#235).
+  useEffect(() => {
+    void retryPendingPhotoCleanup().then(() => purgeDeletedRecords());
+  }, []);
 
   return (
     <View style={styles.root}>
@@ -107,6 +114,8 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
           <Stack.Screen name="delete-account" options={{ title: 'Delete Account' }} />
         </Stack.Protected>
         <Stack.Screen name="licenses" options={{ title: 'Licenses' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy Policy' }} />
+        <Stack.Screen name="terms" options={{ title: 'Terms of Use' }} />
       </Stack>
       {splashVisible ? (
         <KineticSplash ready={fontsReady && preferencesHydrated} onFinish={handleSplashFinish} />

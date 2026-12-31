@@ -11,6 +11,8 @@ export default function SettingsRoute(): React.JSX.Element {
       onReplayOnboarding={() => router.push('/onboarding')}
       onSignIn={() => router.push('/sign-in')}
       onManageAccount={() => router.push('/account')}
+      onOpenPrivacy={() => router.push('/privacy')}
+      onOpenTerms={() => router.push('/terms')}
       onOpenLicenses={() => router.push('/licenses')}
       onSelectTab={(tab) => {
         if (tab !== 'settings') {

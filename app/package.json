@@ -1,6 +1,6 @@
 {
   "name": "@healthycropping/app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "HealthyCropping offline-first Android app (com.keylorpineda.healthycropping).",
   "author": "Keylor Pineda <keylorpineda729@gmail.com> (https://github.com/keylorpineda)",
@@ -13,7 +13,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,json}\"",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "test": "jest",
-    "generate:licenses": "node scripts/generate-licenses.mjs"
+    "generate:licenses": "node scripts/generate-licenses.mjs",
+    "generate:legal": "node scripts/generate-legal.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",

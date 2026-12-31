@@ -1,0 +1,562 @@
+{
+  "privacy": {
+    "es": {
+      "title": "Política de privacidad",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Resumen"
+        },
+        {
+          "type": "paragraph",
+          "text": "Esta versión de HealthyCropping funciona sin conexión. No pide permiso de internet, no tiene cuentas, anuncios ni analítica, y no envía fotos, ubicación ni diagnósticos a nadie. No recopilamos ni compartimos datos personales."
+        },
+        {
+          "type": "heading",
+          "text": "Responsable y alcance"
+        },
+        {
+          "type": "paragraph",
+          "text": "Esta política aplica a la aplicación HealthyCropping, con identificador de paquete com.keylorpineda.healthycropping. Su distribución está prevista por Google Play y por archivo APK en GitHub."
+        },
+        {
+          "type": "paragraph",
+          "text": "Responsable: [[COMPLETAR: nombre legal del responsable]], [[COMPLETAR: direccion o pais]]."
+        },
+        {
+          "type": "paragraph",
+          "text": "Contacto de privacidad: [[COMPLETAR: correo de privacidad]]."
+        },
+        {
+          "type": "paragraph",
+          "text": "Vigente desde: [[COMPLETAR: fecha de vigencia]]."
+        },
+        {
+          "type": "heading",
+          "text": "Datos que se guardan solo en el teléfono"
+        },
+        {
+          "type": "paragraph",
+          "text": "La aplicación guarda sus datos únicamente en su teléfono:"
+        },
+        {
+          "type": "bullet",
+          "text": "Fincas: nombre, región y altitud."
+        },
+        {
+          "type": "bullet",
+          "text": "Lotes: nombre, cultivo, área y, si usted los agrega, un punto o el límite en coordenadas."
+        },
+        {
+          "type": "bullet",
+          "text": "Diagnósticos: copia de la foto, cultivo, resultado, confianza, fecha, versión del modelo y, solo si usted activa la opción, el punto donde se tomó."
+        },
+        {
+          "type": "bullet",
+          "text": "Preferencias: idioma, tema e introducción vista."
+        },
+        {
+          "type": "bullet",
+          "text": "Registro técnico: datos técnicos de funcionamiento descritos en la sección siguiente."
+        },
+        {
+          "type": "paragraph",
+          "text": "La copia de la foto puede conservar datos del archivo original, como la fecha o el modelo de cámara. Si una foto es rechazada por el filtro, no se guarda en el historial. Las copias temporales que se crean al tomar, elegir o analizar una foto se borran la próxima vez que abra la aplicación."
+        },
+        {
+          "type": "heading",
+          "text": "Registro técnico"
+        },
+        {
+          "type": "paragraph",
+          "text": "El registro técnico está activo por defecto y se guarda solo en el teléfono, con un máximo de 5 archivos de 2 MB. Registra el modelo del teléfono, la versión de Android, el idioma, el espacio libre, el tipo de conexión, las pantallas usadas, los tiempos y los errores."
+        },
+        {
+          "type": "paragraph",
+          "text": "Este registro no guarda fotos, nombres ni coordenadas. Usted puede desactivarlo, borrarlo o exportarlo en Ajustes tocando cinco veces el número de versión. Solo sale del teléfono si usted lo exporta y elige con quién compartirlo."
+        },
+        {
+          "type": "heading",
+          "text": "Permisos"
+        },
+        {
+          "type": "bullet",
+          "text": "Cámara: se usa para tomar fotos de los cultivos."
+        },
+        {
+          "type": "bullet",
+          "text": "Ubicación aproximada y precisa: es opcional, solo se usa mientras la aplicación está abierta y viene apagada por defecto."
+        },
+        {
+          "type": "bullet",
+          "text": "Galería: las fotos se eligen con el selector del sistema; la aplicación no lee el resto de su galería."
+        },
+        {
+          "type": "bullet",
+          "text": "Estado de la red y del wifi: se usa solo para saber si hay conexión; la aplicación no envía ningún dato."
+        },
+        {
+          "type": "bullet",
+          "text": "Vibración: se usa para dar respuesta táctil en los botones."
+        },
+        {
+          "type": "heading",
+          "text": "Terceros"
+        },
+        {
+          "type": "bullet",
+          "text": "Si instala la aplicación desde Google Play, Google puede recibir datos de instalación y de fallos según los ajustes de su teléfono y su propia política en https://policies.google.com/privacy."
+        },
+        {
+          "type": "bullet",
+          "text": "Al tocar un enlace se abre el navegador u otra aplicación, que se rige por sus propias reglas."
+        },
+        {
+          "type": "bullet",
+          "text": "En algunos teléfonos, Android obtiene la ubicación mediante servicios de Google cuando usted activa la opción de ubicación."
+        },
+        {
+          "type": "heading",
+          "text": "Copias de seguridad y pérdida del teléfono"
+        },
+        {
+          "type": "paragraph",
+          "text": "La aplicación desactiva la copia automática de Android en la nube. Sin embargo, las herramientas de traspaso de algunos fabricantes pueden copiar datos al cambiar de teléfono."
+        },
+        {
+          "type": "paragraph",
+          "text": "Si usted pierde el teléfono o desinstala la aplicación, los datos se pierden y no podemos recuperarlos."
+        },
+        {
+          "type": "heading",
+          "text": "Conservación y borrado"
+        },
+        {
+          "type": "paragraph",
+          "text": "Los datos permanecen en su teléfono hasta que usted los borre. Al eliminar un diagnóstico, la fila y su foto se borran por completo la próxima vez que abra la aplicación; antes de ese momento usted puede deshacer la eliminación."
+        },
+        {
+          "type": "paragraph",
+          "text": "Para borrar todos los datos, abra Ajustes de Android > Apps > HealthyCropping > Almacenamiento > Borrar datos, o desinstale la aplicación."
+        },
+        {
+          "type": "heading",
+          "text": "Seguridad"
+        },
+        {
+          "type": "paragraph",
+          "text": "Los datos quedan en el espacio privado de la aplicación, protegido por Android. La aplicación no los cifra aparte. Le recomendamos usar un bloqueo de pantalla en su teléfono."
+        },
+        {
+          "type": "heading",
+          "text": "Menores de edad"
+        },
+        {
+          "type": "paragraph",
+          "text": "Esta aplicación está dirigida a personas adultas que trabajan en agricultura y no está dirigida a menores de edad."
+        },
+        {
+          "type": "heading",
+          "text": "Derechos y consultas"
+        },
+        {
+          "type": "paragraph",
+          "text": "Como los datos no salen de su teléfono, usted puede verlos, corregirlos y borrarlos directamente desde la aplicación."
+        },
+        {
+          "type": "paragraph",
+          "text": "En Costa Rica aplica la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales y la supervisión de la PRODHAB. Para consultas sobre privacidad, escriba a [[COMPLETAR: correo de privacidad]]."
+        },
+        {
+          "type": "heading",
+          "text": "Cambios en esta política"
+        },
+        {
+          "type": "paragraph",
+          "text": "Si una versión futura agrega funciones en línea, esta política se actualizará antes de publicarlas y, cuando haga falta, se le pedirá permiso."
+        },
+        {
+          "type": "heading",
+          "text": "Comunicaciones directas"
+        },
+        {
+          "type": "paragraph",
+          "text": "Aparte del uso de la aplicación, si usted escribe por correo electrónico o abre un issue en GitHub, usaremos esos datos únicamente para responder su consulta."
+        }
+      ]
+    },
+    "en": {
+      "title": "Privacy Policy",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Summary"
+        },
+        {
+          "type": "paragraph",
+          "text": "This version of HealthyCropping works offline. It does not request the internet permission, has no accounts, ads, or analytics, and does not send photos, location, or diagnoses to anyone. We do not collect or share personal data."
+        },
+        {
+          "type": "heading",
+          "text": "Controller and scope"
+        },
+        {
+          "type": "paragraph",
+          "text": "This policy applies to the HealthyCropping app, package com.keylorpineda.healthycropping. Distribution is planned through Google Play and as an APK file on GitHub."
+        },
+        {
+          "type": "paragraph",
+          "text": "Controller: [[COMPLETAR: nombre legal del responsable]], [[COMPLETAR: direccion o pais]]."
+        },
+        {
+          "type": "paragraph",
+          "text": "Privacy contact: [[COMPLETAR: correo de privacidad]]."
+        },
+        {
+          "type": "paragraph",
+          "text": "Effective date: [[COMPLETAR: fecha de vigencia]]."
+        },
+        {
+          "type": "heading",
+          "text": "Data stored only on your phone"
+        },
+        {
+          "type": "paragraph",
+          "text": "The app stores your data strictly on your phone:"
+        },
+        {
+          "type": "bullet",
+          "text": "Farms: name, region, and altitude."
+        },
+        {
+          "type": "bullet",
+          "text": "Plots: name, crop, area, and, if you add them, a point or boundary in coordinates."
+        },
+        {
+          "type": "bullet",
+          "text": "Diagnoses: a copy of the photo, crop, result, confidence, date, model version, and, only if you turn on the option, the point where it was taken."
+        },
+        {
+          "type": "bullet",
+          "text": "Preferences: language, theme, and whether the introduction was viewed."
+        },
+        {
+          "type": "bullet",
+          "text": "Technical log: operational details described in the next section."
+        },
+        {
+          "type": "paragraph",
+          "text": "The copy of the photo may retain data from the original file, such as the date or camera model. If a photo is rejected by the filter, it is not saved in history. Temporary copies created when you take, choose, or analyze a photo are deleted the next time you open the app."
+        },
+        {
+          "type": "heading",
+          "text": "Technical log"
+        },
+        {
+          "type": "paragraph",
+          "text": "The technical log is on by default and stays only on your phone, up to 5 files of 2 MB. It records your phone model, Android version, language, free storage space, connection type, screens used, timings, and errors."
+        },
+        {
+          "type": "paragraph",
+          "text": "This log does not store photos, names, or coordinates. You can turn it off, delete it, or export it in Settings by tapping the version number five times. It only leaves your phone if you export it and choose who to share it with."
+        },
+        {
+          "type": "heading",
+          "text": "Permissions"
+        },
+        {
+          "type": "bullet",
+          "text": "Camera: used to take crop photos."
+        },
+        {
+          "type": "bullet",
+          "text": "Approximate and precise location: optional, used only while the app is open, and turned off by default."
+        },
+        {
+          "type": "bullet",
+          "text": "Gallery: photos are chosen with the system picker; the app does not read the rest of your gallery."
+        },
+        {
+          "type": "bullet",
+          "text": "Network and Wi-Fi state: used only to check whether a connection is available; the app sends no data."
+        },
+        {
+          "type": "bullet",
+          "text": "Vibration: used for touch feedback on buttons."
+        },
+        {
+          "type": "heading",
+          "text": "Third parties"
+        },
+        {
+          "type": "bullet",
+          "text": "If you install the app from Google Play, Google may receive installation and crash data according to your phone settings and its own policy at https://policies.google.com/privacy."
+        },
+        {
+          "type": "bullet",
+          "text": "Tapping a link opens the browser or another app under its own rules."
+        },
+        {
+          "type": "bullet",
+          "text": "On some phones, Android obtains location through Google services when you turn on the location option."
+        },
+        {
+          "type": "heading",
+          "text": "Backups and device loss"
+        },
+        {
+          "type": "paragraph",
+          "text": "The app disables automatic Android cloud backup. However, transfer tools from some phone manufacturers may copy data when you switch phones."
+        },
+        {
+          "type": "paragraph",
+          "text": "If you lose your phone or uninstall the app, your data is lost and we cannot recover it."
+        },
+        {
+          "type": "heading",
+          "text": "Retention and deletion"
+        },
+        {
+          "type": "paragraph",
+          "text": "Your data remains on your phone until you delete it. When you delete a diagnosis, the record and its photo are permanently erased the next time you open the app; before that, you can undo the deletion."
+        },
+        {
+          "type": "paragraph",
+          "text": "To erase all data, open Android Settings > Apps > HealthyCropping > Storage > Clear data, or uninstall the app."
+        },
+        {
+          "type": "heading",
+          "text": "Security"
+        },
+        {
+          "type": "paragraph",
+          "text": "Data stays in the app's private storage space protected by Android. The app does not encrypt it separately. We recommend using a screen lock on your phone."
+        },
+        {
+          "type": "heading",
+          "text": "Minors"
+        },
+        {
+          "type": "paragraph",
+          "text": "This app is intended for adults who work in agriculture and is not directed at minors."
+        },
+        {
+          "type": "heading",
+          "text": "Rights and inquiries"
+        },
+        {
+          "type": "paragraph",
+          "text": "Because your data does not leave your phone, you can view, edit, and delete it directly inside the app."
+        },
+        {
+          "type": "paragraph",
+          "text": "In Costa Rica, Law 8968 on the Protection of Individuals Regarding the Processing of Personal Data and oversight by PRODHAB apply. For privacy inquiries, write to [[COMPLETAR: correo de privacidad]]."
+        },
+        {
+          "type": "heading",
+          "text": "Changes to this policy"
+        },
+        {
+          "type": "paragraph",
+          "text": "If a future version adds online features, this policy will be updated beforehand and, when required, your permission will be requested."
+        },
+        {
+          "type": "heading",
+          "text": "Direct communications"
+        },
+        {
+          "type": "paragraph",
+          "text": "Separately from using the app, if you contact us by email or open an issue on GitHub, we use that information solely to reply to you."
+        }
+      ]
+    }
+  },
+  "terms": {
+    "es": {
+      "title": "Términos de uso",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Aceptación y proveedor"
+        },
+        {
+          "type": "paragraph",
+          "text": "Al usar HealthyCropping, usted acepta estos términos de uso. La aplicación es ofrecida por [[COMPLETAR: nombre legal del responsable]]. Es gratuita, sin compras ni anuncios."
+        },
+        {
+          "type": "paragraph",
+          "text": "Vigente desde: [[COMPLETAR: fecha de vigencia]]."
+        },
+        {
+          "type": "heading",
+          "text": "Qué hace la aplicación y aviso agronómico"
+        },
+        {
+          "type": "paragraph",
+          "text": "HealthyCropping estima posibles enfermedades en café, cacao y banano a partir de una foto, directamente en su teléfono."
+        },
+        {
+          "type": "paragraph",
+          "text": "Es una herramienta de apoyo y se equivoca. Puede dar un resultado incorrecto, no reconocer una enfermedad o aceptar una foto de otro cultivo. Todavía no ha sido probada en campo en Costa Rica."
+        },
+        {
+          "type": "paragraph",
+          "text": "Esta aplicación no sustituye a un agrónomo ni a un laboratorio. Consulte a un profesional antes de aplicar agroquímicos, arrancar plantas o tomar decisiones de gasto. Siga siempre la etiqueta del producto y la ley vigente."
+        },
+        {
+          "type": "heading",
+          "text": "Versión beta"
+        },
+        {
+          "type": "paragraph",
+          "text": "Esta aplicación es una beta. Puede fallar, cambiar o dejar de ofrecerse en cualquier momento."
+        },
+        {
+          "type": "heading",
+          "text": "Responsabilidades de la persona usuaria"
+        },
+        {
+          "type": "bullet",
+          "text": "Usted responde por el uso que haga de la aplicación y de sus resultados."
+        },
+        {
+          "type": "bullet",
+          "text": "Usted responde por tener derecho a tomar y usar las fotos que capture o seleccione."
+        },
+        {
+          "type": "bullet",
+          "text": "Usted responde por guardar aparte la información que no quiera perder."
+        },
+        {
+          "type": "heading",
+          "text": "Licencias y código abierto"
+        },
+        {
+          "type": "paragraph",
+          "text": "El código fuente de HealthyCropping está bajo licencia MIT en https://github.com/keylorpineda/healthycropping."
+        },
+        {
+          "type": "paragraph",
+          "text": "Las fotografías, tipografías, modelos y bibliotecas de terceros tienen sus propias licencias, visibles en Ajustes > Licencias y atribuciones. Estos términos no limitan los derechos que otorga la licencia MIT."
+        },
+        {
+          "type": "heading",
+          "text": "Ausencia de garantía y límite de responsabilidad"
+        },
+        {
+          "type": "paragraph",
+          "text": "La aplicación se ofrece sin garantía, en la medida que permita la ley."
+        },
+        {
+          "type": "paragraph",
+          "text": "Nuestra responsabilidad queda limitada en la medida que permita la ley, sin afectar los derechos irrenunciables que correspondan a las personas consumidoras."
+        },
+        {
+          "type": "heading",
+          "text": "Ley aplicable y contacto"
+        },
+        {
+          "type": "paragraph",
+          "text": "Ley aplicable y tribunales: [[COMPLETAR: ley aplicable]]."
+        },
+        {
+          "type": "paragraph",
+          "text": "Contacto: [[COMPLETAR: correo de contacto]]."
+        }
+      ]
+    },
+    "en": {
+      "title": "Terms of Use",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Acceptance and provider"
+        },
+        {
+          "type": "paragraph",
+          "text": "By using HealthyCropping, you accept these terms of use. The app is offered by [[COMPLETAR: nombre legal del responsable]]. It is free, with no purchases and no ads."
+        },
+        {
+          "type": "paragraph",
+          "text": "Effective date: [[COMPLETAR: fecha de vigencia]]."
+        },
+        {
+          "type": "heading",
+          "text": "What the app does and agronomic notice"
+        },
+        {
+          "type": "paragraph",
+          "text": "HealthyCropping estimates possible diseases in coffee, cacao, and banana from a photo, directly on your phone."
+        },
+        {
+          "type": "paragraph",
+          "text": "It is a support aid and makes mistakes. It can give an incorrect result, fail to recognize a disease, or accept a photo of another crop. It has not yet been field-tested in Costa Rica."
+        },
+        {
+          "type": "paragraph",
+          "text": "This app does not replace an agronomist or a laboratory. Consult a specialist before applying agrochemicals, removing plants, or making spending decisions. Always follow the product label and applicable law."
+        },
+        {
+          "type": "heading",
+          "text": "Beta status"
+        },
+        {
+          "type": "paragraph",
+          "text": "This app is a beta version. It may fail, change, or stop being offered at any time."
+        },
+        {
+          "type": "heading",
+          "text": "User responsibilities"
+        },
+        {
+          "type": "bullet",
+          "text": "You are responsible for how you use the app and its results."
+        },
+        {
+          "type": "bullet",
+          "text": "You are responsible for having the right to take and use the photos you capture or select."
+        },
+        {
+          "type": "bullet",
+          "text": "You are responsible for keeping a separate backup of any information you do not want to lose."
+        },
+        {
+          "type": "heading",
+          "text": "Licenses and open source"
+        },
+        {
+          "type": "paragraph",
+          "text": "The HealthyCropping source code is licensed under the MIT License at https://github.com/keylorpineda/healthycropping."
+        },
+        {
+          "type": "paragraph",
+          "text": "Third-party photos, fonts, models, and libraries have their own licenses, visible in Settings > Licenses and attributions. These terms do not limit the rights granted by the MIT License."
+        },
+        {
+          "type": "heading",
+          "text": "No warranty and limitation of liability"
+        },
+        {
+          "type": "paragraph",
+          "text": "The app is provided without warranty, to the extent permitted by law."
+        },
+        {
+          "type": "paragraph",
+          "text": "Our liability is limited to the extent permitted by law, without affecting non-waivable consumer rights."
+        },
+        {
+          "type": "heading",
+          "text": "Governing law and contact"
+        },
+        {
+          "type": "paragraph",
+          "text": "Governing law and courts: [[COMPLETAR: ley aplicable]]."
+        },
+        {
+          "type": "paragraph",
+          "text": "Contact: [[COMPLETAR: correo de contacto]]."
+        }
+      ]
+    }
+  }
+}

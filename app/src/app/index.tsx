@@ -29,7 +29,12 @@ export default function IndexScreen(): React.JSX.Element {
   }
 
   if (!hasCompletedOnboarding) {
-    return <OnboardingScreen />;
+    return (
+      <OnboardingScreen
+        onOpenTerms={() => router.push('/terms')}
+        onOpenPrivacy={() => router.push('/privacy')}
+      />
+    );
   }
 
   return (
