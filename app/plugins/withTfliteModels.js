@@ -9,13 +9,18 @@
  *
  * Missing models only warn by default so contributors without weights can still build;
  * set `HEALTHYCROPPING_REQUIRE_MODELS=1` (release builds) to fail instead.
+ *
+ * It also raises the minimum Android version to 8.0 (API 26): `libtensorflowlite_jni.so` needs
+ * `strtod_l`, which Android 7 lacks, so the app crashed there when opening the camera (#256).
  */
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { withDangerousMod } = require('expo/config-plugins');
+const { withDangerousMod, withGradleProperties } = require('expo/config-plugins');
 
 const TFLITE_EXTENSION = '.tflite';
+const MIN_SDK_PROPERTY = 'android.minSdkVersion';
+const MIN_SDK_VERSION = '26';
 
 /** Converts a model filename into a valid Android raw resource name (`[a-z0-9_]`). */
 function toAndroidRawResourceName(modelFile) {
@@ -79,8 +84,20 @@ function syncModels({ registriesDir, modelsRoot, destDir, strict = false, log = 
   return { copied, missing };
 }
 
+/** Sets the Gradle property that Expo's root project plugin reads as `minSdkVersion`. */
+function setMinSdkVersion(properties) {
+  return [
+    ...properties.filter((item) => item.key !== MIN_SDK_PROPERTY),
+    { type: 'property', key: MIN_SDK_PROPERTY, value: MIN_SDK_VERSION },
+  ];
+}
+
 function withTfliteModels(config) {
-  return withDangerousMod(config, [
+  const withMinSdk = withGradleProperties(config, (modConfig) => {
+    modConfig.modResults = setMinSdkVersion(modConfig.modResults);
+    return modConfig;
+  });
+  return withDangerousMod(withMinSdk, [
     'android',
     async (modConfig) => {
       const appRoot = modConfig.modRequest.projectRoot;
@@ -104,4 +121,5 @@ function withTfliteModels(config) {
 
 module.exports = withTfliteModels;
 module.exports.toAndroidRawResourceName = toAndroidRawResourceName;
+module.exports.setMinSdkVersion = setMinSdkVersion;
 module.exports.syncModels = syncModels;
