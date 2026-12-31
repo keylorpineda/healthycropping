@@ -633,3 +633,9 @@ This log documents what was built, key architectural decisions, and technical pr
 - **Device profiles**: the screens were also walked on an Android 16 emulator with device profiles based on the Android personas of `pierridotite/mobile-agent-testers` (MIT): 200% text, Arabic, a 480x854 phone, a tablet in both orientations, a dark phone, and very long or wrong text. That tool itself was not run: it needs a public repository and a Claude token stored as a GitHub secret.
 - **Not done**: real plant photos with the camera, a GPS fix (no signal indoors; the scan is saved without a location), the 32-bit APK, and phones with Android below 14.
 - **Older Android**: a full diagnosis works on Android 8.0 and 10 emulators with 128 MB of heap per app. On Android 7.0 the app closed when starting a scan, so `#256` makes Android 8 the minimum. An emulator created by `avdmanager` gives apps only 16 MB of heap and fails to load the models; set `dalvik.vm.heapgrowthlimit` first.
+
+### Legal Details and Play Console Draft (`#259`) (2026-12-31)
+
+- **Legal texts**: the markers of the privacy policy and terms are filled, with the owner of the Play developer account as controller and Costa Rica as governing law. Releases and the `Legal Site` workflow are no longer blocked by them.
+- **Play Console**: the app exists as a draft with the Spanish listing, icon, feature graphic and seven screenshots. Its dashboard asks for a closed test with 12 testers for 14 days before production.
+- **Not done**: the privacy policy URL (needs GitHub Pages), the app content declarations, the signed bundle and the outdoor phone test.
