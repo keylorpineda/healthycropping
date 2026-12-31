@@ -13,6 +13,7 @@ import pytest
 from PIL import Image
 
 from healthycropping_ml.photo_gate import (
+    APP_JPEG_QUALITY,
     CLIP_MEAN,
     CLIP_STD,
     CROPS,
@@ -22,6 +23,7 @@ from healthycropping_ml.photo_gate import (
     REGISTRY_PATH,
     SOFTMAX_SCALE,
     THRESHOLDS,
+    app_jpeg_round_trip,
     build_gate_function,
     convert_to_tflite,
     crop_scores,
@@ -35,6 +37,8 @@ from healthycropping_ml.photo_gate import (
     summarize_manifest_scores,
     weighted_threshold,
 )
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _write_safetensors(
@@ -232,10 +236,28 @@ def test_weighted_threshold_gives_equal_weight_per_source() -> None:
     assert weighted_threshold(scores, sources, reject_fraction=0.50) == pytest.approx(0.10)
     assert weighted_threshold(scores, sources, reject_fraction=0.52) == pytest.approx(0.80)
 
+    # The fraction is a ceiling: the gate rejects strictly below, so it never goes past it.
+    weights = np.array([0.5] + [0.5 / 9] * 9)
+    for fraction in (0.04, 0.50, 0.52, 0.75, 1.0):
+        threshold = weighted_threshold(scores, sources, reject_fraction=fraction)
+        assert float(np.sum(weights[scores < threshold])) <= fraction
+
     with pytest.raises(ValueError):
         weighted_threshold(scores, ["src_a"], reject_fraction=0.04)
     with pytest.raises(ValueError):
         weighted_threshold(np.array([]), [], reject_fraction=0.04)
+
+
+def test_app_jpeg_round_trip_matches_the_app_quality_and_keeps_the_size() -> None:
+    preprocess_ts = (REPO_ROOT / "app/src/ml/preprocess.ts").read_text(encoding="utf-8")
+    assert f"compress: {APP_JPEG_QUALITY / 100}," in preprocess_ts
+
+    rng = np.random.default_rng(3)
+    noisy = Image.fromarray(rng.integers(0, 256, size=(224, 224, 3), dtype=np.uint8), mode="RGB")
+    decoded = app_jpeg_round_trip(noisy)
+    assert decoded.size == (224, 224)
+    assert decoded.mode == "RGB"
+    assert not np.array_equal(np.asarray(decoded), np.asarray(noisy))
 
 
 def test_rejection_rate_is_strictly_less_than_threshold() -> None:

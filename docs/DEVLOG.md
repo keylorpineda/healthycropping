@@ -599,6 +599,13 @@ This log documents what was built, key architectural decisions, and technical pr
 - **Prebuild guard and `release.yml`**: Registered `app/plugins/withLegalDocs.js` to warn by default and fail prebuild when `HEALTHYCROPPING_REQUIRE_LEGAL=1` if any `docs/legal/*.md` (other than `README.md`) or `legal.json` still has `[[COMPLETAR` or is stale. Added a `test_build` boolean input (default `false`) to `workflow_dispatch` in `.github/workflows/release.yml`: tags and non-test manual runs export `HEALTHYCROPPING_REQUIRE_LEGAL=1`, while manual `test_build=true` runs skip it, append `-TEST` to artifact names, and label the job summary as not for publication. Tags can never be test builds.
 - **Not done**: Replacing `[[COMPLETAR: ...]]` placeholders, lawyer review, and testing on a physical phone.
 
+### Photo Gate Evaluation Follow-up (`#242`) (2026-12-30)
+
+- **App-like preprocessing**: `evaluate_manifest` now encodes and decodes each resized photo as JPEG quality 95, like `preprocessImageUri`. A test reads the quality from `app/src/ml/preprocess.ts`, so the two cannot drift apart.
+- **Threshold contract**: `weighted_threshold` keeps its behavior. The requested fraction is a ceiling on rejected good photos, because the gate rejects strictly below the threshold; the docstring and a test now state it.
+- **Measured**: the 720 original non-plant photos were scored again with the shipped model and the published cacao and banana results were reproduced. See `docs/MODEL_CARD.md` section 5.2.
+- **Not done**: the good coffee photos were not measured again, and the Android resizer itself was not reproduced.
+
 ### Version 1.1.0 and Google Play Submission Guide (`#238`) (2026-12-30)
 
 - **Version bump**: Updated app version to `1.1.0` across `app/app.json`, `app/package.json`, root `package.json`, `app/src/version.ts`, and version-checking tests (leaving `api/`, `ml/`, and `[Unreleased]` in `CHANGELOG.md` untouched). `withReleaseSigning` + `withApkSize` produce `versionCode` `101001` (`armeabi-v7a` APK), `101002` (`arm64-v8a` APK), and `101003` (Google Play AAB).
