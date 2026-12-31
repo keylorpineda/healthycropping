@@ -188,7 +188,56 @@ Accuracy by source on the same split: CocoaMoniliaDataSet `89.49%` (`314` images
 
 ---
 
-## 5. Known Limitations & Out-of-Scope Inputs
+## 5. On-Device Photo Gate (`photo_gate`)
+
+### 5.1 Overview
+- **Model Identifier**: `photo_gate-v0.1.0` (`photo_gate_v0.1.0_int8.tflite`, dynamic-range int8 weights, float32 I/O, `8,948,336` bytes, SHA-256 `bfb4fd1bf763492770e23f562f4c65e34853225d60ada0c152fad749d5e08336`)
+- **Registry File**: [`app/src/ml/models/photo_gate/registry.json`](../app/src/ml/models/photo_gate/registry.json)
+- **Origin & License**: Vision encoder from [`wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M`](https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M) pinned to commit `a2a8c6eaa2549ad66eb7c31b85022bf58273a26c` (`model.safetensors` SHA-256 `9339ee3d736344d0ddcaa6c03edc9f89688f08caaea5401220885233da726fcc`), released under the **MIT** license.
+- **No Custom Training**: The pretrained vision tower is exported unchanged with frozen, L2-normalized TinyCLIP text prompt embeddings baked into the graph (`7` coffee, `6` cacao, and `6` banana positive prompts; `62` negative prompts per crop, softmax scale `50.0`). Only the three scalar acceptance thresholds (`coffee: 0.4069`, `cacao: 0.0749`, `banana: 0.308`) were calibrated on a separate tuning split.
+- **Input / Output Contract**: Accepts the app's `[1, 224, 224, 3]` RGB float32 tensor normalized to `[-1, 1]` and returns `[1, 3]` scores in `[0, 1]` ordered `coffee`, `cacao`, `banana`. Photos scoring below the selected crop's threshold trigger a retake prompt before the disease classifier runs.
+
+### 5.2 Quantitative Performance
+Measured on held-out photos not used to tune thresholds (`720` non-plant photos and `400` good photos per crop; targets: `>= 95%` non-plant rejected and `<= 5%` good photos rejected):
+
+| Crop | Threshold | Non-Plant Rejected (`n = 720`) | Good Photos Rejected (`n = 400`) | Other-Crop Rejection | Target Status |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| `coffee` | `0.4069` | `100%` | `1.2%` | `11%` | Meets both targets |
+| `cacao` | `0.0749` | `95.1%` | `6.5%` | `57%` | Misses `<= 5%` good-photo target |
+| `banana` | `0.3080` | `100%` | `3.0%` | `66%` | Meets both targets |
+
+### 5.3 Reproduction
+Three scripts in `ml/scripts/` reproduce the prompt embeddings, TFLite export, and evaluation report from the pinned Hugging Face weights (`model.safetensors` and `config.json`):
+
+```bash
+# 1. Embed positive and negative prompts (standalone PEP 723 script, downloads pinned TinyCLIP)
+uv run --script ml/scripts/embed_photo_gate_prompts.py --out prompts.json
+
+# 2. Export the dynamic-range int8 TFLite model (verifies model.safetensors SHA-256)
+uv run --project ml python ml/scripts/export_photo_gate_tflite.py \
+  --weights path/to/model.safetensors \
+  --config path/to/config.json \
+  --prompts prompts.json \
+  --out photo_gate_v0.1.0_int8.tflite \
+  --quantization int8
+
+# 3. Evaluate on a labeled CSV manifest (columns: path,crop,kind)
+uv run --project ml python ml/scripts/evaluate_photo_gate.py \
+  --model photo_gate_v0.1.0_int8.tflite \
+  --manifest path/to/manifest.csv \
+  --out evaluation_report.json
+```
+
+Exported `.tflite` hashes can differ slightly across TensorFlow versions; `export_photo_gate_tflite.py` warns when the output hash differs from `app/src/ml/models/photo_gate/registry.json` without failing.
+
+### 5.4 Photo Gate Limitations
+- **Cacao false rejections**: Cacao rejects `6.5%` of good pod photos, above the `5%` target, so farmers may be asked to retake valid pod shots more often than for coffee or banana.
+- **Weak cross-crop separation**: The gate reliably blocks non-plant scenes (`95.1%` to `100%`) but passes many photos of other crops, especially for coffee (`11%` other-crop rejection; `57%` for cacao, `66%` for banana). Selecting the wrong crop tab in the app can still pass a green leaf from another species.
+- **No Costa Rican field calibration**: Evaluation numbers come from public datasets rather than farmers' phone photos collected in Costa Rica.
+
+---
+
+## 6. Known Limitations & Out-of-Scope Inputs
 
 1. **Out-of-Distribution Inputs**: Scanning non-plant objects, stems/roots, unsupported crops, or multiple overlapping leaves degrades confidence and may trigger false positives if above the confidence threshold.
 2. **Illumination & Moisture**: Specular glare from wet leaves/pods after tropical rain or harsh midday shadows can obscure chlorotic halos or early spore pustules.

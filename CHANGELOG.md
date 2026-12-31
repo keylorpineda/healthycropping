@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Offline "Licenses and attributions" screen in Settings: datasets, photos, fonts, services and every open-source package with its license text (`#220`).
 - Build switches for weather risk, NDVI and online map tiles. All three are off by default until their providers are licensed for a commercial channel; plots are drawn on a plain local map (`#220`).
 - The release workflow also builds the Google Play bundle (AAB) from the same commit as the APKs, publishes SHA-256 sums and checks models, 16 KB libraries, permissions and signatures (`#221`).
+- Photo gate reproduction and evaluation scripts in `ml/` (`photo_gate.py`, standalone prompt embedding, TFLite export with weight SHA-256 verification, and manifest evaluation) plus photo gate documentation in `docs/MODEL_CARD.md` (`#237`).
 
 ### Changed
 
