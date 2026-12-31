@@ -226,9 +226,9 @@ export const ICON_ATTRIBUTIONS: readonly IconAttribution[] = [
   {
     id: 'icons-healthycropping-brand',
     name: 'HealthyCropping brand & crop glyphs',
-    author: 'Keylor Pineda (@keylorpineda)',
+    author: 'Jefferson Abarca (@JAbarca74) and Keylor Pineda (@keylorpineda)',
     license: 'MIT',
-    licenseText: `MIT License\n\nCopyright (c) 2026 Keylor Pineda\n\n${MIT_LICENSE_BODY}`,
+    licenseText: `MIT License\n\nCopyright (c) 2026 Jefferson Abarca and Keylor Pineda\n\n${MIT_LICENSE_BODY}`,
   },
 ];
 

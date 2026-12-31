@@ -3,6 +3,9 @@ title: "HealthyCropping: Offline-First Crop Disease Detection for Coffee, Cacao,
 message: "If you use HealthyCropping in your research or project, please cite it using the metadata from this file."
 type: software
 authors:
+  - given-names: Jefferson
+    family-names: Abarca
+    alias: JAbarca74
   - given-names: Keylor
     family-names: Pineda
     email: keylorpineda729@gmail.com

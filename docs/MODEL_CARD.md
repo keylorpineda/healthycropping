@@ -9,7 +9,7 @@ This document provides the Model Cards (following Mitchell et al., 2019) for the
 
 ## 1. Shared Architecture & Export Specification
 
-- **Developer / Author**: Keylor Pineda (`@keylorpineda`)
+- **Developers / Authors**: Jefferson Abarca (`@JAbarca74`) and Keylor Pineda (`@keylorpineda`)
 - **Backbone Architecture**: `MobileNetV3-Large` pretrained on ImageNet-1K (`include_top=False`), global average pooling, dropout, and crop-specific classification head.
 - **Training Strategy**:
   1. **Stage 1 (Baseline / Head Warm-up)**: Freeze `MobileNetV3-Large` backbone; train classification head with class weights and online data augmentation (random horizontal/vertical flips, rotation, brightness/contrast jitter, crop/zoom).

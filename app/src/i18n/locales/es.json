@@ -232,7 +232,7 @@
     "licensesButton": "Licencias y atribuciones",
     "sourceButton": "Código fuente",
     "sourceOpenFailed": "No se pudo abrir el enlace. Puede visitarlo en {{url}}",
-    "author": "Autor",
+    "author": "Autores",
     "modelTitle": "Modelo TFLite activo",
     "modelDetails": "MobileNetV3-Large Float16 (Café v{{coffee}}, Cacao v{{cacao}}, Banano v{{banana}})",
     "replayOnboarding": "Ver introducción",

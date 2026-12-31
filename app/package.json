@@ -3,7 +3,11 @@
   "version": "1.1.0",
   "private": true,
   "description": "HealthyCropping offline-first Android app (com.keylorpineda.healthycropping).",
-  "author": "Keylor Pineda <keylorpineda729@gmail.com> (https://github.com/keylorpineda)",
+  "author": "Jefferson Abarca and Keylor Pineda",
+  "contributors": [
+    "Jefferson Abarca (https://github.com/JAbarca74)",
+    "Keylor Pineda <keylorpineda729@gmail.com> (https://github.com/keylorpineda)"
+  ],
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",

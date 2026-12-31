@@ -468,7 +468,7 @@ export function SettingsScreen({
                 maxFontSizeMultiplier={fontScaleLimits.body}
                 style={[theme.typography.eyebrow, { color: theme.colors.textSecondary }]}
               >
-                {`${t('settings.author')}: Keylor Pineda (@keylorpineda)`}
+                {`${t('settings.author')}: Jefferson Abarca, Keylor Pineda`}
               </Text>
             </View>
             <Pressable

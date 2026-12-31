@@ -2,7 +2,7 @@
 
 ## Summary
 **HealthyCropping** (`com.keylorpineda.healthycropping`) is a free (no ads/fees), MIT, offline-first Android app prepared for commercial use (pending items in `docs/COMMERCIAL_READINESS.md`). Runs on-device photo gate + TFLite models (coffee, cacao, banana) and SQLite; cloud switches off by default (`features.ts`). Planned (unpublished): Play (AAB), GitHub Releases (APK). Does not replace an agronomist.
-Owner & author: **Keylor Pineda** (`@keylorpineda`).
+Authors: **Jefferson Abarca** (`@JAbarca74`) and **Keylor Pineda** (`@keylorpineda`, repo owner).
 
 ## Layout
 ```text
@@ -28,7 +28,7 @@ healthycropping/
 
 ## Non-Negotiables
 1. **Language**: English everywhere (code, comments, commits, issues, PRs, docs, filenames) **except** `docs/SETUP_SERVICES_ES.md`, `docs/legal/*.es.md`, and `es-419` texts in `docs/PLAY_SUBMISSION.md`.
-2. **Git Identity**: Local git identity (`Keylor Pineda` / `keylorpineda`) only. Never change git config, use another identity, or add AI co-author trailers.
+2. **Git Identity**: Each author commits with their own local git identity (`Jefferson Abarca` or `Keylor Pineda`). Never change git config, use another identity, or add AI co-author trailers.
 3. **Tooling**: **pnpm only** for JS (`node-linker=hoisted` in `.npmrc`), never `npm`/`yarn`. **uv only** for `ml/` and `api/`.
 4. **No Leakage**: Perceptual-hash deduplication across sources; 70/15/15 stratified split grouped by `group_id` (plant/tree), seed `42`.
 5. **Identical Preprocessing**: Python training/export and `app/src/ml/` must output identical 224x224 RGB normalized tensors (shared fixture test).

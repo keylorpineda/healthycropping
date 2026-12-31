@@ -228,7 +228,7 @@ The signing key and release version are not yet decided, and this version has no
 
 ```bibtex
 @software{pineda2026healthycropping,
-  author       = {Pineda, Keylor},
+  author       = {Abarca, Jefferson and Pineda, Keylor},
   title        = {{HealthyCropping: Offline-First Crop Disease Detection for Coffee, Cacao, and Banana}},
   year         = {2026},
   url          = {https://github.com/keylorpineda/healthycropping},
@@ -239,9 +239,9 @@ The signing key and release version are not yet decided, and this version has no
 
 ---
 
-### Author & Maintainers
+### Authors & Maintainers
 
-- **Keylor Pineda** — [@keylorpineda](https://github.com/keylorpineda)
 - **Jefferson Abarca** — [@JAbarca74](https://github.com/JAbarca74)
+- **Keylor Pineda** — [@keylorpineda](https://github.com/keylorpineda)
 
 </details>
