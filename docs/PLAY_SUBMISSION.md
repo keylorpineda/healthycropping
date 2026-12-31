@@ -114,18 +114,23 @@ This version works offline with no accounts, no ads, and no purchases. Your phot
 
 | Asset | Google Play requirement | Repo source / status |
 | :--- | :--- | :--- |
-| App icon | 512 x 512 px, 32-bit PNG, max 1024 KB | Export 512x512 PNG from `app/assets/icon.png` (verify exact dimensions and size before upload) |
-| Feature graphic | 1024 x 500 px, JPEG or 24-bit PNG (no alpha) | To create before submission |
-| Phone screenshots | 2 to 8 screenshots, 320 to 3840 px per side (JPEG or 24-bit PNG) | Start from offline release build captures (see list below) |
+| App icon | 512 x 512 px, 32-bit PNG, max 1024 KB | `docs/assets/play/icon-512.png` |
+| Feature graphic | 1024 x 500 px, JPEG or 24-bit PNG (no alpha) | `docs/assets/play/feature-graphic-es-419.png` and `docs/assets/play/feature-graphic-en-US.png` |
+| Phone screenshots | 2 to 8 screenshots, 320 to 3840 px per side, long side at most twice the short side (JPEG or 24-bit PNG) | `docs/assets/play/es-419-1-home.png` to `docs/assets/play/es-419-7-settings.png` (1080 x 2160 px) |
 
-Recommended phone screenshots (capture from the offline-only v1.1.0 build so no switched-off feature appears):
+Upload the screenshots in their numbered order. They come from the v1.1.0 offline build on an Android 16 emulator, in Spanish. The diagnoses are real results of the app on dataset photos. English screenshots are optional.
 
-1. Home screen with crop selector (coffee, cacao, banana): `docs/assets/screenshots/home.png` (retake on v1.1.0 if needed)
-2. Camera framing screen: `docs/assets/screenshots/camera.png`
-3. Diagnosis result screen (real plant photo, offline, no AI explanation card)
-4. History screen with saved local scans
-5. Farms and offline plot boundary plan (no online map tiles, no weather/NDVI cards)
-6. Settings screen showing offline storage notice and legal/license links: `docs/assets/screenshots/settings.png` (retake on v1.1.0 so the new Privacy/Terms/Source links appear)
+Not included: the camera screen. The emulator shows a synthetic scene there, so take that one on a real phone. Do not use `docs/assets/screenshots/`: those files are 360 px wide and older.
+
+Photo credits (CC BY 4.0, dataset test split): cacao pods from CocoaMoniliaDataSet (Alvarado Molina et al., 2025, https://doi.org/10.5281/zenodo.17156051); banana leaf from Banana Leaves Imagery (Mduma and Elinisa, 2023, https://doi.org/10.5281/zenodo.7670326). Add this line at the end of the store description, so the credit travels with the images:
+
+```text
+Fotos de las capturas: CocoaMoniliaDataSet (Alvarado Molina et al., 2025) y Banana Imagery Dataset - Tanzania (Mduma y Elinisa, 2023), CC BY 4.0, recortadas.
+```
+
+```text
+Screenshot photos: CocoaMoniliaDataSet (Alvarado Molina et al., 2025) and Banana Imagery Dataset - Tanzania (Mduma and Elinisa, 2023), CC BY 4.0, cropped.
+```
 
 Rules for visual assets:
 

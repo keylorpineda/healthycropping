@@ -604,3 +604,9 @@ This log documents what was built, key architectural decisions, and technical pr
 - **Version bump**: Updated app version to `1.1.0` across `app/app.json`, `app/package.json`, root `package.json`, `app/src/version.ts`, and version-checking tests (leaving `api/`, `ml/`, and `[Unreleased]` in `CHANGELOG.md` untouched). `withReleaseSigning` + `withApkSize` produce `versionCode` `101001` (`armeabi-v7a` APK), `101002` (`arm64-v8a` APK), and `101003` (Google Play AAB).
 - **Submission guide**: Added `docs/PLAY_SUBMISSION.md` with copy-paste `es-419` and `en-US` store listings (verified 12 classes: 9 diseases/pests plus healthy per crop), graphics requirements, AI media warning for the launch video, step-by-step App content and Data safety ("No" collected/shared) justifications, expected permissions table marked `TO VERIFY`, Play App Signing trade-offs (leaving key choice open), closed testing requirements (12 testers / 14 days) with invitation and release notes copy, and a final pre-submission checklist.
 - **Not done**: Physical phone validation, actual AAB permission inspection (`aapt2 dump permissions`), feature graphic creation, public privacy policy hosting, signing key decision, and Play Console upload.
+
+### Google Play Graphics (`#243`) (2026-12-31)
+
+- Added `docs/assets/play/`: the 512 px icon, 1024x500 feature graphics (Spanish and English, built from the app icon and bundled fonts, no generated imagery) and seven 1080x2160 screenshots from the offline build. The emulator ran at 1080x2160 because Google Play rejects screenshots taller than twice their width.
+- The photos come from the test split of two CC BY 4.0 datasets; `docs/PLAY_SUBMISSION.md` has the credit line for the store description.
+- **Not done**: the camera screenshot, which needs a real phone, and English screenshots.
