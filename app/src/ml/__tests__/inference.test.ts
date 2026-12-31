@@ -21,6 +21,7 @@ import {
   isCropAvailable,
   isRejectedPhoto,
   loadCropModel,
+  loadPhotoGateModel,
   resetLoadedModelsForTests,
   runInference,
   softmax,
@@ -382,13 +383,20 @@ describe('Inference & Prediction Pipeline', () => {
       expect(load).toHaveBeenCalledWith({ url: 'banana_v0_1_0_fp16' });
     });
 
-    it('keeps one model per crop', async () => {
+    it('keeps only the photo gate and the last crop loaded', async () => {
       const load = jest.fn().mockResolvedValue({ run: jest.fn() });
 
+      await loadPhotoGateModel(load);
       await loadCropModel('banana', load);
       await loadCropModel('coffee', load);
+      expect(load).toHaveBeenCalledTimes(3);
 
-      expect(load).toHaveBeenCalledTimes(2);
+      await loadPhotoGateModel(load);
+      await loadCropModel('coffee', load);
+      expect(load).toHaveBeenCalledTimes(3);
+
+      await loadCropModel('banana', load);
+      expect(load).toHaveBeenCalledTimes(4);
     });
 
     it('retries after a failed load', async () => {
