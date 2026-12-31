@@ -178,24 +178,24 @@ Third-party libraries and build hygiene:
 
 ## 7. Permissions
 
-Compare this expected list against the actual AAB manifest before upload using `aapt2 dump permissions healthycropping-<ref>-play.aab`.
+The last column records the check of the local 1.1.0 test build. Repeat it on the signed AAB before upload using `aapt2 dump permissions healthycropping-<ref>-play.aab`.
 
-| Permission | Expected in AAB | Purpose | Status |
+| Permission | Expected in AAB | Purpose | Test build |
 | :--- | :---: | :--- | :--- |
-| `android.permission.CAMERA` | Yes | Take crop photos for on-device screening | TO VERIFY |
-| `android.permission.ACCESS_COARSE_LOCATION` | Yes | Optional scan geotagging (off by default, while in use only) | TO VERIFY |
-| `android.permission.ACCESS_FINE_LOCATION` | Yes | Optional scan geotagging (off by default, while in use only) | TO VERIFY |
-| `android.permission.ACCESS_NETWORK_STATE` | Yes | Read connectivity state (`@react-native-community/netinfo` and MapLibre); sends nothing | TO VERIFY |
-| `android.permission.ACCESS_WIFI_STATE` | Yes | Read connectivity state (`@react-native-community/netinfo`); sends nothing | TO VERIFY |
-| `android.permission.VIBRATE` | Yes | Haptic feedback on buttons (`expo-haptics`) | TO VERIFY |
-| `com.keylorpineda.healthycropping.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Possibly (AndroidX core) | Standard AndroidX internal broadcast protection | TO VERIFY |
-| `android.permission.INTERNET` | **No** (stripped) | Removed in offline release builds by `withOfflineBuild.js` | TO VERIFY |
-| `android.permission.READ_EXTERNAL_STORAGE` | **No** (blocked) | Blocked in `app/app.json` | TO VERIFY |
-| `android.permission.WRITE_EXTERNAL_STORAGE` | **No** (blocked) | Blocked in `app/app.json` | TO VERIFY |
-| `android.permission.READ_PHONE_STATE` | **No** (blocked) | Blocked in `app/app.json` | TO VERIFY |
-| `android.permission.RECORD_AUDIO` | **No** (blocked) | Blocked in `app/app.json` | TO VERIFY |
-| `android.permission.SYSTEM_ALERT_WINDOW` | **No** (blocked) | Blocked in `app/app.json` | TO VERIFY |
-| `com.google.android.gms.permission.AD_ID` | **No** | Must be absent to declare Advertising ID = No | TO VERIFY |
+| `android.permission.CAMERA` | Yes | Take crop photos for on-device screening | Matches |
+| `android.permission.ACCESS_COARSE_LOCATION` | Yes | Optional scan geotagging (off by default, while in use only) | Matches |
+| `android.permission.ACCESS_FINE_LOCATION` | Yes | Optional scan geotagging (off by default, while in use only) | Matches |
+| `android.permission.ACCESS_NETWORK_STATE` | Yes | Read connectivity state (`@react-native-community/netinfo` and MapLibre); sends nothing | Matches |
+| `android.permission.ACCESS_WIFI_STATE` | Yes | Read connectivity state (`@react-native-community/netinfo`); sends nothing | Matches |
+| `android.permission.VIBRATE` | Yes | Haptic feedback on buttons (`expo-haptics`) | Matches |
+| `com.keylorpineda.healthycropping.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Yes | Standard AndroidX internal broadcast protection | Matches |
+| `android.permission.INTERNET` | **No** (stripped) | Removed in offline release builds by `withOfflineBuild.js` | Matches |
+| `android.permission.READ_EXTERNAL_STORAGE` | **No** (blocked) | Blocked in `app/app.json` | Matches |
+| `android.permission.WRITE_EXTERNAL_STORAGE` | **No** (blocked) | Blocked in `app/app.json` | Matches |
+| `android.permission.READ_PHONE_STATE` | **No** (blocked) | Blocked in `app/app.json` | Matches |
+| `android.permission.RECORD_AUDIO` | **No** (blocked) | Blocked in `app/app.json` | Matches |
+| `android.permission.SYSTEM_ALERT_WINDOW` | **No** (blocked) | Blocked in `app/app.json` | Matches |
+| `com.google.android.gms.permission.AD_ID` | **No** | Must be absent to declare Advertising ID = No | Matches |
 
 ---
 
@@ -283,7 +283,7 @@ Every new upload to Google Play Console must have a strictly higher `versionCode
 - [ ] Public privacy policy URL is live over HTTPS, accessible globally, non-PDF, and read-only.
 - [ ] `docs/COMMERCIAL_READINESS.md` `DOUBTFUL` items (UNAB cacao dataset, ImageNet weights) reviewed and cleared.
 - [ ] Release workflow ran without `test_build` (so `HEALTHYCROPPING_REQUIRE_LEGAL=1` passed) and produced signed AAB + APKs + `r8-mapping` + `SHA256SUMS.txt`.
-- [ ] `aapt2 dump permissions` on the AAB matches Section 7 (`INTERNET` and `AD_ID` absent; all `TO VERIFY` rows checked).
+- [ ] `aapt2 dump permissions` on the AAB matches Section 7 (`INTERNET` and `AD_ID` absent; checked again on the signed AAB).
 - [ ] `verify_android_artifact.py --offline` passed (4 TFLite models verified by SHA-256, 16 KB page alignment, no ML Kit / `datatransport` / Firebase, no `INTERNET`).
 - [ ] Manual test in airplane mode passed on a real Android phone.
 - [ ] Graphics uploaded (512x512 icon, 1024x500 feature graphic without alpha, 2 to 8 offline screenshots; no unflagged AI media).
