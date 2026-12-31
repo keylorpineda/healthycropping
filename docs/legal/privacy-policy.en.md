@@ -24,7 +24,7 @@ The app stores your data strictly on your phone:
 - Preferences: language, theme, and whether the introduction was viewed.
 - Technical log: operational details described in the next section.
 
-The copy of the photo may retain data from the original file, such as the date or camera model. If a photo is rejected by the filter, it is not saved in history and its temporary copy is deleted when you leave the screen.
+The copy of the photo may retain data from the original file, such as the date or camera model. If a photo is rejected by the filter, it is not saved in history. Temporary copies created when you take, choose, or analyze a photo are deleted the next time you open the app.
 
 ## Technical log
 

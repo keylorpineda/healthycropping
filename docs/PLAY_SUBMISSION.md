@@ -161,7 +161,7 @@ Justification under Google Play's Data safety definition (https://support.google
 
 | Data category | Stored on phone | Leaves the phone | Notes |
 | :--- | :---: | :---: | :--- |
-| Crop photos (camera or gallery) | Yes (accepted scans) | No | Rejected photos are deleted on leaving the screen; no upload occurs |
+| Crop photos (camera or gallery) | Yes (accepted scans) | No | Temporary copies, rejected photos included, are deleted at the next launch; no upload occurs |
 | Location (optional scan coordinates, plot coordinates) | Yes (only if user enables/enters) | No | Off by default; never transmitted |
 | Farm and plot records | Yes | No | Stored in local SQLite (`allowBackup: false`) |
 | Technical diagnostic log | Yes (up to 5 files x 2 MB) | No (manual user export only) | No photos, names, or coordinates; only shared if the user explicitly exports it |

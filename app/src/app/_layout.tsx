@@ -18,7 +18,7 @@ import {
   useNavigationDiagnostics,
 } from '@/diagnostics';
 import { retryPendingPhotoCleanup } from '@/services/accountDeletion';
-import { purgeDeletedRecords } from '@/services/localCleanup';
+import { clearTemporaryPhotos, purgeDeletedRecords } from '@/services/localCleanup';
 import { startSyncTriggers } from '@/services/syncTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore } from '@/stores/preferences';
@@ -79,6 +79,10 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
   useEffect(() => {
     if (!FEATURES.accounts) return;
     return startSyncTriggers();
+  }, []);
+  // Remove camera and gallery copies left by earlier sessions, before any new scan (#235).
+  useEffect(() => {
+    void clearTemporaryPhotos();
   }, []);
   // Finish deleting photos of an erased account (#222), then purge offline tombstones (#235).
   useEffect(() => {

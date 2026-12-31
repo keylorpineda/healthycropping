@@ -11,7 +11,7 @@ import {
   type ExplanationKey,
 } from '@/db';
 import { diag } from '@/diagnostics';
-import { purgeDeletedRecords } from '../localCleanup';
+import { clearTemporaryPhotos, purgeDeletedRecords } from '../localCleanup';
 
 interface MockSQLiteModule {
   __mockDb: SQLite.SQLiteDatabase & { reset: () => void };
@@ -145,6 +145,34 @@ describe('purgeDeletedRecords (#235)', () => {
     try {
       await expect(purgeDeletedRecords()).resolves.toBeUndefined();
       expect(diagSpy).toHaveBeenCalledWith('local_cleanup_error', expect.any(Error));
+    } finally {
+      diagSpy.mockRestore();
+    }
+  });
+});
+
+describe('clearTemporaryPhotos', () => {
+  it('deletes only the camera, picker and resizer cache folders', async () => {
+    (FileSystem.deleteAsync as jest.Mock).mockClear();
+    await clearTemporaryPhotos();
+
+    const paths = (FileSystem.deleteAsync as jest.Mock).mock.calls.map(
+      (call: unknown[]) => call[0],
+    );
+    expect(paths).toEqual([
+      'file:///mock/cache/Camera/',
+      'file:///mock/cache/ImagePicker/',
+      'file:///mock/cache/ImageManipulator/',
+    ]);
+  });
+
+  it('logs a failure and never throws', async () => {
+    const diagSpy = jest.spyOn(diag, 'error').mockImplementation(() => undefined);
+    (FileSystem.deleteAsync as jest.Mock).mockRejectedValueOnce(new Error('disk error'));
+
+    try {
+      await expect(clearTemporaryPhotos()).resolves.toBeUndefined();
+      expect(diagSpy).toHaveBeenCalledWith('temp_photo_cleanup_error', expect.any(Error));
     } finally {
       diagSpy.mockRestore();
     }

@@ -24,7 +24,7 @@ La aplicación guarda sus datos únicamente en su teléfono:
 - Preferencias: idioma, tema e introducción vista.
 - Registro técnico: datos técnicos de funcionamiento descritos en la sección siguiente.
 
-La copia de la foto puede conservar datos del archivo original, como la fecha o el modelo de cámara. Si una foto es rechazada por el filtro, no se guarda en el historial y su copia temporal se borra al salir de la pantalla.
+La copia de la foto puede conservar datos del archivo original, como la fecha o el modelo de cámara. Si una foto es rechazada por el filtro, no se guarda en el historial. Las copias temporales que se crean al tomar, elegir o analizar una foto se borran la próxima vez que abra la aplicación.
 
 ## Registro técnico
 

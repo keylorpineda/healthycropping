@@ -61,7 +61,7 @@
         },
         {
           "type": "paragraph",
-          "text": "La copia de la foto puede conservar datos del archivo original, como la fecha o el modelo de cámara. Si una foto es rechazada por el filtro, no se guarda en el historial y su copia temporal se borra al salir de la pantalla."
+          "text": "La copia de la foto puede conservar datos del archivo original, como la fecha o el modelo de cámara. Si una foto es rechazada por el filtro, no se guarda en el historial. Las copias temporales que se crean al tomar, elegir o analizar una foto se borran la próxima vez que abra la aplicación."
         },
         {
           "type": "heading",
@@ -246,7 +246,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The copy of the photo may retain data from the original file, such as the date or camera model. If a photo is rejected by the filter, it is not saved in history and its temporary copy is deleted when you leave the screen."
+          "text": "The copy of the photo may retain data from the original file, such as the date or camera model. If a photo is rejected by the filter, it is not saved in history. Temporary copies created when you take, choose, or analyze a photo are deleted the next time you open the app."
         },
         {
           "type": "heading",

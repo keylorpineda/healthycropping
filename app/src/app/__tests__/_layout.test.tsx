@@ -4,7 +4,7 @@ import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 
 import { retryPendingPhotoCleanup } from '@/services/accountDeletion';
-import { purgeDeletedRecords } from '@/services/localCleanup';
+import { clearTemporaryPhotos, purgeDeletedRecords } from '@/services/localCleanup';
 import { usePreferencesStore } from '@/stores/preferences';
 import { duration, fontAssets } from '@/theme';
 import RootLayout from '../_layout';
@@ -51,6 +51,7 @@ jest.mock('@/services/accountDeletion', () => ({
 }));
 
 jest.mock('@/services/localCleanup', () => ({
+  clearTemporaryPhotos: jest.fn(() => Promise.resolve()),
   purgeDeletedRecords: jest.fn(() => Promise.resolve()),
 }));
 
@@ -109,6 +110,14 @@ describe('RootLayout font loading', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('clears temporary photo copies once at launch, never again on re-render (#235)', () => {
+    jest.mocked(clearTemporaryPhotos).mockClear();
+    const { rerender } = render(<RootLayout />);
+    rerender(<RootLayout />);
+
+    expect(clearTemporaryPhotos).toHaveBeenCalledTimes(1);
   });
 
   it('runs purgeDeletedRecords sequentially after retryPendingPhotoCleanup on startup', async () => {
