@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -399,10 +400,11 @@ export function ScanDetailScreen({
             },
           ]}
         >
-          <Image
+          <ExpoImage
             source={{ uri: scan.local_photo_uri }}
             style={styles.heroImage}
-            resizeMode="cover"
+            contentFit="cover"
+            cachePolicy="none"
             accessible
             accessibilityRole="image"
             accessibilityLabel={t('result.photoLabel', { disease: fullDisplayTitle })}

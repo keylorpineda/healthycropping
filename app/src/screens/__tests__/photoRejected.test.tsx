@@ -59,9 +59,9 @@ describe('PhotoRejectedScreen (#230)', () => {
       expect(screen.getByTestId('photo-rejected-crop-hint')).toHaveTextContent(
         new RegExp(cropName),
       );
-      expect(screen.getByTestId('photo-rejected-user-image').props.source).toEqual({
-        uri: userUri,
-      });
+      const userImage = screen.getByTestId('photo-rejected-user-image');
+      expect(userImage.props.source).toEqual([{ uri: userUri }]);
+      expect(userImage.props.cachePolicy).toBe('none');
       expect(screen.getByTestId('photo-rejected-example-image').props.source).toEqual([
         CROP_EXAMPLE_PHOTOS[crop],
       ]);

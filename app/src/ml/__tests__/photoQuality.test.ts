@@ -44,6 +44,15 @@ describe('assessPhotoQuality (#198)', () => {
     expect(assess((x, y) => (checkerboard(x, y) ? 30 : 0)).issue).toBe('tooDark');
   });
 
+  it('rejects a photo with too many burnt-out pixels even when it has detail (#261)', () => {
+    expect(assess((x, y) => (checkerboard(x, y) ? 255 : 120)).issue).toBe('tooBright');
+    expect(assess(() => 255).issue).toBe('tooBright');
+  });
+
+  it('accepts a leaf on a bright background that is not burnt out', () => {
+    expect(assess((x, y) => (checkerboard(x, y) ? 245 : 120)).issue).toBeNull();
+  });
+
   it('rejects a photo without edges as too blurry', () => {
     expect(assess((x) => 60 + Math.round(x / 2)).issue).toBe('tooBlurry');
   });

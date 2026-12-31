@@ -2,7 +2,12 @@ import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tfl
 
 import { diag } from '@/diagnostics';
 import { type SupportedCrop } from '@/version';
-import { getModelSource, loadCachedModel, resetLoadedModelsForTests } from './modelLoader';
+import {
+  collectNativeMemory,
+  getModelSource,
+  loadCachedModel,
+  resetLoadedModelsForTests,
+} from './modelLoader';
 import { runPhotoGate } from './photoGate';
 import { assessPhotoQuality } from './photoQuality';
 import { preprocessImageUri } from './preprocess';
@@ -263,5 +268,9 @@ export async function runInference(
       duration_ms: Math.max(0, Date.now() - startTime),
     });
     throw error;
+  } finally {
+    // Tensors and photo buffers live in native memory that Hermes does not count, so without this
+    // the app grew about 4 MB per scan (#75).
+    collectNativeMemory();
   }
 }
