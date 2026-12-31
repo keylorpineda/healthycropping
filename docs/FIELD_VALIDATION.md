@@ -39,7 +39,8 @@ Measured with dataset photos picked from the gallery, not with plants in the fie
 | Model inference (two scans) | 177 ms and 277 ms | < 300 ms | Yes |
 | Photo to result, total | about 2.1 to 2.35 s | none set | n/a |
 | Cold start | 0.8 to 1.3 s | none set | n/a |
-| App memory (PSS) | 292 MB | < 250 MB | **No** |
+| Peak app memory (PSS), before `#75` | 292 MB | < 250 MB | No |
+| Peak app memory (PSS), after `#75`, cacao and banana scans | 213 MB | < 250 MB | Yes |
 | arm64 APK size | 78.4 MB | < 80 MB | Yes |
 
 ---
