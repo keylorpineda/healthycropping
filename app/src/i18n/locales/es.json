@@ -109,8 +109,8 @@
     "takePhoto": "Tomar foto",
     "gallery": "Elegir de galería",
     "galleryShort": "Galería",
-    "torchOn": "Luz: On",
-    "torchOff": "Luz: Off",
+    "torchOn": "Luz: sí",
+    "torchOff": "Luz: no",
     "torchEnableLabel": "Encender linterna",
     "torchDisableLabel": "Apagar linterna",
     "permissionTitle": "Permiso de cámara requerido",
@@ -118,38 +118,38 @@
     "grantPermission": "Conceder permiso",
     "framingHint": "Encuadre la hoja dentro del marco guía",
     "framingHints": {
-      "coffee": "Centra una sola hoja a 15–20 cm",
-      "cacao": "Encuadra la mazorca completa",
-      "banana": "Encuadra las manchas de la hoja"
+      "coffee": "Centre una sola hoja a 15–20 cm",
+      "cacao": "Encuadre la mazorca completa",
+      "banana": "Encuadre las manchas de la hoja"
     },
     "analysisFailed": "No se pudo analizar la foto. Intente de nuevo."
   },
   "photoTips": {
     "coffee": {
       "title": "Consejos para Café",
-      "tip1": "Enfoca el envés de la hoja (lado inferior) donde aparecen las pústulas de roya y minador.",
-      "tip2": "Evita reflejos directos de sol; usa la sombra de tu cuerpo si es necesario.",
-      "tip3": "Mantén la hoja a unos 15–20 cm de la cámara, bien enfocada y sin movimiento."
+      "tip1": "Enfoque el envés de la hoja (lado inferior) donde aparecen las pústulas de roya y minador.",
+      "tip2": "Evite reflejos directos de sol; use la sombra de su cuerpo si es necesario.",
+      "tip3": "Mantenga la hoja a unos 15–20 cm de la cámara, bien enfocada y sin movimiento."
     },
     "cacao": {
       "title": "Consejos para Cacao",
-      "tip1": "Fotografía la mazorca completa o la mancha visible de monilia o mazorca negra.",
-      "tip2": "Asegúrate de que la mazorca ocupe la mayor parte del encuadre.",
-      "tip3": "Limpia la lente del teléfono para evitar empañamiento por humedad tropical."
+      "tip1": "Fotografíe la mazorca completa o la mancha visible de monilia o mazorca negra.",
+      "tip2": "Asegúrese de que la mazorca ocupe la mayor parte del encuadre.",
+      "tip3": "Limpie la lente del teléfono para evitar empañamiento por humedad tropical."
     },
     "banana": {
       "title": "Consejos para Banano",
-      "tip1": "Captura las estrías y manchas a lo largo de las nervaduras de la hoja.",
-      "tip2": "Encuadra la transición entre tejido sano y tejido afectado por sigatoka.",
-      "tip3": "Sostén la hoja firmemente contra el viento antes de disparar."
+      "tip1": "Capture las estrías y manchas a lo largo de las nervaduras de la hoja.",
+      "tip2": "Encuadre la transición entre tejido sano y tejido afectado por sigatoka.",
+      "tip3": "Sostenga la hoja firmemente contra el viento antes de disparar."
     }
   },
   "analyzing": {
     "title": "Analizando cultivo...",
     "subtitle": "Ejecutando modelo de red neuronal en el dispositivo...",
     "offline": "Procesamiento 100% local sin internet",
-    "checkingLeaf": "Revisando tu hoja…",
-    "checkingPod": "Revisando tu mazorca…"
+    "checkingLeaf": "Revisando su hoja…",
+    "checkingPod": "Revisando su mazorca…"
   },
   "result": {
     "title": "Resultado del diagnóstico",
@@ -168,12 +168,12 @@
     "comparisonBad": "Muy lejos o movida",
     "comparisonGood": "Cerca y enfocada",
     "lowConfidenceSteps": {
-      "step1Title": "Acércate a 15–20 cm",
+      "step1Title": "Acérquese a 15–20 cm",
       "step1Subtitle": "Que la hoja ocupe casi todo el cuadro",
-      "step2Title": "Busca luz natural pareja",
-      "step2Subtitle": "Haz sombra con tu cuerpo si hay sol fuerte",
-      "step3Title": "Mantén firme un segundo",
-      "step3Subtitle": "Evita mover el teléfono al disparar"
+      "step2Title": "Busque luz natural pareja",
+      "step2Subtitle": "Haga sombra con su cuerpo si hay sol fuerte",
+      "step3Title": "Mantenga firme un segundo",
+      "step3Subtitle": "Evite mover el teléfono al disparar"
     },
     "retake": "Tomar otra foto",
     "retakeShort": "Repetir",
@@ -218,8 +218,8 @@
     "themeLight": "Claro",
     "themeDark": "Oscuro",
     "storageTitle": "Almacenamiento",
-    "storageWithSize": "Modelos instalados ({{size}}) y diagnósticos guardados en tu dispositivo.",
-    "storageWithoutSize": "Modelos instalados y diagnósticos guardados en tu dispositivo.",
+    "storageWithSize": "Modelos instalados ({{size}}) y diagnósticos guardados en su dispositivo.",
+    "storageWithoutSize": "Modelos instalados y diagnósticos guardados en su dispositivo.",
     "storageLocalOnly": "Todo queda solo en este teléfono, sin copia en la nube. Si desinstala la app o pierde el teléfono, sus datos se perderán.",
     "accountSection": "Cuenta y sincronización",
     "accountPlaceholder": "Sin sesión iniciada. Inicia sesión para sincronizar tus fincas y diagnósticos.",
