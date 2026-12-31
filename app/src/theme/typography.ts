@@ -146,7 +146,7 @@ export const lineHeights = {
   caption: 14,
 
   // v7 spec line heights (Spec 1.3)
-  wordmark: 39,
+  wordmark: 48,
   ndviValue: 32,
   diseaseTitle: 30,
   screenTitle: 29,

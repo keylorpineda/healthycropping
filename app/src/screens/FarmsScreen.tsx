@@ -7,6 +7,7 @@ import { AppBar, Button, CropGlyph, Card, Chip, EmptyState, Icon, Sheet } from '
 import { FEATURES } from '@/constants/features';
 import {
   farmsRepository,
+  parseAreaHa,
   parsePlotLocation,
   plotsRepository,
   type Farm,
@@ -89,11 +90,11 @@ export function FarmsScreen({
       return;
     }
 
-    const altitude = newFarmAltitude ? parseFloat(newFarmAltitude) : null;
+    const altitude = newFarmAltitude ? parseInt(newFarmAltitude, 10) : null;
     farmsRepository.create({
       name: newFarmName,
       region: newFarmRegion,
-      altitude_m: isNaN(altitude ?? NaN) ? null : altitude,
+      altitude_m: altitude,
     });
 
     setNewFarmName('');
@@ -143,12 +144,11 @@ export function FarmsScreen({
       return;
     }
 
-    const area = newPlotArea ? parseFloat(newPlotArea) : null;
     plotsRepository.create({
       farm_id: activeFarmForPlot.id,
       name: newPlotName,
       crop: newPlotCrop,
-      area_ha: isNaN(area ?? NaN) ? null : area,
+      area_ha: parseAreaHa(newPlotArea),
       latitude: location.latitude,
       longitude: location.longitude,
     });
@@ -410,7 +410,7 @@ export function FarmsScreen({
           </Text>
           <TextInput
             value={newFarmAltitude}
-            onChangeText={setNewFarmAltitude}
+            onChangeText={(text) => setNewFarmAltitude(text.replace(/\D/g, '').slice(0, 4))}
             accessibilityLabel={t('farms.altitude')}
             placeholder={t('farms.placeholders.altitude')}
             keyboardType="numeric"

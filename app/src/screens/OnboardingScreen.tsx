@@ -488,6 +488,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   badge: {
+    alignSelf: 'center',
     marginBottom: 12,
   },
   title: {

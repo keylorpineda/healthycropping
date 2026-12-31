@@ -290,7 +290,7 @@ describe('History, ScanDetail, and Farms Screens', () => {
       // Fill in farm details
       fireEvent.changeText(screen.getByTestId('new-farm-name-input'), 'Hacienda Sonora');
       fireEvent.changeText(screen.getByTestId('new-farm-region-input'), 'Alajuela, Poás');
-      fireEvent.changeText(screen.getByTestId('new-farm-altitude-input'), '1300');
+      fireEvent.changeText(screen.getByTestId('new-farm-altitude-input'), '1,300 m');
 
       // Submit farm
       fireEvent.press(screen.getByTestId('submit-new-farm-btn'));
@@ -300,6 +300,7 @@ describe('History, ScanDetail, and Farms Screens', () => {
       const firstFarm = farms[0];
       expect(firstFarm).toBeDefined();
       if (!firstFarm) return;
+      expect(firstFarm.altitude_m).toBe(1300);
       const farmId = firstFarm.id;
 
       expect(screen.getByTestId(`farm-name-${farmId}`)).toHaveTextContent('Hacienda Sonora');
@@ -310,7 +311,7 @@ describe('History, ScanDetail, and Farms Screens', () => {
 
       fireEvent.changeText(screen.getByTestId('new-plot-name-input'), 'Lote Geisha');
       fireEvent.press(screen.getByTestId('plot-crop-coffee'));
-      fireEvent.changeText(screen.getByTestId('new-plot-area-input'), '4.2');
+      fireEvent.changeText(screen.getByTestId('new-plot-area-input'), '4,2');
 
       fireEvent.press(screen.getByTestId('submit-new-plot-btn'));
 

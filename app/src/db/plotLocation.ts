@@ -5,9 +5,19 @@ export type PlotLocationResult =
   | { ok: true; latitude: number | null; longitude: number | null }
   | { ok: false; error: PlotLocationError };
 
+/** Reads a typed number; Spanish keyboards often type a decimal comma. NaN when it is not one. */
+function parseTypedNumber(text: string): number {
+  return Number(text.trim().replace(',', '.'));
+}
+
+/** Optional plot area in hectares: `null` when empty, zero, negative or not a number (#250). */
+export function parseAreaHa(text: string): number | null {
+  const value = parseTypedNumber(text);
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 function parseCoordinate(text: string, limit: number): number | null {
-  // Spanish keyboards often type a decimal comma.
-  const value = Number(text.trim().replace(',', '.'));
+  const value = parseTypedNumber(text);
   return Number.isFinite(value) && Math.abs(value) <= limit ? value : null;
 }
 
