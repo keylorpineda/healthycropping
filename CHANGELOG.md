@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Offline release build plugin (`app/plugins/withOfflineBuild.js`) excluding unused ML Kit, `datatransport`, and Firebase Gradle dependencies pulled in by `expo-camera`, adding matching ProGuard `-dontwarn` rules, and removing `android.permission.INTERNET` from release manifests when all five online feature switches are off (`#235`).
+- Startup local cleanup (`app/src/services/localCleanup.ts`) that physically deletes soft-deleted scans, plots, farms, orphaned `scan_explanations`, and unreferenced scan photos on launch when `accounts` is off, keeping in-session undo intact (`#235`).
+- Manifest and DEX checks in `.github/scripts/verify_android_artifact.py` rejecting ML Kit, `datatransport`, and Firebase references, plus `--offline` (passed by `release.yml` when all five feature switches are off) rejecting `android.permission.INTERNET` (`#235`).
 - On-device photo gate (`photo_gate_v0.1.0_int8.tflite`, TinyCLIP ViT-8M/16) checks that camera and gallery photos show the selected crop before running the disease model; off-crop photos ask for a retake without saving, syncing, or diagnosing (`#230`).
 - Build switches for accounts/sync and cited explanations (`EXPO_PUBLIC_FEATURE_ACCOUNTS`, `EXPO_PUBLIC_FEATURE_EXPLANATIONS`), both off by default (`#229`). When off, auth routes redirect home, sync and Firebase stay idle, and explanations are hidden; explanations require accounts to be enabled.
 - `DELETE /me` erases the caller's Cloudinary photos, Firestore documents and Firebase account, in that order (`#218`). It needs a sign-in from the last 5 minutes and can be repeated after a partial failure.
@@ -19,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Offline-visible copy in Settings and Plot Map updated so no visible string promises online features when all switches are off, adding a local-only storage notice (`settings.storageLocalOnly`) when `accounts` is off (`#235`).
+- `release.yml` only emits the "No API URL" warning when `EXPO_PUBLIC_FEATURE_ACCOUNTS` is `"1"` (`#235`).
 - Project documentation (`README.md`, `AGENTS.md`, `SUPPORT.md`, `docs/ARCHITECTURE.md`, `docs/DATASETS.md`, `docs/PLAN.md`) updated for commercial readiness (referencing `docs/COMMERCIAL_READINESS.md`), compile-time feature switches, the on-device photo gate, and planned Google Play (AAB) and GitHub Releases (per-ABI APK) channels (`#233`).
 - If some photos cannot be deleted from the phone while erasing an account, the app says so and tries again on the next start (`#222`).
 - The API rejects revoked tokens and tokens of deleted or disabled users on every authenticated endpoint (`#218`).
@@ -28,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Android cloud backup (`android.allowBackup: false`) so local data stays on the phone, and `android.permission.INTERNET` from offline release builds when all online switches are off (`#235`).
 - Storage, microphone, phone state and overlay permissions; libraries requested them and the app does not need them (`#221`).
 
 ## [1.0.0] - 2026-12-22

@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/18f831d2-b64c-44c4-a842-386354c3bce8
 ## HealthyCropping
 
 > [!NOTE]
-> **In active development.** No public release is published yet on Google Play or GitHub Releases, and this build has not been tested on a physical phone. Today the app can be built from source (see [Run locally](#run-locally)).
+> **In active development.** No public release is published yet on Google Play or GitHub Releases, and this build has not been tested on a physical phone. The first beta ships offline-only: without accounts, sync, cited explanations, weather risk, NDVI, or online map tiles. Today the app can be built from source (see [Run locally](#run-locally)).
 
 Smallholder and medium-scale producers of coffee (*Coffea arabica*), cacao (*Theobroma cacao*) and banana (*Musa* spp.) in Costa Rica often work in mountain or rural plots with weak or no mobile signal. Spotting diseases early, such as coffee leaf rust (*Hemileia vastatrix*), cacao frosty pod rot (*Moniliophthora roreri*) or banana black Sigatoka (*Pseudocercospora fijiensis*), matters for timing controls, yet cloud-only tools fail when the connection drops.
 
@@ -112,7 +112,7 @@ Release build of the v7 design on an Android 15 emulator, in Spanish (the defaul
 
 | Home | Camera | Settings |
 | :---: | :---: | :---: |
-| <img src="docs/assets/screenshots/home.png" width="240" alt="Home: crop tiles for coffee, cacao and banana, recent scans and the scan button"> | <img src="docs/assets/screenshots/camera.png" width="240" alt="Camera: framing guide, photo tips, gallery, shutter and torch"> | <img src="docs/assets/screenshots/settings.png" width="240" alt="Settings: theme, language, scan location, storage and account"> |
+| <img src="docs/assets/screenshots/home.png" width="240" alt="Home: crop tiles for coffee, cacao and banana, recent scans and the scan button"> | <img src="docs/assets/screenshots/camera.png" width="240" alt="Camera: framing guide, photo tips, gallery, shutter and torch"> | <img src="docs/assets/screenshots/settings.png" width="240" alt="Settings: theme, language, scan location, storage and about"> |
 
 Screenshots of a diagnosis result will be added with the field validation (#38), so they show a real farm photo.
 

@@ -172,7 +172,11 @@ Optional online capabilities are controlled by five compile-time flags in [`app/
 | `ndvi` | `EXPO_PUBLIC_FEATURE_NDVI` | Off | Enables Sentinel-2 NDVI history on Plot Detail. |
 | `onlineMapTiles` | `EXPO_PUBLIC_FEATURE_MAP_TILES` | Off | Enables online map tiles; when off, plots render on a plain local map. |
 
-When a switch is off, its buttons and UI entry points are hidden, its routes are inactive, and the app makes no network calls for it. With all five switches off, the app works completely offline for diagnosis (photo gate and crop models), farms, plots, and history.
+When a switch is off, its buttons and UI entry points are hidden, its routes are inactive, and the app makes no network calls for it. With all five switches off, the app works completely offline for diagnosis (photo gate and crop models), farms, plots, and history:
+
+- **No `INTERNET` permission in offline release builds (`#235`)**: `app/plugins/withOfflineBuild.js` always excludes unused ML Kit, `datatransport`, and Firebase Gradle dependencies pulled in by `expo-camera` (keeping matching ProGuard `-dontwarn` rules). When all five switches are off at prebuild time, it writes a managed `android/app/src/release/AndroidManifest.xml` with `<uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>` while leaving debug builds (Metro) and `ACCESS_NETWORK_STATE` untouched. `.github/scripts/verify_android_artifact.py` enforces these guarantees on release APKs and AABs (with `--offline` in `.github/workflows/release.yml` when all switches are off).
+- **No Android cloud backup (`#235`)**: `app/app.json` sets `android.allowBackup: false` so Android Auto Backup does not copy local SQLite records or scan photos to cloud storage.
+- **Physical deletion of soft-deleted local records (`#235`)**: Because soft-deleted tombstones (`deleted_at`) are never synced when `accounts` is off, `purgeDeletedRecords()` in `app/src/services/localCleanup.ts` runs once at startup (sequentially after `retryPendingPhotoCleanup()`) to delete tombstoned `scans`, `plots`, and `farms`, orphaned `scan_explanations`, and unreferenced scan photos while preserving in-session undo.
 
 ---
 

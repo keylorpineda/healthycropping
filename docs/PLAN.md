@@ -181,6 +181,7 @@ This document tracks the phased delivery of **HealthyCropping** (`com.keylorpine
 - [x] Add compile-time switches for accounts/sync (`EXPO_PUBLIC_FEATURE_ACCOUNTS`) and cited explanations (`EXPO_PUBLIC_FEATURE_EXPLANATIONS`), both off by default (`#229`).
 - [x] Add the on-device `TinyCLIP ViT-8M/16` int8 photo gate (`photo_gate_v0.1.0_int8.tflite`) before disease inference so off-crop photos ask for a retake without saving, adding to history, or syncing (`#230`).
 - [x] Update project documentation for commercial readiness, compile-time feature switches, the photo gate, and planned Google Play and GitHub Releases channels (`#233`).
+- [x] Prepare the first offline-only beta: exclude unused ML Kit and transport dependencies, strip `android.permission.INTERNET` in offline release builds, disable Android cloud backup (`allowBackup: false`), physically purge soft-deleted records and orphan photos on launch when accounts are off, align offline-visible copy, and enforce manifest/DEX checks in `verify_android_artifact.py` (`#235`).
 
 ### Done when
 - `ci.yml` is green across all suites, `docs/FIELD_VALIDATION.md` and `README.md` are complete with real evaluation artifacts, and GitHub Release `v1.0.0` is live with the signed/installable APK and `.tflite` models attached.
