@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Overexposed photos now ask for a retake. One with a diseased cacao pod was shown as healthy at 95% (`#261`).
 - Android 8 is now the minimum version. The app opened on Android 7 but closed when starting a scan, because the TensorFlow Lite library does not run there (`#256`).
 - The splash waits for the temporary photo cleanup, so a slow launch can no longer delete a photo taken right after it (`#241`).
 - The offline plan asks for the plot location before drawing a boundary; without it the plan opened at country scale and the area was meaningless (`#241`).
@@ -54,7 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A release without the signing key fails instead of falling back to the debug key (`#221`).
 - The app runs on Expo SDK 54, React Native 0.81 and React 19.1 and targets Android 16, API 36 (`#216`, `#217`).
 - On-device inference uses `react-native-fast-tflite` 2.0, built for 16 KB memory pages (`#217`).
-- Only the photo gate and the last crop model stay in memory. On the test phone, scanning two crops went from 251 MB to 213 MB, under the 250 MB target (`#75`).
+- Only the photo gate and the last crop model stay in memory (`#75`).
+- Memory no longer grows with every scan. On the test phone, 45 scans in a row had reached 413 MB; now it stays at about 215 MB after 30 (`#261`).
 
 ### Removed
 
