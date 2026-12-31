@@ -39,7 +39,13 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
   describe('OnboardingScreen', () => {
     it('renders slide 1 and navigates through 3 slides to disclaimer acceptance', () => {
       const onCompleteMock = jest.fn();
-      renderWithTheme(<OnboardingScreen onComplete={onCompleteMock} />);
+      renderWithTheme(
+        <OnboardingScreen
+          onComplete={onCompleteMock}
+          onOpenTerms={jest.fn()}
+          onOpenPrivacy={jest.fn()}
+        />,
+      );
 
       // Slide 1
       expect(screen.getByTestId('slide-1-title')).toHaveTextContent('Diagnóstico fuera de línea');
@@ -78,7 +84,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
     });
 
     it('skip button jumps directly to final disclaimer slide', () => {
-      renderWithTheme(<OnboardingScreen />);
+      renderWithTheme(<OnboardingScreen onOpenTerms={jest.fn()} onOpenPrivacy={jest.fn()} />);
 
       const skipBtn = screen.getByTestId('onboarding-skip-btn');
       fireEvent.press(skipBtn);
@@ -89,7 +95,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
 
     it('renders correctly in English when language is en', async () => {
       await i18n.changeLanguage('en');
-      renderWithTheme(<OnboardingScreen />);
+      renderWithTheme(<OnboardingScreen onOpenTerms={jest.fn()} onOpenPrivacy={jest.fn()} />);
 
       expect(screen.getByTestId('slide-1-title')).toHaveTextContent('Offline Crop Diagnosis');
     });

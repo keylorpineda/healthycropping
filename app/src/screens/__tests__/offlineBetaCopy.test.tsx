@@ -183,7 +183,13 @@ describe('offline beta visible copy (#235)', () => {
       usePreferencesStore.setState({ language: lang });
 
       // 1. Onboarding (all 3 slides)
-      const onboarding = renderWithTheme(<OnboardingScreen onComplete={jest.fn()} />);
+      const onboarding = renderWithTheme(
+        <OnboardingScreen
+          onComplete={jest.fn()}
+          onOpenTerms={jest.fn()}
+          onOpenPrivacy={jest.fn()}
+        />,
+      );
       const onboardingStrings: string[] = [];
       onboardingStrings.push(...collectVisibleStrings(onboarding.toJSON() as JsonNode));
       fireEvent.press(screen.getByTestId('onboarding-next-btn'));

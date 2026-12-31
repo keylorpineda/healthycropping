@@ -19,8 +19,9 @@ import { fontScaleLimits, layoutSpacing, useTheme } from '@/theme';
 
 export interface OnboardingScreenProps {
   onComplete?: () => void;
-  onOpenTerms?: () => void;
-  onOpenPrivacy?: () => void;
+  /** Required: every host of this screen must open the legal texts. */
+  onOpenTerms: () => void;
+  onOpenPrivacy: () => void;
   testID?: string;
 }
 
@@ -235,7 +236,7 @@ export function OnboardingScreen({
 
               <View style={styles.legalLinksRow} testID="onboarding-legal-links">
                 <Pressable
-                  onPress={() => onOpenTerms?.()}
+                  onPress={onOpenTerms}
                   accessibilityRole="link"
                   accessibilityLabel={t('onboarding.termsLink')}
                   android_ripple={{ color: theme.colors.hairline }}
@@ -260,7 +261,7 @@ export function OnboardingScreen({
                   ·
                 </Text>
                 <Pressable
-                  onPress={() => onOpenPrivacy?.()}
+                  onPress={onOpenPrivacy}
                   accessibilityRole="link"
                   accessibilityLabel={t('onboarding.privacyLink')}
                   android_ripple={{ color: theme.colors.hairline }}

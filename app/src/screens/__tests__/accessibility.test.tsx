@@ -202,7 +202,9 @@ describe('Accessibility Suite', () => {
   });
 
   it('audits OnboardingScreen and verifies 52dp primary buttons, progressbar dots, and slide 3 checkbox', () => {
-    renderWithTheme(<OnboardingScreen onComplete={jest.fn()} />);
+    renderWithTheme(
+      <OnboardingScreen onComplete={jest.fn()} onOpenTerms={jest.fn()} onOpenPrivacy={jest.fn()} />,
+    );
 
     const dots = screen.getByTestId('onboarding-dots');
     expect(dots.props.accessibilityRole).toBe('progressbar');
