@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A release without the signing key fails instead of falling back to the debug key (`#221`).
 - The app runs on Expo SDK 54, React Native 0.81 and React 19.1 and targets Android 16, API 36 (`#216`, `#217`).
 - On-device inference uses `react-native-fast-tflite` 2.0, built for 16 KB memory pages (`#217`).
+- Only the photo gate and the last crop model stay in memory. On the test phone, scanning two crops went from 251 MB to 213 MB, under the 250 MB target (`#75`).
 
 ### Removed
 
