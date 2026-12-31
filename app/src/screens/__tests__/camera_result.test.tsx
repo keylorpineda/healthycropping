@@ -62,7 +62,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       expect(screen.getByTestId('photo-tips-sheet-title')).toHaveTextContent('Consejos para Café');
       expect(screen.getByTestId('photo-tips-sheet-close')).toHaveTextContent('Cerrar');
       expect(screen.getByTestId('photo-tips-sheet-tip-1')).toHaveTextContent(
-        /enfoca el envés de la hoja/i,
+        /enfoque el envés de la hoja/i,
       );
 
       const confirmBtn = screen.getByTestId('photo-tips-sheet-confirm-btn');
@@ -74,14 +74,14 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
     it('renders tips for cacao crop', () => {
       renderWithTheme(<PhotoTipsSheet visible={true} crop="cacao" onClose={jest.fn()} />);
       expect(screen.getByTestId('photo-tips-sheet-tip-1')).toHaveTextContent(
-        /fotografía la mazorca completa/i,
+        /fotografíe la mazorca completa/i,
       );
     });
 
     it('renders tips for banana crop', () => {
       renderWithTheme(<PhotoTipsSheet visible={true} crop="banana" onClose={jest.fn()} />);
       expect(screen.getByTestId('photo-tips-sheet-tip-1')).toHaveTextContent(
-        /captura las estrías y manchas/i,
+        /capture las estrías y manchas/i,
       );
     });
   });
