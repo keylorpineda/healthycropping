@@ -53,9 +53,12 @@ mypy_path = "src"
 
 [[tool.mypy.overrides]]
 module = [
+    "ai_edge_litert.*",
     "imagehash.*",
     "keras.*",
     "tensorflow.*",
+    "torch.*",
+    "transformers.*",
 ]
 ignore_missing_imports = true
 
