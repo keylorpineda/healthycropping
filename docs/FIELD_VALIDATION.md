@@ -36,12 +36,24 @@ Measured with dataset photos picked from the gallery, not with plants in the fie
 
 | Measure | Result | Target | Met |
 |---|---|---|---|
-| Model inference (two scans) | 177 ms and 277 ms | < 300 ms | Yes |
-| Photo to result, total | about 2.1 to 2.35 s | none set | n/a |
+| Model inference, 44 scans of the three crops | p50 199 ms, p95 255 ms, max 290 ms | < 300 ms | Yes |
+| Photo gate, 51 scans | p50 1050 ms, p95 1310 ms | none set | n/a |
+| Photo to result, total, 44 scans | p50 2.0 s, p95 2.4 s | none set | n/a |
 | Cold start | 0.8 to 1.3 s | none set | n/a |
-| Peak app memory (PSS), before `#75` | 292 MB | < 250 MB | No |
-| Peak app memory (PSS), after `#75`, cacao and banana scans | 213 MB | < 250 MB | Yes |
+| Memory (PSS) over 45 scans in one session, before `#261` | grew from 286 to 413 MB | < 250 MB | No |
+| Memory (PSS) after 30 scans in one session, after `#261` | 215 MB, no growth | < 250 MB | Yes |
+| Highest peak during those 30 scans | 276 MB in 2 scans, 245 MB or less in the rest | < 250 MB | No |
 | arm64 APK size | 78.4 MB | < 80 MB | Yes |
+
+Results of 30 dataset photos, 10 per crop. They come from the training sources (coffee photos are enlarged from the data report), so this says nothing about field accuracy:
+
+| Crop | Correct | Asked for another photo | Wrong |
+|---|---|---|---|
+| Coffee | 7 | 3 | 0 |
+| Banana | 10 | 0 | 0 |
+| Cacao | 6 | 4 | 0 |
+
+Bad photos, five per crop (blurred, dark, overexposed, too far, not a plant): 14 of 15 asked for another photo. An overexposed pod with moniliasis was shown as healthy at 95%; with `#261` it asks for another photo.
 
 ---
 

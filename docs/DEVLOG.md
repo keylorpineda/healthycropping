@@ -639,3 +639,11 @@ This log documents what was built, key architectural decisions, and technical pr
 - **Legal texts**: the markers of the privacy policy and terms are filled, with the owner of the Play developer account as controller and Costa Rica as governing law. Releases and the `Legal Site` workflow are no longer blocked by them.
 - **Play Console**: the app exists as a draft with the Spanish listing, icon, feature graphic and seven screenshots. Its dashboard asks for a closed test with 12 testers for 14 days before production.
 - **Not done**: the privacy policy URL (needs GitHub Pages), the app content declarations, the signed bundle and the outdoor phone test.
+
+### On-Device Test Results: Latency, Memory and Bad Photos (`#189`, `#261`) (2026-12-31)
+
+- **Phone**: HONOR WDY-LX3, Android 14, 6 GB RAM, 1.1.0 test build. 30 dataset photos and 15 bad photos picked from the gallery; numbers in `docs/FIELD_VALIDATION.md` section 2.1. The timings come from the log exported by the app: 1,286 valid lines, no errors, no personal data. The only suspected crashes in it follow restarts forced during the tests.
+- **Memory grew about 7 MB per scan**: the 213 MB measured for `#75` came from too few scans. React Native's `Image` kept each decoded photo, and Hermes does not count the native memory of tensors, so it rarely collected it. User photos now use `expo-image` with `cachePolicy="none"`, and `runInference` asks for a collection when it ends. The same 30 photos gave the same results before and after.
+- **Overexposed photos**: the quality check only covered dark and blurred photos. A photo with more than 35% burnt-out pixels now asks for a retake; 17 of 3,490 cacao and 0 of 1,313 banana dataset photos exceed that limit. Coffee was not measured because its dataset is not on this computer.
+- **Location and diagnostics**: the phone got location fixes. Export, the record switch and delete work. HONOR hides app output from `adb logcat`, so use the export there.
+- **Still not measured or met**: accuracy with real plants (`#38`), the camera with a real plant, phones with less memory, the 32-bit APK, and the 250 MB peak (`#75`): 2 of 30 scans touched 276 MB.
