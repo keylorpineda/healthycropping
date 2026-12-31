@@ -159,7 +159,7 @@ describe('commercial switches (all OFF by default)', () => {
     expect(screen.getByTestId('plot-detail-map')).toBeTruthy();
     expect(screen.getByTestId('plot-detail-hotspots')).toBeTruthy();
     expect(screen.getByTestId('plot-detail-map-offline-notice')).toHaveTextContent(
-      'Mapa sin imagen de fondo: se muestran su parcela y sus diagnósticos',
+      'Plano sin imagen de fondo: se muestran su lote y sus diagnósticos',
     );
     const detailMapStyle = screen.getByTestId('plot-detail-map-view').props.mapStyle;
     expect(JSON.stringify(detailMapStyle)).not.toContain('http');
@@ -173,7 +173,7 @@ describe('commercial switches (all OFF by default)', () => {
     expect(screen.queryByText(/OpenStreetMap/i)).toBeNull();
     expect(screen.queryByTestId('plot-map-attribution')).toBeNull();
     expect(screen.getByTestId('plot-map-offline-notice')).toHaveTextContent(
-      'Mapa sin imagen de fondo: se muestran su parcela y sus diagnósticos',
+      'Plano sin imagen de fondo: se muestran su lote y sus diagnósticos',
     );
     const editorMapView = screen.getByTestId('plot-map-view');
     expect(JSON.stringify(editorMapView.props.mapStyle)).not.toContain('http');

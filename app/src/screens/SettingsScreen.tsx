@@ -302,6 +302,18 @@ export function SettingsScreen({
               ? t('settings.storageWithSize', { size: installedSize })
               : t('settings.storageWithoutSize')}
           </Text>
+          {!FEATURES.accounts ? (
+            <Text
+              maxFontSizeMultiplier={fontScaleLimits.body}
+              style={[
+                theme.typography.cardBody,
+                { color: theme.colors.textSecondary, marginTop: theme.spacing.sm },
+              ]}
+              testID="settings-storage-local-only"
+            >
+              {t('settings.storageLocalOnly')}
+            </Text>
+          ) : null}
         </Card>
 
         {/* Account & Sync Section */}
