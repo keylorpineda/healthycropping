@@ -25,7 +25,7 @@ export function LegalScreen({ document, onBack, testID }: LegalScreenProps): Rea
 
   return (
     <SafeAreaView
-      edges={['top', 'left', 'right']}
+      edges={['top', 'left', 'right', 'bottom']}
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID ?? `legal-screen-${document}`}
     >

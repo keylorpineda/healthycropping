@@ -277,7 +277,7 @@ export function LicensesScreen({
 
   return (
     <SafeAreaView
-      edges={['top', 'left', 'right']}
+      edges={['top', 'left', 'right', 'bottom']}
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
