@@ -7,7 +7,16 @@ interface ApkSizePlugin {
   PROGUARD_MARKER: string;
 }
 
+interface ManifestItem {
+  $: Record<string, string>;
+}
+
+interface TestManifest {
+  manifest: { $: Record<string, string>; application: { 'meta-data'?: ManifestItem[] }[] };
+}
+
 interface OfflineBuildPlugin {
+  removeMlKitMetaData: (manifest: TestManifest) => TestManifest;
   (config: Record<string, unknown>): Record<string, unknown>;
   FEATURE_ENV_VARS: readonly string[];
   GRADLE_MARKER: string;
@@ -34,6 +43,7 @@ const {
   PROGUARD_MARKER,
   MANIFEST_MARKER,
   isOfflineBuild,
+  removeMlKitMetaData,
   applyOfflineExclusions,
   applyOfflineProguardRules,
   buildOfflineReleaseManifest,
@@ -43,6 +53,31 @@ const {
 describe('withOfflineBuild config plugin', () => {
   it('exports the config plugin as the default function', () => {
     expect(typeof plugin).toBe('function');
+  });
+
+  describe('removeMlKitMetaData', () => {
+    it('drops the barcode module request once and keeps other meta-data', () => {
+      const other = { $: { 'android:name': 'other', 'android:value': 'x' } };
+      const input: TestManifest = {
+        manifest: { $: {}, application: [{ 'meta-data': [other] }] },
+      };
+      const result = removeMlKitMetaData(removeMlKitMetaData(input));
+      expect(result.manifest.$['xmlns:tools']).toBe('http://schemas.android.com/tools');
+      expect(result.manifest.application[0]?.['meta-data']).toEqual([
+        other,
+        {
+          $: {
+            'android:name': 'com.google.mlkit.vision.DEPENDENCIES',
+            'tools:node': 'remove',
+          },
+        },
+      ]);
+    });
+
+    it('works without existing meta-data', () => {
+      const result = removeMlKitMetaData({ manifest: { $: {}, application: [{}] } });
+      expect(result.manifest.application[0]?.['meta-data']).toHaveLength(1);
+    });
   });
 
   describe('isOfflineBuild', () => {

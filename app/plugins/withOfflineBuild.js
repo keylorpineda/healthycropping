@@ -8,6 +8,8 @@
  *   even though the app never scans barcodes (`CameraUtils.isMLKitBarcodeScannerAvailable()`
  *   checks via `Class.forName` and returns false when absent). Excluding them here keeps
  *   them out of every build.
+ * - `expo-camera` also declares `com.google.mlkit.vision.DEPENDENCIES`, which asks Google Play
+ *   services to install the barcode module; the merged manifest drops it.
  * - ProGuard `-dontwarn` rules are kept in their own marker block so `withApkSize`
  *   rules remain intact.
  * - When every `EXPO_PUBLIC_FEATURE_*` switch is off (anything other than `"1"`), a
@@ -16,7 +18,11 @@
  *   untouched. Turning any switch on deletes the managed file. An unmanaged file without
  *   the plugin marker is never overwritten (throws an error).
  */
-const { withAppBuildGradle, withDangerousMod } = require('expo/config-plugins');
+const {
+  withAndroidManifest,
+  withAppBuildGradle,
+  withDangerousMod,
+} = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
@@ -62,6 +68,23 @@ const OFFLINE_RELEASE_MANIFEST = `${MANIFEST_MARKER}
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
 </manifest>
 `;
+
+const MLKIT_DEPENDENCIES_KEY = 'com.google.mlkit.vision.DEPENDENCIES';
+
+/** Marks the ML Kit meta-data merged from `expo-camera` for removal; idempotent. */
+function removeMlKitMetaData(androidManifest) {
+  const { manifest } = androidManifest;
+  manifest.$['xmlns:tools'] = 'http://schemas.android.com/tools';
+  const application = manifest.application[0];
+  const others = (application['meta-data'] ?? []).filter(
+    (item) => item.$['android:name'] !== MLKIT_DEPENDENCIES_KEY,
+  );
+  application['meta-data'] = [
+    ...others,
+    { $: { 'android:name': MLKIT_DEPENDENCIES_KEY, 'tools:node': 'remove' } },
+  ];
+  return androidManifest;
+}
 
 /** Returns true when none of the five online feature flags is set to `"1"`. */
 function isOfflineBuild(env = process.env) {
@@ -119,6 +142,10 @@ function syncOfflineReleaseManifest(platformProjectRoot, offline) {
 }
 
 function withOfflineBuild(config) {
+  config = withAndroidManifest(config, (modConfig) => {
+    modConfig.modResults = removeMlKitMetaData(modConfig.modResults);
+    return modConfig;
+  });
   config = withAppBuildGradle(config, (modConfig) => {
     if (modConfig.modResults.language !== 'groovy') {
       throw new Error('withOfflineBuild: only Groovy build.gradle files are supported.');
@@ -148,6 +175,7 @@ module.exports.GRADLE_END_MARKER = GRADLE_END_MARKER;
 module.exports.PROGUARD_MARKER = PROGUARD_MARKER;
 module.exports.PROGUARD_END_MARKER = PROGUARD_END_MARKER;
 module.exports.MANIFEST_MARKER = MANIFEST_MARKER;
+module.exports.removeMlKitMetaData = removeMlKitMetaData;
 module.exports.isOfflineBuild = isOfflineBuild;
 module.exports.applyOfflineExclusions = applyOfflineExclusions;
 module.exports.applyOfflineProguardRules = applyOfflineProguardRules;
