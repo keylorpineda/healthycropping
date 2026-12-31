@@ -22,5 +22,5 @@ If you need help installing, using, or building **HealthyCropping**, please chec
 
 ## Maintainer Contact
 
-- **Author & Maintainer**: Keylor Pineda ([@keylorpineda](https://github.com/keylorpineda))
+- **Authors & Maintainers**: Jefferson Abarca ([@JAbarca74](https://github.com/JAbarca74)) and Keylor Pineda ([@keylorpineda](https://github.com/keylorpineda))
 - **Security Issues**: Please follow [`SECURITY.md`](SECURITY.md) and use GitHub Security Advisories instead of public issues.
