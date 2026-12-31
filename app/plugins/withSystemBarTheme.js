@@ -5,8 +5,11 @@
  * phone's own dark mode setting. When the user picks another theme in the app, the night mode
  * changes but the buttons do not, so they end up almost invisible. This updates them on every
  * configuration change (`uiMode` is already in the activity's `configChanges`).
+ *
+ * It also turns off right-to-left mirroring: the app only speaks Spanish and English, so a phone
+ * set to Arabic showed Spanish text in a mirrored layout, logo included.
  */
-const { withMainActivity } = require('expo/config-plugins');
+const { AndroidConfig, withAndroidManifest, withMainActivity } = require('expo/config-plugins');
 
 const MARKER = '  // healthycropping: navigation buttons follow the app theme';
 const METHOD = `${MARKER}
@@ -30,8 +33,13 @@ function addSystemBarTheme(contents) {
 }
 
 function withSystemBarTheme(config) {
-  return withMainActivity(config, (mod) => {
+  const withButtons = withMainActivity(config, (mod) => {
     mod.modResults.contents = addSystemBarTheme(mod.modResults.contents);
+    return mod;
+  });
+  return withAndroidManifest(withButtons, (mod) => {
+    const application = AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults);
+    application.$['android:supportsRtl'] = 'false';
     return mod;
   });
 }

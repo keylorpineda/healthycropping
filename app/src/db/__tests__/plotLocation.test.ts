@@ -1,6 +1,17 @@
 import type * as SQLite from 'expo-sqlite';
 
-import { initDatabase, parsePlotLocation } from '../index';
+import { initDatabase, parseAreaHa, parsePlotLocation } from '../index';
+
+describe('parseAreaHa (#250)', () => {
+  it('reads a decimal point or comma', () => {
+    expect(parseAreaHa('2.5')).toBe(2.5);
+    expect(parseAreaHa(' 2,5 ')).toBe(2.5);
+  });
+
+  it('returns null for empty, zero, negative or wrong text', () => {
+    for (const text of ['', '0', '-3', 'abc', '1,2,3']) expect(parseAreaHa(text)).toBeNull();
+  });
+});
 
 describe('parsePlotLocation', () => {
   it('accepts an empty location as null coordinates', () => {
