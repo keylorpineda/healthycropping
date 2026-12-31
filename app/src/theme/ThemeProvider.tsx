@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useMemo } from 'react';
-import { useColorScheme } from 'react-native';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
 
 import { usePreferencesStore } from '@/stores/preferences';
 import { darkTheme, lightTheme, type Theme } from './theme';
@@ -14,6 +14,13 @@ export interface ThemeProviderProps {
 export function ThemeProvider({ children, forcedTheme }: ThemeProviderProps): React.JSX.Element {
   const systemColorScheme = useColorScheme();
   const themePreference = usePreferencesStore((state) => state.theme);
+
+  // Android draws its navigation buttons for the native color scheme, so an in-app theme that
+  // differs from the phone setting must reach the native side too (#250).
+  useEffect(() => {
+    if (forcedTheme) return;
+    Appearance.setColorScheme(themePreference === 'system' ? null : themePreference);
+  }, [forcedTheme, themePreference]);
 
   const activeTheme = useMemo<Theme>(() => {
     if (forcedTheme) {

@@ -182,9 +182,22 @@ function HistoryScanRow({
                 { color: theme.colors.textSecondary },
               ]}
             >
-              {`· ${cropLabel} · ${formattedDate}`}
+              {`· ${cropLabel}`}
             </Text>
           </View>
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={fontScaleLimits.control}
+            style={[
+              theme.typography.chipLabel,
+              withFontFamily('body', fontWeights.regular),
+              styles.rowDate,
+              { color: theme.colors.textSecondary },
+            ]}
+            testID={`history-scan-date-${item.id}`}
+          >
+            {formattedDate}
+          </Text>
         </View>
 
         <View style={styles.rowTrailing}>
@@ -569,6 +582,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 3,
+  },
+  rowDate: {
+    marginTop: 2,
   },
   metaTail: {
     flex: 1,
