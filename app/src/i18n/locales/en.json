@@ -451,6 +451,8 @@
     "mapLabel_other": "Plot map with {{count}} marked points",
     "previewLabel": "Map with the plot boundary",
     "pointLabel": "Map centered on the plot location",
+    "needsLocation": "Add the plot location first",
+    "needsLocationDescription": "Go back to the plot and enter its latitude and longitude. The plan then opens at the right scale and the drawn area is real.",
     "offlineNotice": "Plan without background imagery: showing your plot and diagnoses",
     "errors": {
       "tooFewPoints": "Mark at least 3 distinct points.",

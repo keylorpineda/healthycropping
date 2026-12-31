@@ -62,7 +62,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       expect(screen.getByTestId('photo-tips-sheet-title')).toHaveTextContent('Consejos para Café');
       expect(screen.getByTestId('photo-tips-sheet-close')).toHaveTextContent('Cerrar');
       expect(screen.getByTestId('photo-tips-sheet-tip-1')).toHaveTextContent(
-        /enfoca el envés de la hoja/i,
+        /enfoque el envés de la hoja/i,
       );
 
       const confirmBtn = screen.getByTestId('photo-tips-sheet-confirm-btn');
@@ -74,14 +74,14 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
     it('renders tips for cacao crop', () => {
       renderWithTheme(<PhotoTipsSheet visible={true} crop="cacao" onClose={jest.fn()} />);
       expect(screen.getByTestId('photo-tips-sheet-tip-1')).toHaveTextContent(
-        /fotografía la mazorca completa/i,
+        /fotografíe la mazorca completa/i,
       );
     });
 
     it('renders tips for banana crop', () => {
       renderWithTheme(<PhotoTipsSheet visible={true} crop="banana" onClose={jest.fn()} />);
       expect(screen.getByTestId('photo-tips-sheet-tip-1')).toHaveTextContent(
-        /captura las estrías y manchas/i,
+        /capture las estrías y manchas/i,
       );
     });
   });
@@ -107,7 +107,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
         screen.getByTestId('analyzing-overlay-mark-leaf', { includeHiddenElements: true }),
       ).toBeTruthy();
 
-      expect(screen.getByTestId('analyzing-overlay-title')).toHaveTextContent('Revisando tu hoja…');
+      expect(screen.getByTestId('analyzing-overlay-title')).toHaveTextContent('Revisando su hoja…');
       expect(screen.queryByTestId('analyzing-overlay-scan-line')).toBeNull();
       expect(screen.queryByText(/%/)).toBeNull();
       expect(screen.queryByText(/En el teléfono/i)).toBeNull();
@@ -125,7 +125,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
         <AnalyzingOverlay imageUri="file:///test/pod.jpg" crop="cacao" />,
       );
       expect(screen.getByTestId('analyzing-overlay-title')).toHaveTextContent(
-        'Revisando tu mazorca…',
+        'Revisando su mazorca…',
       );
 
       await act(async () => {
@@ -170,7 +170,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       expect(screen.getByTestId('camera-crop-badge')).toHaveTextContent('Café · Hoja');
       expect(screen.getByTestId('camera-framing-guide')).toBeTruthy();
       expect(screen.getByTestId('camera-framing-hint')).toHaveTextContent(
-        'Centra una sola hoja a 15–20 cm',
+        'Centre una sola hoja a 15–20 cm',
       );
       expect(screen.getByTestId('camera-shutter-label')).toHaveTextContent('Tomar foto');
 
@@ -191,10 +191,10 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
 
       // Toggle Torch
       const torchBtn = screen.getByTestId('camera-torch-btn');
-      expect(torchBtn).toHaveTextContent('Luz: Off');
+      expect(torchBtn).toHaveTextContent('Luz: no');
       expect(screen.getByTestId('camera-view').props.enableTorch).toBe(false);
       fireEvent.press(torchBtn);
-      expect(torchBtn).toHaveTextContent('Luz: On');
+      expect(torchBtn).toHaveTextContent('Luz: sí');
       expect(screen.getByTestId('camera-view').props.enableTorch).toBe(true);
 
       // Close button
@@ -209,7 +209,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       );
       expect(screen.getByTestId('camera-crop-badge')).toHaveTextContent('Cacao · Mazorca');
       expect(screen.getByTestId('camera-framing-hint')).toHaveTextContent(
-        'Encuadra la mazorca completa',
+        'Encuadre la mazorca completa',
       );
 
       rerender(
@@ -219,7 +219,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       );
       expect(screen.getByTestId('camera-crop-badge')).toHaveTextContent('Banano · Hoja');
       expect(screen.getByTestId('camera-framing-hint')).toHaveTextContent(
-        'Encuadra las manchas de la hoja',
+        'Encuadre las manchas de la hoja',
       );
     });
 
@@ -440,13 +440,13 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       );
 
       expect(screen.getByTestId('result-low-confidence-step-1')).toHaveTextContent(
-        /01.*Acércate a 15–20 cm/,
+        /01.*Acérquese a 15–20 cm/,
       );
       expect(screen.getByTestId('result-low-confidence-step-2')).toHaveTextContent(
-        /02.*Busca luz natural pareja/,
+        /02.*Busque luz natural pareja/,
       );
       expect(screen.getByTestId('result-low-confidence-step-3')).toHaveTextContent(
-        /03.*Mantén firme un segundo/,
+        /03.*Mantenga firme un segundo/,
       );
 
       const retakeBtn = screen.getByTestId('result-low-confidence-retake-btn');

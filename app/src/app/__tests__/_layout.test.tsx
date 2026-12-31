@@ -93,7 +93,7 @@ describe('RootLayout font loading', () => {
     });
   });
 
-  it('mounts KineticSplash overlay on cold start and removes it once finished', () => {
+  it('mounts KineticSplash overlay on cold start and removes it once finished', async () => {
     jest.useFakeTimers();
     usePreferencesStore.setState({ hydrated: true });
     try {
@@ -102,10 +102,38 @@ describe('RootLayout font loading', () => {
       expect(getByTestId('root-stack')).toBeTruthy();
       expect(getByTestId('kinetic-splash')).toBeTruthy();
 
-      act(() => {
-        jest.advanceTimersByTime(duration.splashTotal);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(duration.splashTotal);
       });
 
+      expect(queryByTestId('kinetic-splash')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('keeps the splash up until the temporary photo cleanup ends (#241)', async () => {
+    jest.useFakeTimers();
+    usePreferencesStore.setState({ hydrated: true });
+    let finishCleanup!: () => void;
+    jest.mocked(clearTemporaryPhotos).mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCleanup = resolve;
+        }),
+    );
+    try {
+      const { getByTestId, queryByTestId } = render(<RootLayout />);
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(duration.splashTotal * 2);
+      });
+      expect(getByTestId('kinetic-splash')).toBeTruthy();
+
+      await act(async () => {
+        finishCleanup();
+        await jest.advanceTimersByTimeAsync(duration.splashTotal);
+      });
       expect(queryByTestId('kinetic-splash')).toBeNull();
     } finally {
       jest.useRealTimers();

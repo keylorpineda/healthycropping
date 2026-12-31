@@ -178,6 +178,36 @@ describe('plot map UI', () => {
     expect(plotsRepository.getById(plot.id)?.boundary_geojson).toBeNull();
   });
 
+  it('asks for the plot location before drawing on the offline plan (#241)', () => {
+    setFeatureOverridesForTests({ onlineMapTiles: false });
+    const farm = farmsRepository.create({ name: 'Finca Aquiares', region: 'Turrialba' });
+    const unlocated = plotsRepository.create({ farm_id: farm.id, name: 'A', crop: 'coffee' });
+    const located = plotsRepository.create({
+      farm_id: farm.id,
+      name: 'B',
+      crop: 'coffee',
+      latitude: 9.66,
+      longitude: -84.02,
+    });
+    const outlined = plotsRepository.create({
+      farm_id: farm.id,
+      name: 'C',
+      crop: 'coffee',
+      boundary: SQUARE,
+    });
+
+    const first = renderWithTheme(<PlotMapScreen plotId={unlocated.id} />);
+    expect(screen.getByTestId('plot-map-needs-location')).toBeTruthy();
+    expect(screen.queryByTestId('plot-map-view')).toBeNull();
+    first.unmount();
+
+    for (const plot of [located, outlined]) {
+      const view = renderWithTheme(<PlotMapScreen plotId={plot.id} />);
+      expect(screen.getByTestId('plot-map-view')).toBeTruthy();
+      view.unmount();
+    }
+  });
+
   it('shows not found for a missing plot id', () => {
     renderWithTheme(<PlotMapScreen plotId="missing-plot-id" />);
     expect(screen.getByTestId('plot-map-not-found')).toBeTruthy();

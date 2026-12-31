@@ -455,6 +455,8 @@ describe('UI Component Library', () => {
 
       expect(screen.getByText('Plot Options')).toBeTruthy();
       expect(screen.getByText('Sheet Body')).toBeTruthy();
+      // A tap on Save must not be spent on closing the keyboard (#246).
+      expect(screen.getByTestId('test-sheet-body').props.keyboardShouldPersistTaps).toBe('handled');
 
       const closeBtn = screen.getByTestId('test-sheet-close');
       expect(closeBtn.props.accessibilityRole).toBe('button');

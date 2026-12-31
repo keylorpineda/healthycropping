@@ -1,5 +1,13 @@
 import React, { useEffect } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   useAnimatedStyle,
@@ -82,7 +90,9 @@ export function Sheet({
       testID={testID}
       accessibilityViewIsModal
     >
-      <View
+      {/* Edge-to-edge Android windows no longer resize for the keyboard (#246). */}
+      <KeyboardAvoidingView
+        behavior="padding"
         style={styles.modalRoot}
         accessibilityRole="none"
         accessibilityLabel={accessibilityLabel || title || 'Modal sheet'}
@@ -152,19 +162,23 @@ export function Sheet({
           </View>
 
           {/* Body */}
-          <View
-            style={[
+          <ScrollView
+            style={styles.bodyScroll}
+            contentContainerStyle={[
               styles.body,
               {
                 paddingHorizontal: layoutSpacing.sheetHorizontal,
                 paddingBottom: layoutSpacing.sheetBottom,
               },
             ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            testID={testID ? `${testID}-body` : 'sheet-body'}
           >
             {children}
-          </View>
+          </ScrollView>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -180,6 +194,7 @@ const styles = StyleSheet.create({
   sheetContainer: {
     width: '100%',
     maxHeight: '90%',
+    flexShrink: 1,
   },
   handle: {
     width: 36,
@@ -204,6 +219,10 @@ const styles = StyleSheet.create({
   },
   closeTextButton: {
     paddingHorizontal: 6,
+  },
+  bodyScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
   },
   body: {
     paddingTop: 8,
