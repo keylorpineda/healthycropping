@@ -65,6 +65,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Warn when the app configuration is missing
+        if: env.EXPO_PUBLIC_FEATURE_ACCOUNTS == '1'
         run: |
           if [ -z "${EXPO_PUBLIC_API_URL}" ]; then
             echo "::warning title=No API URL::EXPO_PUBLIC_API_URL is not set; this APK has sign-in, sync and cited explanations switched off."
@@ -176,10 +177,18 @@ jobs:
           done
           cp app/build/outputs/bundle/release/app-release.aab "../../healthycropping-${SAFE_REF}-play.aab"
 
-      - name: Verify models and 16 KB native libraries
+      - name: Verify models, manifest and 16 KB native libraries
         if: steps.plan.outputs.assemble == 'true'
         run: |
-          python3 .github/scripts/verify_android_artifact.py app/src/ml/models \
+          VERIFY_ARGS=()
+          if [ "${EXPO_PUBLIC_FEATURE_ACCOUNTS}" != "1" ] && \
+             [ "${EXPO_PUBLIC_FEATURE_EXPLANATIONS}" != "1" ] && \
+             [ "${EXPO_PUBLIC_FEATURE_WEATHER}" != "1" ] && \
+             [ "${EXPO_PUBLIC_FEATURE_NDVI}" != "1" ] && \
+             [ "${EXPO_PUBLIC_FEATURE_MAP_TILES}" != "1" ]; then
+            VERIFY_ARGS+=(--offline)
+          fi
+          python3 .github/scripts/verify_android_artifact.py "${VERIFY_ARGS[@]}" app/src/ml/models \
             healthycropping-*.apk healthycropping-*.aab
 
       - name: Verify permissions, signatures and checksums
