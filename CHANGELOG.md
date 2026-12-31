@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The "New farm" and "Add plot" sheets move above the keyboard and scroll when they do not fit; on Android 16 the keyboard covered every field (`#246`).
 - Spanish camera, tips and result texts use "usted" like the rest of the app, and the flash label no longer says "On/Off" (`#246`).
 - The crop symbol of each plot is visible in the light theme; it was white on white (`#246`).
+- Plot area accepts a decimal comma: `2,5` was saved as `2`. Farm altitude keeps digits only, so `1,300` is no longer saved as `1` (`#250`).
+- The Android navigation buttons follow the theme picked in the app; with a dark phone and the light theme they were almost invisible (`#250`).
+- Privacy policy, terms and licenses no longer scroll behind the navigation buttons, and history rows show the full crop and date (`#250`).
+- Phones set to a right-to-left language no longer mirror the Spanish layout and the logo (`#250`).
 
 ### Changed
 
