@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Linking,
   Pressable,
-  ScrollView,
   SectionList,
   StyleSheet,
   Text,
@@ -326,11 +325,7 @@ export function LicensesScreen({
         testID="license-detail-sheet"
       >
         {selected ? (
-          <ScrollView
-            style={styles.sheetScroll}
-            contentContainerStyle={styles.sheetContent}
-            showsVerticalScrollIndicator
-          >
+          <View style={styles.sheetContent}>
             <View style={styles.metaBlock}>
               <Text
                 maxFontSizeMultiplier={fontScaleLimits.control}
@@ -459,7 +454,7 @@ export function LicensesScreen({
             >
               {selected.fullText}
             </Text>
-          </ScrollView>
+          </View>
         ) : null}
       </Sheet>
     </SafeAreaView>
@@ -502,9 +497,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     flexShrink: 0,
-  },
-  sheetScroll: {
-    maxHeight: 440,
   },
   sheetContent: {
     paddingBottom: 16,
