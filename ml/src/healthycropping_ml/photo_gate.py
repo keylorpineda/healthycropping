@@ -13,14 +13,18 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import struct
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 CROPS: tuple[str, ...] = ("coffee", "cacao", "banana")
 MANIFEST_KINDS: tuple[str, ...] = ("good", "non_plant", "other_crop", "wrong_part")
@@ -34,6 +38,7 @@ TINYCLIP_REVISION: str = "a2a8c6eaa2549ad66eb7c31b85022bf58273a26c"
 TINYCLIP_WEIGHTS_SHA256: str = "9339ee3d736344d0ddcaa6c03edc9f89688f08caaea5401220885233da726fcc"
 TEXT_MAX_LENGTH: int = 77
 IMAGE_SIZE: int = 224
+APP_JPEG_QUALITY: int = 95
 
 NON_PLANT_MIN_REJECTION: float = 0.95
 GOOD_MAX_REJECTION: float = 0.05
@@ -495,7 +500,11 @@ def weighted_threshold(
     sources: Sequence[str] | np.ndarray,
     reject_fraction: float = 0.04,
 ) -> float:
-    """Pick the threshold rejecting ``reject_fraction`` with equal total weight per source."""
+    """Pick the threshold rejecting at most ``reject_fraction``, with equal weight per source.
+
+    The gate rejects scores strictly below the threshold, so the sample that sets it is
+    accepted. The fraction is a ceiling on rejected good photos, not a target to reach.
+    """
     score_arr = np.asarray(scores, dtype=np.float64)
     source_list = [str(s) for s in sources]
     if score_arr.ndim != 1 or score_arr.shape[0] == 0:
@@ -650,12 +659,30 @@ def summarize_manifest_scores(
     }
 
 
+def app_jpeg_round_trip(image: Image.Image) -> Image.Image:
+    """Encode and decode an image as the app does before normalizing it (JPEG, quality 95).
+
+    Mirrors ``preprocessImageUri`` in ``app/src/ml/preprocess.ts``.
+    """
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=APP_JPEG_QUALITY)
+    buffer.seek(0)
+    with Image.open(buffer) as decoded:
+        return decoded.convert("RGB")
+
+
 def evaluate_manifest(
     model_path: Path,
     manifest_path: Path,
     thresholds: Mapping[str, float] | None = None,
 ) -> dict[str, Any]:
-    """Preprocess manifest images identically to the app, run the TFLite gate, and summarize."""
+    """Preprocess manifest images like the app, run the TFLite gate, and summarize.
+
+    The JPEG round trip matches the app. The resize is Pillow bilinear, as in training: the
+    Android resizer is not available here, so scores next to a threshold can still differ.
+    """
     from healthycropping_ml.preprocess import image_to_normalized_tensor, load_clean_rgb_image
 
     entries = load_manifest(manifest_path)
@@ -666,7 +693,7 @@ def evaluate_manifest(
         image = load_clean_rgb_image(img_path, image_size=IMAGE_SIZE)
         if image is None:
             raise ValueError(f"Failed to load image: {img_path}")
-        tensors.append(image_to_normalized_tensor(image))
+        tensors.append(image_to_normalized_tensor(app_jpeg_round_trip(image)))
 
     batch = np.stack(tensors, axis=0)
     raw_scores = run_tflite_gate(model_path, batch)

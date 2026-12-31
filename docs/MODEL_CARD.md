@@ -206,6 +206,16 @@ Measured on held-out photos not used to tune thresholds (`720` non-plant photos 
 | `cacao` | `0.0749` | `95.1%` | `6.5%` | `57%` | Misses `<= 5%` good-photo target |
 | `banana` | `0.3080` | `100%` | `3.0%` | `66%` | Meets both targets |
 
+**Sensitivity to preprocessing (`#242`)**: the 720 non-plant photos were downloaded again and scored with the shipped file, together with the same cacao and banana photos. The coffee photos were not available for this run.
+
+| Preprocessing | Non-plant rejected (coffee / cacao / banana) | Good rejected (cacao / banana) |
+| :--- | :--- | :--- |
+| Pillow bilinear (table above) | `720` / `684` / `720` of `720` | `26` / `12` of `400` |
+| Pillow bilinear + JPEG quality 95, used by the evaluation script | `719` / `684` / `720` of `720` | `26` / `10` of `400` |
+| Bilinear without antialiasing + JPEG quality 95, pessimistic case | `719` / `690` / `713` of `720` | `26` / `10` of `400` |
+
+No target changes its status, but single photos can move by up to `0.44` in score. The exact Android resizer was not reproduced.
+
 ### 5.3 Reproduction
 Three scripts in `ml/scripts/` reproduce the prompt embeddings, TFLite export, and evaluation report from the pinned Hugging Face weights (`model.safetensors` and `config.json`):
 
