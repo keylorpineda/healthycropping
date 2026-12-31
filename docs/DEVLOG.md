@@ -609,3 +609,4 @@ This log documents what was built, key architectural decisions, and technical pr
 
 - **Launch cleanup race**: the temporary photo cleanup was not awaited, so on a slow phone it could still be deleting `Camera/` when the first photo was taken. `KineticSplash` now waits for it as well; `clearTemporaryPhotos` never throws, so a failed cleanup cannot block the app.
 - **Offline plan without a location**: with no tiles and no saved point, the plan opened at country scale and a drawn boundary covered kilometers. `PlotMapScreen` now asks for the plot location first. Plots that already have a point or a boundary open as before.
+- **Keyboard over form fields (`#246`)**: Android 16 forces edge-to-edge, so `adjustResize` no longer shrinks the window and the keyboard covered the whole farm and plot sheets. `Sheet` and `PlotDetailScreen` now use `KeyboardAvoidingView`, and the sheet body scrolls. Earlier emulator runs missed it because the on-screen keyboard was off.

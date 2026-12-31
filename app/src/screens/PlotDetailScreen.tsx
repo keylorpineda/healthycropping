@@ -187,7 +187,7 @@ export function PlotDetailScreen({
                       setLatitude(text);
                       setLocationError(null);
                     }}
-                    placeholder="e.g. 9.6611"
+                    placeholder={t('farms.placeholders.latitude')}
                     keyboardType="numbers-and-punctuation"
                     style={styles.field}
                     testID="plot-detail-latitude-input"
@@ -199,7 +199,7 @@ export function PlotDetailScreen({
                       setLongitude(text);
                       setLocationError(null);
                     }}
-                    placeholder="e.g. -84.0225"
+                    placeholder={t('farms.placeholders.longitude')}
                     keyboardType="numbers-and-punctuation"
                     style={styles.field}
                     testID="plot-detail-longitude-input"
