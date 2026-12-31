@@ -1,7 +1,7 @@
 import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tflite';
 
 import { diag } from '@/diagnostics';
-import { formatModelVersion, getModelResourceName } from './registry';
+import { formatModelVersion, getModelResourceName, PHOTO_GATE_REGISTRY } from './registry';
 import { type BaseModelRegistry } from './types';
 
 /**
@@ -15,9 +15,28 @@ export function getModelSource(registry: Pick<BaseModelRegistry, 'model_file'>):
 /**
  * Loaded interpreters keyed by registry `crop` key (crop models and `photo_gate`). Loading a
  * multi-MB model on every scan cost hundreds of milliseconds on the emulator (#75); a failed
- * load is dropped so the next scan retries.
+ * load is dropped so the next scan retries. Only the photo gate and the last crop stay loaded:
+ * each crop model holds about 35 MB, so keeping all of them broke the 250 MB memory budget (#75).
  */
 const loadedModels = new Map<string, Promise<TensorflowModel>>();
+
+/**
+ * Forgets the other crops' models. `react-native-fast-tflite` 2 has no dispose call: native memory
+ * is freed when the model object is garbage collected, and Hermes does not see that memory, so it
+ * is asked to collect now. A scan still running keeps its own reference and is not affected.
+ */
+function releaseOtherCropModels(key: string): void {
+  if (key === PHOTO_GATE_REGISTRY.crop) return;
+  let released = false;
+  for (const loadedKey of [...loadedModels.keys()]) {
+    if (loadedKey !== key && loadedKey !== PHOTO_GATE_REGISTRY.crop) {
+      released = loadedModels.delete(loadedKey) || released;
+    }
+  }
+  if (released) {
+    (globalThis as { gc?: () => void }).gc?.();
+  }
+}
 
 export function loadCachedModel(
   registry: BaseModelRegistry,
@@ -39,6 +58,8 @@ export function loadCachedModel(
     return cached;
   }
 
+  releaseOtherCropModels(key);
+
   const loadStart = Date.now();
   const loading = load(getModelSource(registry));
   loadedModels.set(key, loading);
@@ -53,7 +74,7 @@ export function loadCachedModel(
       });
     },
     (error: unknown) => {
-      loadedModels.delete(key);
+      if (loadedModels.get(key) === loading) loadedModels.delete(key);
       diag.error('model_load_error', error, {
         crop: key,
         model_version: modelVersion,
