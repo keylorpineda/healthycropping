@@ -451,6 +451,8 @@
     "mapLabel_other": "Mapa del lote con {{count}} puntos marcados",
     "previewLabel": "Mapa con el límite del lote",
     "pointLabel": "Mapa centrado en la ubicación del lote",
+    "needsLocation": "Primero agregue la ubicación del lote",
+    "needsLocationDescription": "Vuelva al lote y escriba su latitud y longitud. Así el plano se abre a la escala correcta y el área dibujada es real.",
     "offlineNotice": "Plano sin imagen de fondo: se muestran su lote y sus diagnósticos",
     "errors": {
       "tooFewPoints": "Marque al menos 3 puntos distintos.",

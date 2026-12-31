@@ -36,6 +36,7 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
   const reduceMotion = useReducedMotion();
   const preferencesHydrated = usePreferencesStore((state) => state.hydrated);
   const [splashVisible, setSplashVisible] = useState(true);
+  const [temporaryPhotosCleared, setTemporaryPhotosCleared] = useState(false);
   const firstRenderLoggedRef = useRef(false);
 
   useNavigationDiagnostics();
@@ -80,9 +81,10 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
     if (!FEATURES.accounts) return;
     return startSyncTriggers();
   }, []);
-  // Remove camera and gallery copies left by earlier sessions, before any new scan (#235).
+  // Remove camera and gallery copies left by earlier sessions (#235). The splash covers the app
+  // until this ends, so it can never delete a photo taken in this session (#241).
   useEffect(() => {
-    void clearTemporaryPhotos();
+    void clearTemporaryPhotos().finally(() => setTemporaryPhotosCleared(true));
   }, []);
   // Finish deleting photos of an erased account (#222), then purge offline tombstones (#235).
   useEffect(() => {
@@ -118,7 +120,10 @@ function NavigationStack({ fontsReady }: NavigationStackProps): React.JSX.Elemen
         <Stack.Screen name="terms" options={{ title: 'Terms of Use' }} />
       </Stack>
       {splashVisible ? (
-        <KineticSplash ready={fontsReady && preferencesHydrated} onFinish={handleSplashFinish} />
+        <KineticSplash
+          ready={fontsReady && preferencesHydrated && temporaryPhotosCleared}
+          onFinish={handleSplashFinish}
+        />
       ) : null}
     </View>
   );

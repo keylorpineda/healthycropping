@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The release workflow also builds the Google Play bundle (AAB) from the same commit as the APKs, publishes SHA-256 sums and checks models, 16 KB libraries, permissions and signatures (`#221`).
 - Photo gate reproduction and evaluation scripts in `ml/` (`photo_gate.py`, standalone prompt embedding, TFLite export with weight SHA-256 verification, and manifest evaluation) plus photo gate documentation in `docs/MODEL_CARD.md` (`#237`).
 
+### Fixed
+
+- The splash waits for the temporary photo cleanup, so a slow launch can no longer delete a photo taken right after it (`#241`).
+- The offline plan asks for the plot location before drawing a boundary; without it the plan opened at country scale and the area was meaningless (`#241`).
+
 ### Changed
 
 - App version bumped to `1.1.0` (`app/app.json`, `app/package.json`, root `package.json`, `app/src/version.ts`, yielding `versionCode` `101001`/`101002` for per-ABI APKs and `101003` for the Play AAB) and Onboarding slide 3 checkbox copy updated to accept the agronomic notice and terms of use (`#236`, `#238`).

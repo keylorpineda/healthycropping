@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlotMap } from '@/components/map';
 import { AppBar, Button, Card, EmptyState } from '@/components/ui';
+import { FEATURES } from '@/constants/features';
 import {
   type BoundaryError,
   type BoundaryPoint,
@@ -70,6 +71,27 @@ export function PlotMapScreen({
     plot.latitude !== null && plot.longitude !== null
       ? { latitude: plot.latitude, longitude: plot.longitude }
       : null;
+
+  // Without tiles, an unlocated plan opens at country scale and any drawn area is meaningless (#241).
+  if (!FEATURES.onlineMapTiles && !center && plot.boundary_geojson === null) {
+    return (
+      <SafeAreaView
+        style={[styles.root, { backgroundColor: theme.colors.background }]}
+        testID={testID}
+      >
+        {header}
+        <View style={[styles.emptyWrap, { paddingHorizontal: layoutSpacing.screenHorizontal }]}>
+          <Card variant="tonal">
+            <EmptyState
+              title={t('plotMap.needsLocation')}
+              description={t('plotMap.needsLocationDescription')}
+              testID="plot-map-needs-location"
+            />
+          </Card>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const addPoint = (point: BoundaryPoint) => {
     setPoints((current) => [...current, point]);
