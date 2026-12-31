@@ -27,6 +27,17 @@ function writeModel(root: string, crop: string, modelFile: string): void {
   fs.writeFileSync(path.join(dir, modelFile), MODEL_BYTES);
 }
 
+describe('setMinSdkVersion (#256)', () => {
+  it('requires Android 8 once, keeping the other properties', () => {
+    const other = { type: 'property', key: 'hermesEnabled', value: 'true' };
+    const old = { type: 'property', key: 'android.minSdkVersion', value: '24' };
+    const expected = [other, { ...old, value: '26' }];
+
+    expect(plugin.setMinSdkVersion([old, other])).toEqual(expected);
+    expect(plugin.setMinSdkVersion(expected)).toEqual(expected);
+  });
+});
+
 describe('withTfliteModels config plugin', () => {
   let root: string;
   const log = { warn: jest.fn() };
