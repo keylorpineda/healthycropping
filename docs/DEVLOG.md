@@ -647,3 +647,11 @@ This log documents what was built, key architectural decisions, and technical pr
 - **Overexposed photos**: the quality check only covered dark and blurred photos. A photo with more than 35% burnt-out pixels now asks for a retake; 17 of 3,490 cacao and 0 of 1,313 banana dataset photos exceed that limit. Coffee was not measured because its dataset is not on this computer.
 - **Location and diagnostics**: the phone got location fixes. Export, the record switch and delete work. HONOR hides app output from `adb logcat`, so use the export there.
 - **Still not measured or met**: accuracy with real plants (`#38`), the camera with a real plant, phones with less memory, the 32-bit APK, and the 250 MB peak (`#75`): 2 of 30 scans touched 276 MB.
+
+### Scan Photo Size and Peak Memory (`#75`) (2026-12-31)
+
+- **What was wrong**: the earlier memory numbers came from dataset photos picked from the gallery, already 224x224. A photo taken with the phone is not: the capture is decoded into a native bitmap that is larger than every model together, and it is thrown away right after the 224x224 resize. Eight camera scans peaked at 356 MB, well over the 250 MB budget, while the same eight through the gallery never showed it.
+- **Fix**: `app/src/services/scanPhoto.ts`. The camera asks `getAvailablePictureSizesAsync` for the smallest supported size whose long edge still reaches 1600 px and passes it to `CameraView` as `pictureSize`; gallery photos are resized to the same limit, using the width and height the picker already reports, so a photo that is already small is never decoded. Any failure keeps the original photo: it still scans, it only costs more memory.
+- **Measured on the HONOR WDY-LX3**: the same eight camera scans peaked at 228 MB, and 209 MB on a repeat, against 356 MB on a build without the cap. The 1600 px photo is still sharper than the phone screen.
+- **Still open**: through the gallery, 45 scans of 224x224 photos peak at 287 MB. Memory rests at 210 MB with a single crop and rises about 10 MB per crop switch, each spike landing while a crop model loads, because an `fp16` model is expanded to `fp32` in memory. Getting that under 250 MB needs `int8` crop models, an `ml/` export task.
+
