@@ -1,3 +1,5 @@
+import * as FileSystem from 'expo-file-system/legacy';
+
 import { choosePictureSize, downscaleScanPhoto, MAX_SCAN_PHOTO_EDGE } from '@/services/scanPhoto';
 
 describe('choosePictureSize', () => {
@@ -85,5 +87,36 @@ describe('downscaleScanPhoto', () => {
     await expect(
       downscaleScanPhoto('file:///big.jpg', 8160, 6120, MAX_SCAN_PHOTO_EDGE, manipulate),
     ).resolves.toBe('file:///big.jpg');
+  });
+
+  describe('source copy', () => {
+    const cacheDir = FileSystem.cacheDirectory ?? '';
+    const source = `${cacheDir}ImagePicker/big.jpg`;
+    const deleteAsync = jest.mocked(FileSystem.deleteAsync);
+
+    beforeEach(() => deleteAsync.mockClear());
+
+    it('deletes the picker copy from the cache after resizing it', async () => {
+      const resized = `${cacheDir}ImageManipulator/small.jpg`;
+      const manipulate = jest.fn().mockResolvedValue({ uri: resized, width: 1600, height: 1200 });
+
+      await expect(
+        downscaleScanPhoto(source, 8160, 6120, MAX_SCAN_PHOTO_EDGE, manipulate),
+      ).resolves.toBe(resized);
+      expect(deleteAsync).toHaveBeenCalledTimes(1);
+      expect(deleteAsync).toHaveBeenCalledWith(source, { idempotent: true });
+    });
+
+    it('never deletes a photo outside the cache or one it could not resize', async () => {
+      const resize = jest
+        .fn()
+        .mockResolvedValue({ uri: `${cacheDir}small.jpg`, width: 1600, height: 1200 });
+      await downscaleScanPhoto('file:///DCIM/big.jpg', 8160, 6120, MAX_SCAN_PHOTO_EDGE, resize);
+
+      const fail = jest.fn().mockRejectedValue(new Error('out of memory'));
+      await downscaleScanPhoto(source, 8160, 6120, MAX_SCAN_PHOTO_EDGE, fail);
+
+      expect(deleteAsync).not.toHaveBeenCalled();
+    });
   });
 });

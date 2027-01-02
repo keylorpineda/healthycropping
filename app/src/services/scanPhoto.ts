@@ -1,3 +1,4 @@
+import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
 
 import { diag } from '@/diagnostics';
@@ -52,6 +53,27 @@ export function choosePictureSize(
   return parsed.reduce((best, entry) => (entry.pixels > best.pixels ? entry : best)).size;
 }
 
+function isUnderCacheDirectory(uri: string): boolean {
+  const cacheDir = FileSystem.cacheDirectory;
+  if (!cacheDir) {
+    return false;
+  }
+  const prefix = cacheDir.endsWith('/') ? cacheDir : `${cacheDir}/`;
+  if (!uri.startsWith(prefix) || uri.length <= prefix.length) {
+    return false;
+  }
+  const relative = uri.slice(prefix.length);
+  return !relative.split('/').includes('..');
+}
+
+/** Deletes a temporary photo; files outside the app cache are never touched. */
+export function deleteCachedTempPhoto(uri: string): void {
+  if (!isUnderCacheDirectory(uri)) {
+    return;
+  }
+  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+}
+
 /**
  * Shrinks a gallery photo to `maxEdge` on its long side before it enters the scan pipeline.
  *
@@ -93,6 +115,10 @@ export async function downscaleScanPhoto(
       result_height: result.height,
       duration_ms: Math.max(0, Date.now() - startMs),
     });
+    // Only the resized copy is tracked from here on, so the picker's copy would stay in the cache.
+    if (result.uri !== uri) {
+      deleteCachedTempPhoto(uri);
+    }
     return result.uri;
   } catch (error) {
     diag.error('scan_photo_downscale_error', error, {

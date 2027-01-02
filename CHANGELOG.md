@@ -44,7 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Scan photos are capped at a 1600 px long edge: the camera captures at the smallest supported size that still reaches it and gallery photos are resized to it, which cuts the peak memory of eight camera scans on the test phone from 356 MB to 228 MB (`#75`).
+- Scan photos are capped at a 1600 px long edge: the camera captures at the smallest supported size that still reaches it and gallery photos are resized to it, which cuts the peak memory of eight camera scans on the test phone from 356 MB to 228 MB (`#75`). The full-size gallery copy is deleted from the cache after the resize.
 - The privacy policy and terms name the controller, contact address, effective date and governing law, in the app and in the store guide (`#259`).
 - Jefferson Abarca and Keylor Pineda are both credited as authors in the app, license, citation, package metadata and docs (`#251`).
 - App version bumped to `1.1.0` (`app/app.json`, `app/package.json`, root `package.json`, `app/src/version.ts`, yielding `versionCode` `101001`/`101002` for per-ABI APKs and `101003` for the Play AAB) and Onboarding slide 3 checkbox copy updated to accept the agronomic notice and terms of use (`#236`, `#238`).
