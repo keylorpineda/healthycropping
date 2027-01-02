@@ -307,7 +307,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           body_path: release_notes.md
-          draft: false
+          # An owner checks the files and publishes it by hand; a tag alone never goes public.
+          draft: true
           prerelease: false
           fail_on_unmatched_files: false
           files: |

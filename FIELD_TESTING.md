@@ -1,10 +1,10 @@
 # Field Testing Guide
 
-How to test the HealthyCropping Android build on a real phone before the `v1.0.0` release. Each section maps to a GitHub issue labeled `type: test` in milestone `v1.0.0 — Field Validation & Release`.
+How to test the HealthyCropping Android build on a real phone before the `v1.1.0` offline beta. Each section maps to a GitHub issue labeled `type: test` in milestone `v1.0.0 — Field Validation & Release`.
 
 ## 0. Model weights
 
-All three models are in the `models-v0.1.0` pre-release. Download them with `gh release download models-v0.1.0` and place each file in `ml/models/<crop>/` before building.
+The `models-v0.1.0` pre-release has four files: coffee, cacao, banana and the photo gate. Download them with `gh release download models-v0.1.0` and place each one in `ml/models/<crop>/` (`ml/models/photo_gate/` for the gate) before building. Old files do not count: cacao must be `v0.1.1`.
 
 ## 1. Build the test APK (Windows)
 
@@ -15,7 +15,7 @@ git switch develop; git pull
 corepack pnpm install
 cd app
 $env:EXPO_NO_METRO_WORKSPACE_ROOT = "1"
-$env:HEALTHYCROPPING_REQUIRE_MODELS = "0"   # set to "1" once all three models are in ml/models/
+$env:HEALTHYCROPPING_REQUIRE_MODELS = "1"   # stop the build if one of the four models is missing
 corepack pnpm exec expo prebuild --platform android --no-install --clean
 cd android
 .\gradlew assembleRelease -x lint -x test -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
@@ -51,9 +51,12 @@ Run in airplane mode unless stated.
 | 3 | Bad photos (blur, backlight) | Low-confidence screen asks to retake, no false certainty |
 | 4 | Export logs | Share sheet opens, file contains session and scan events |
 | 5 | Force-close then reopen | Next session logs `previous_session_crash_suspected` |
-| 6 | Reconnect to network | Sync and RAG explanation complete, errors logged if not |
+| 6 | Reconnect to network | Nothing changes: the beta has no accounts, sync or explanations and no internet permission |
 | 7 | Light and dark themes | All screens readable, tap targets at least 48 dp |
 | 8 | 10 consecutive scans per crop (cold, then hot) | Latency target below 300 ms for `modelRunMs`; record RAM |
+| 9 | Photos that do not show the crop (hand, soil, another plant) | Asks for another photo and saves nothing in history |
+| 10 | Refuse the camera permission twice | The screen offers the phone settings and the gallery |
+| 11 | Install a newer build signed with the same key over this one | Farms, plots, history and photos are kept |
 
 Memory after several scans: `adb shell dumpsys meminfo com.keylorpineda.healthycropping`. Targets: under 250 MB RAM, APK under 80 MB (ARM only).
 
