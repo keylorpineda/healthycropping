@@ -212,10 +212,11 @@ The last column records the check of the local 1.1.0 test build. Repeat it on th
 
 Reference: https://support.google.com/googleplay/android-developer/answer/9842756
 
-Google Play requires Play App Signing for new apps. Two options exist for the app signing key:
+Google Play requires Play App Signing for new apps. These are the options for the app signing key:
 
 1. **Let Google generate and manage the app signing key** (Play generates the signing key; you sign AABs with an upload key).
 2. **Export and upload your own existing app signing key** to Google Play.
+3. **Let Google generate the key and share the APK it signs**: download the signed universal APK from Play Console and attach that file to GitHub Releases, so both channels have the same signature. The APKs built by `release.yml` carry the upload key and must not be published in that case.
 
 Key consequences and constraints:
 
