@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import * as FileSystem from 'expo-file-system/legacy';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -12,28 +11,9 @@ import { getModelVersion, PHOTO_GATE_REGISTRY, runInference } from '@/ml';
 import { type InferencePrediction } from '@/ml/types';
 import { CameraScreen, PhotoRejectedScreen, ResultScreen } from '@/screens';
 import { captureScanLocation, plotContaining } from '@/services/scanLocation';
+import { deleteCachedTempPhoto } from '@/services/scanPhoto';
 import { overlay } from '@/theme';
 import { type SupportedCrop } from '@/version';
-
-function isUnderCacheDirectory(uri: string): boolean {
-  const cacheDir = FileSystem.cacheDirectory;
-  if (!cacheDir) {
-    return false;
-  }
-  const prefix = cacheDir.endsWith('/') ? cacheDir : `${cacheDir}/`;
-  if (!uri.startsWith(prefix) || uri.length <= prefix.length) {
-    return false;
-  }
-  const relative = uri.slice(prefix.length);
-  return !relative.split('/').includes('..');
-}
-
-function deleteCachedTempPhoto(uri: string): void {
-  if (!isUnderCacheDirectory(uri)) {
-    return;
-  }
-  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
-}
 
 export default function ScanScreen(): React.JSX.Element {
   const router = useRouter();

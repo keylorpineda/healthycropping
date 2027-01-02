@@ -55,6 +55,23 @@ Results of 30 dataset photos, 10 per crop. They come from the training sources (
 
 Bad photos, five per crop (blurred, dark, overexposed, too far, not a plant): 14 of 15 asked for another photo. An overexposed pod with moniliasis was shown as healthy at 95%; with `#261` it asks for another photo.
 
+Memory measured again later the same day over longer runs, polling `dumpsys meminfo` every 0.3 s:
+
+| Run | Scans | Peak PSS before the photo-size cap | Peak PSS after it | Target |
+|---|---|---|---|---|
+| Camera, photos taken with the phone, crops in rotation | 8 | 356 MB | 228 MB, and 209 MB on a repeat | < 250 MB |
+| Gallery, 224x224 dataset photos, all three crops | 45 | 287 MB | 287 MB | < 250 MB |
+
+The camera was the real problem: a full-resolution capture is decoded into a native bitmap larger
+than every model together. Capping the capture at a 1600 px long edge (`#75`,
+`app/src/services/scanPhoto.ts`) removes 128 MB of the peak and brings real use under the budget.
+
+The gallery run is unchanged because those photos are already 224x224, so there is nothing to cap.
+Its 287 MB peak is a different cause: memory sits at 210 MB with one crop and climbs about 10 MB
+per crop switch, and each spike lands while a crop model is loading (coffee, the largest, reaches
+240 to 287 MB). Loading an `fp16` model expands it to `fp32` in memory. Lowering that needs `int8`
+crop models, which is a model export task, not an app fix.
+
 ---
 
 ## 3. Field Validation Results Table *(Populated in Phase 8)*

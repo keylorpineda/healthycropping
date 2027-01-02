@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PhotoTipsSheet } from '@/components/camera/PhotoTipsSheet';
 import { Button, Icon } from '@/components/ui';
 import { diag } from '@/diagnostics';
+import { choosePictureSize, downscaleScanPhoto } from '@/services/scanPhoto';
 import {
   fontScaleLimits,
   fontSizes,
@@ -59,6 +60,7 @@ export function CameraScreen({
   const [showTips, setShowTips] = useState<boolean>(false);
   const [isCapturing, setIsCapturing] = useState<boolean>(false);
   const [torchOn, setTorchOn] = useState<boolean>(false);
+  const [pictureSize, setPictureSize] = useState<string | undefined>(undefined);
 
   const cameraRef = useRef<CameraView>(null);
   const openedLoggedRef = useRef(false);
@@ -72,6 +74,22 @@ export function CameraScreen({
       });
     }
   }, [crop, permission?.granted]);
+
+  /**
+   * Caps the capture resolution (#75). A 50 MP photo is decoded into a native bitmap that is
+   * larger than every model together, and it is thrown away right after the 224x224 resize.
+   */
+  const handleCameraReady = async () => {
+    try {
+      const sizes = (await cameraRef.current?.getAvailablePictureSizesAsync()) ?? [];
+      const chosen = choosePictureSize(sizes);
+      setPictureSize(chosen);
+      diag.event('camera_picture_size', { crop, chosen: chosen ?? null, offered: sizes.length });
+    } catch (error) {
+      // Without a supported size the camera keeps its own default.
+      diag.error('camera_picture_size_error', error, { crop });
+    }
+  };
 
   // Shutter flash effect (Spec 1.5: 0.85 -> 0 over 220 ms, skipped under reduced motion)
   const flashOpacity = useSharedValue(0);
@@ -169,7 +187,8 @@ export function CameraScreen({
     if (!result.canceled && result.assets && result.assets.length > 0) {
       const asset = result.assets[0];
       if (asset?.uri) {
-        onPhotoCaptured(asset.uri);
+        // Gallery photos arrive at full resolution; the camera is already capped (#75).
+        onPhotoCaptured(await downscaleScanPhoto(asset.uri, asset.width, asset.height));
       }
     }
   };
@@ -244,6 +263,8 @@ export function CameraScreen({
         style={StyleSheet.absoluteFill}
         facing="back"
         enableTorch={torchOn}
+        pictureSize={pictureSize}
+        onCameraReady={handleCameraReady}
         testID="camera-view"
       />
 
