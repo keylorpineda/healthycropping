@@ -40,7 +40,7 @@
     "healthy": "Sano",
     "watch": "Observación",
     "actNow": "Actuar ahora",
-    "lowConfidence": "Confianza baja — tome otra foto más cerca de la hoja"
+    "lowConfidence": "Confianza baja — tome otra foto más cerca"
   },
   "diseases": {
     "coffee": {
@@ -70,24 +70,24 @@
     "termsLink": "Términos de uso",
     "privacyLink": "Política de privacidad",
     "slide1Title": "Diagnóstico fuera de línea",
-    "slide1Description": "Detecte enfermedades en café, cacao y banano directamente desde su teléfono sin necesidad de conexión a internet.",
-    "slide2Title": "Modelos precisos y calibrados",
-    "slide2Description": "Modelos de aprendizaje profundo ejecutados localmente con evaluación de confianza y umbrales de abstención.",
+    "slide1Description": "Revise hojas de café y banano y mazorcas de cacao con una foto, sin internet.",
+    "slide2Title": "Una orientación, no una certeza",
+    "slide2Description": "La app aprendió con miles de fotos de ejemplo. Puede equivocarse, y cuando no está segura le pide otra foto.",
     "slide3Title": "Herramienta de apoyo al productor",
     "slide3Description": "HealthyCropping apoya sus decisiones de manejo integrado pero no reemplaza la inspección de un agrónomo certificado.",
     "progress": "Paso {{current}} de {{total}}",
     "slide1Badge": "100% sin conexión",
     "slide2Badge": "Inteligencia en el teléfono",
     "slide3Badge": "Aviso fitosanitario",
-    "calibratedConfidence": "Confianza calibrada"
+    "calibratedConfidence": "Nivel de seguridad"
   },
   "home": {
     "selectCrop": "¿Qué cultivo va a revisar?",
     "scanAction": "Escanear cultivo",
-    "scanHint": "Tome una foto clara y enfocada de la hoja",
+    "scanHint": "Tome una foto clara y enfocada",
     "recentScans": "Recientes",
     "noScansTitle": "Sin diagnósticos registrados",
-    "noScansDescription": "Presione el botón de escaneo para evaluar el estado fitosanitario de su cultivo.",
+    "noScansDescription": "Presione el botón de escaneo para revisar su cultivo.",
     "cropComingSoon": "Próximamente",
     "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, confianza {{confidence}} %",
     "scanTitle": "Escanear {{crop}}",
@@ -122,7 +122,11 @@
       "cacao": "Encuadre la mazorca completa",
       "banana": "Encuadre las manchas de la hoja"
     },
-    "analysisFailed": "No se pudo analizar la foto. Intente de nuevo."
+    "permissionBlockedMessage": "El permiso de cámara está bloqueado. Actívelo en los ajustes del teléfono o elija una foto de la galería.",
+    "openSettings": "Abrir ajustes",
+    "captureFailed": "La cámara no pudo tomar la foto. Intente de nuevo.",
+    "analysisFailed": "No se pudo analizar la foto. Intente de nuevo.",
+    "photoNotSaved": "El diagnóstico se guardó, pero la foto no. Revise el espacio libre del teléfono."
   },
   "photoTips": {
     "coffee": {
@@ -159,17 +163,27 @@
     "confidenceHigh": "Seguridad alta",
     "confidenceMedium": "Seguridad media",
     "confidenceLow": "Seguridad baja",
-    "statusHealthy": "Cultivo sano",
+    "statusHealthy": "Sin señales de enfermedad",
     "statusWatch": "En observación",
-    "statusActNow": "Acción fitosanitaria requerida",
+    "statusActNow": "Requiere atención",
     "lowConfidenceTitle": "La foto salió poco clara",
     "lowConfidenceSubtitle": "No pudimos distinguir los síntomas con seguridad. Comparemos:",
+    "unsureTitle": "No estamos seguros del resultado",
+    "unsureSubtitle": "La foto no alcanza para dar una respuesta confiable. Tome otra así:",
     "lowConfidenceAdvice": "La imagen no tiene suficiente nitidez o el encuadre no permite una clasificación confiable. Tome otra foto más cerca de la hoja y con buena iluminación.",
     "comparisonBad": "Muy lejos o movida",
     "comparisonGood": "Cerca y enfocada",
     "lowConfidenceSteps": {
-      "step1Title": "Acérquese a 15–20 cm",
-      "step1Subtitle": "Que la hoja ocupe casi todo el cuadro",
+      "step1Title": {
+        "coffee": "Acérquese a 15–20 cm",
+        "cacao": "Encuadre la mazorca completa",
+        "banana": "Acérquese a las manchas"
+      },
+      "step1Subtitle": {
+        "coffee": "Que la hoja ocupe casi todo el cuadro",
+        "cacao": "Que la mazorca ocupe casi todo el cuadro",
+        "banana": "Que la hoja ocupe casi todo el cuadro"
+      },
       "step2Title": "Busque luz natural pareja",
       "step2Subtitle": "Haga sombra con su cuerpo si hay sol fuerte",
       "step3Title": "Mantenga firme un segundo",
@@ -309,6 +323,7 @@
     "addFarm": "Nueva finca",
     "editFarm": "Editar finca",
     "deleteFarm": "Eliminar finca",
+    "deletePlot": "Eliminar lote",
     "farmName": "Nombre de la finca",
     "region": "Región o cantón",
     "altitude": "Altitud (m s.n.m.)",
@@ -557,7 +572,7 @@
       "packages": "Bibliotecas de código abierto"
     },
     "datasetsNote": "Las fotografías de entrenamiento se redimensionaron (224×224 RGB) para entrenar los modelos locales; solo dos de ellas vienen en la app, como fotos de ejemplo.",
-    "photosNote": "Todas las fotografías provienen de Wikimedia Commons y fueron redimensionadas (lado mayor 720 px) y recomprimidas en JPEG. El ejemplo borroso es un derivado redimensionado y desenfocado de la foto de roya del café (CC BY-SA 3.0).",
+    "photosNote": "Las fotos de café y banano provienen de los conjuntos de datos BRACOL y Banana Imagery Dataset; las demás, de Wikimedia Commons. Todas fueron redimensionadas (lado mayor 720 px) y recomprimidas en JPEG, y la de café además se recortó. El ejemplo borroso es un derivado redimensionado y desenfocado de la foto de roya del café (CC BY-SA 3.0).",
     "viewDetailsHint": "Abre el texto completo de la licencia o atribución.",
     "licenseLabel": "Licencia",
     "authorLabel": "Autor / Titular",

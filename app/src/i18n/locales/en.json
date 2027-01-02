@@ -40,7 +40,7 @@
     "healthy": "Healthy",
     "watch": "Watch",
     "actNow": "Act Now",
-    "lowConfidence": "Low confidence — please take a clearer photo closer to the leaf"
+    "lowConfidence": "Low confidence — please take a clearer, closer photo"
   },
   "diseases": {
     "coffee": {
@@ -70,24 +70,24 @@
     "termsLink": "Terms of use",
     "privacyLink": "Privacy policy",
     "slide1Title": "Offline Crop Diagnosis",
-    "slide1Description": "Detect diseases in coffee, cacao, and banana directly on your phone without requiring an internet connection.",
-    "slide2Title": "Calibrated & Accurate AI",
-    "slide2Description": "Deep learning models running on-device with calibrated confidence thresholds and abstention coverage.",
+    "slide1Description": "Check coffee and banana leaves and cacao pods with a photo, without internet.",
+    "slide2Title": "Guidance, not certainty",
+    "slide2Description": "The app learned from thousands of example photos. It can be wrong, and when it is not sure it asks for another photo.",
     "slide3Title": "Agronomic Decision Support",
     "slide3Description": "HealthyCropping supports your integrated management decisions but does not replace a certified agronomist.",
     "progress": "Step {{current}} of {{total}}",
     "slide1Badge": "100% offline",
     "slide2Badge": "On-device AI",
     "slide3Badge": "Plant health notice",
-    "calibratedConfidence": "Calibrated confidence"
+    "calibratedConfidence": "Confidence level"
   },
   "home": {
     "selectCrop": "Which crop are you checking?",
     "scanAction": "Scan Crop",
-    "scanHint": "Take a clear, focused photo of the leaf",
+    "scanHint": "Take a clear, focused photo",
     "recentScans": "Recent",
     "noScansTitle": "No scans recorded yet",
-    "noScansDescription": "Tap the scan button to assess the phytosanitary condition of your crop.",
+    "noScansDescription": "Tap the scan button to check your crop.",
     "cropComingSoon": "Coming soon",
     "recentScanLabel": "{{disease}}, {{crop}}, {{status}}, {{confidence}}% confidence",
     "scanTitle": "Scan {{crop}}",
@@ -122,7 +122,11 @@
       "cacao": "Frame the entire pod",
       "banana": "Frame the spots on the leaf"
     },
-    "analysisFailed": "Analysis failed. Please try again."
+    "permissionBlockedMessage": "Camera access is blocked. Turn it on in the phone settings or pick a photo from the gallery.",
+    "openSettings": "Open settings",
+    "captureFailed": "The camera could not take the photo. Please try again.",
+    "analysisFailed": "Analysis failed. Please try again.",
+    "photoNotSaved": "The diagnosis was saved, but the photo was not. Check the free space on your phone."
   },
   "photoTips": {
     "coffee": {
@@ -159,17 +163,27 @@
     "confidenceHigh": "High confidence",
     "confidenceMedium": "Moderate confidence",
     "confidenceLow": "Low confidence",
-    "statusHealthy": "Healthy crop",
+    "statusHealthy": "No signs of disease",
     "statusWatch": "Under observation",
-    "statusActNow": "Phytosanitary action required",
+    "statusActNow": "Needs attention",
     "lowConfidenceTitle": "The photo came out unclear",
     "lowConfidenceSubtitle": "We couldn't distinguish the symptoms reliably. Let's compare:",
+    "unsureTitle": "We are not sure about the result",
+    "unsureSubtitle": "This photo is not enough for a reliable answer. Take another one like this:",
     "lowConfidenceAdvice": "The image lacks sharpness or framing for reliable classification. Please retake closer to the leaf with good lighting.",
     "comparisonBad": "Too far or blurry",
     "comparisonGood": "Close and focused",
     "lowConfidenceSteps": {
-      "step1Title": "Move within 15–20 cm",
-      "step1Subtitle": "Let the leaf fill most of the frame",
+      "step1Title": {
+        "coffee": "Move within 15–20 cm",
+        "cacao": "Frame the entire pod",
+        "banana": "Move closer to the spots"
+      },
+      "step1Subtitle": {
+        "coffee": "Let the leaf fill most of the frame",
+        "cacao": "Let the pod fill most of the frame",
+        "banana": "Let the leaf fill most of the frame"
+      },
       "step2Title": "Find even natural light",
       "step2Subtitle": "Shade the plant with your body in harsh sun",
       "step3Title": "Hold steady for one second",
@@ -309,6 +323,7 @@
     "addFarm": "New farm",
     "editFarm": "Edit farm",
     "deleteFarm": "Delete farm",
+    "deletePlot": "Delete plot",
     "farmName": "Farm name",
     "region": "Region or canton",
     "altitude": "Altitude (m a.s.l.)",
@@ -557,7 +572,7 @@
       "packages": "Open-source libraries"
     },
     "datasetsNote": "Training photographs were resized (224×224 RGB) to train the on-device models; only two of them ship with the app, as example photos.",
-    "photosNote": "All photographs come from Wikimedia Commons and were resized (longest edge 720 px) and recompressed as JPEG. The blurry example is a resized and blurred derivative of the coffee leaf rust photo (CC BY-SA 3.0).",
+    "photosNote": "The coffee and banana photos come from the BRACOL and Banana Imagery Dataset collections; the others come from Wikimedia Commons. All were resized (longest edge 720 px) and recompressed as JPEG, and the coffee one was also cropped. The blurry example is a resized and blurred derivative of the coffee leaf rust photo (CC BY-SA 3.0).",
     "viewDetailsHint": "Opens the full license or attribution text.",
     "licenseLabel": "License",
     "authorLabel": "Author / Holder",

@@ -45,7 +45,9 @@ export default function ScanScreen(): React.JSX.Element {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [prediction, setPrediction] = useState<InferencePrediction | null>(null);
   const [scanId, setScanId] = useState<string | null>(null);
-  const [errorVisible, setErrorVisible] = useState<boolean>(false);
+  const [notice, setNotice] = useState<'captureFailed' | 'analysisFailed' | 'photoNotSaved' | null>(
+    null,
+  );
   const captureVersion = useRef(0);
   const pendingRejectedTempUri = useRef<string | null>(null);
 
@@ -113,6 +115,8 @@ export default function ScanScreen(): React.JSX.Element {
         persistentUri = await persistScanPhoto(uri);
       } catch (error) {
         photoSavedOk = false;
+        // The cache copy is wiped on the next launch, so history will show no photo for it.
+        if (version === captureVersion.current) setNotice('photoNotSaved');
         console.error('Failed to persist scan photo', error);
       }
       diag.event('scan_photo_save', {
@@ -188,7 +192,7 @@ export default function ScanScreen(): React.JSX.Element {
       diag.error('scan_pipeline_error', error, { crop });
       console.error('On-device inference failed', error);
       if (version === captureVersion.current) {
-        setErrorVisible(true);
+        setNotice('analysisFailed');
         setStatus('camera');
       }
     }
@@ -219,11 +223,11 @@ export default function ScanScreen(): React.JSX.Element {
   return (
     <View style={styles.container}>
       <Toast
-        visible={errorVisible}
-        message={t('camera.analysisFailed')}
-        variant="error"
+        visible={notice !== null}
+        message={notice ? t(`camera.${notice}`) : ''}
+        variant={notice === 'photoNotSaved' ? 'warning' : 'error'}
         durationMs={4000}
-        onDismiss={() => setErrorVisible(false)}
+        onDismiss={() => setNotice(null)}
         testID="scan-error-toast"
       />
 
@@ -231,6 +235,7 @@ export default function ScanScreen(): React.JSX.Element {
         <CameraScreen
           crop={crop}
           onPhotoCaptured={handlePhotoCaptured}
+          onCaptureFailed={() => setNotice('captureFailed')}
           onClose={() => router.back()}
           testID="scan-camera-screen"
         />

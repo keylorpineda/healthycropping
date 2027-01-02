@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
@@ -30,6 +30,8 @@ import { type SupportedCrop } from '@/version';
 export interface CameraScreenProps {
   crop?: SupportedCrop;
   onPhotoCaptured: (uri: string) => void;
+  /** The camera failed or returned no photo; the screen stays open so the farmer can retry. */
+  onCaptureFailed?: () => void;
   onClose: () => void;
   testID?: string;
 }
@@ -48,6 +50,7 @@ const CONTROL_PILL_HEIGHT = 46;
 export function CameraScreen({
   crop = 'coffee',
   onPhotoCaptured,
+  onCaptureFailed,
   onClose,
   testID = 'camera-screen',
 }: CameraScreenProps): React.JSX.Element {
@@ -124,16 +127,14 @@ export function CameraScreen({
           return;
         }
       }
-      // Fallback for mock/test environments
       diag.event('camera_capture', {
         crop,
         source: 'camera',
-        ok: true,
-        fallback: true,
+        ok: false,
         torch_on: torchOn,
         duration_ms: Math.max(0, Date.now() - startMs),
       });
-      onPhotoCaptured('file:///mock/captured_photo.jpg');
+      onCaptureFailed?.();
     } catch (error) {
       diag.error('camera_capture_error', error, {
         crop,
@@ -141,7 +142,7 @@ export function CameraScreen({
         torch_on: torchOn,
         duration_ms: Math.max(0, Date.now() - startMs),
       });
-      onPhotoCaptured('file:///mock/captured_photo.jpg');
+      onCaptureFailed?.();
     } finally {
       setIsCapturing(false);
     }
@@ -180,6 +181,8 @@ export function CameraScreen({
   };
 
   if (!permission || !permission.granted) {
+    // Android stops showing the dialog after repeated refusals; only its settings can undo that.
+    const mustOpenSettings = permission?.canAskAgain === false;
     return (
       <SafeAreaView
         style={[styles.permissionContainer, { backgroundColor: theme.colors.background }]}
@@ -201,16 +204,27 @@ export function CameraScreen({
             { color: theme.colors.textSecondary },
           ]}
         >
-          {t('camera.permissionMessage')}
+          {t(mustOpenSettings ? 'camera.permissionBlockedMessage' : 'camera.permissionMessage')}
         </Text>
         <Button
-          title={t('camera.grantPermission')}
-          onPress={() => void handleRequestPermission()}
+          title={t(mustOpenSettings ? 'camera.openSettings' : 'camera.grantPermission')}
+          onPress={() =>
+            void (mustOpenSettings ? Linking.openSettings() : handleRequestPermission())
+          }
           variant="primary"
           size="footer"
           fullWidth
           testID="camera-grant-permission-btn"
         />
+        <View style={styles.permissionCancel}>
+          <Button
+            title={t('camera.gallery')}
+            onPress={() => void handlePickFromGallery()}
+            variant="text"
+            size="md"
+            testID="camera-permission-gallery-btn"
+          />
+        </View>
         <View style={styles.permissionCancel}>
           <Button
             title={t('common.cancel')}
