@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A failed capture shows an error and keeps the camera open; the app used to analyze a photo that did not exist (`#266`).
+- With camera access blocked, the camera screen opens the phone settings or the gallery (`#266`).
+- The app warns when a diagnosis is saved without its photo, and asks before deleting a plot (`#266`).
+- Onboarding and result texts no longer promise accuracy, blame the photo only when it was the problem, and mention pods for cacao; the photo credits note names the datasets (`#266`).
 - Overexposed photos now ask for a retake. One with a diseased cacao pod was shown as healthy at 95% (`#261`).
 - Android 8 is now the minimum version. The app opened on Android 7 but closed when starting a scan, because the TensorFlow Lite library does not run there (`#256`).
 - The splash waits for the temporary photo cleanup, so a slow launch can no longer delete a photo taken right after it (`#241`).

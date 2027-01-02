@@ -55,7 +55,7 @@ describe('Screen Suite: Onboarding, Home & Settings', () => {
       const nextBtn = screen.getByTestId('onboarding-next-btn');
       fireEvent.press(nextBtn);
       expect(screen.getByTestId('slide-2-title')).toHaveTextContent(
-        'Modelos precisos y calibrados',
+        'Una orientación, no una certeza',
       );
 
       // Tap Next -> Slide 3 (Disclaimer)

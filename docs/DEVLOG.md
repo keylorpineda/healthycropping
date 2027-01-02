@@ -640,6 +640,14 @@ This log documents what was built, key architectural decisions, and technical pr
 - **Play Console**: the app exists as a draft with the Spanish listing, icon, feature graphic and seven screenshots. Its dashboard asks for a closed test with 12 testers for 14 days before production.
 - **Not done**: the privacy policy URL (needs GitHub Pages), the app content declarations, the signed bundle and the outdoor phone test.
 
+### Camera Failures and Honest Texts (`#266`) (2027-01-02)
+
+- **Failed capture**: `CameraScreen` passed a mock URI to the pipeline when the camera threw or returned nothing. It now calls `onCaptureFailed` and stays open.
+- **Blocked permission**: when Android reports `canAskAgain: false` the main button opens the phone settings. The gallery is offered in both cases because it needs no camera permission.
+- **Photo copy failure**: the scan is still saved, since the diagnosis is valid, and the farmer is told that the photo is missing.
+- **Texts**: "precise and calibrated models" had no field data behind it (`#38`) and coffee misses its macro-F1 target. A healthy result now reads "No signs of disease", because early moniliasis can pass as healthy.
+- **Not done**: none of this was seen on a phone yet; it is covered by component tests only.
+
 ### On-Device Test Results: Latency, Memory and Bad Photos (`#189`, `#261`) (2026-12-31)
 
 - **Phone**: HONOR WDY-LX3, Android 14, 6 GB RAM, 1.1.0 test build. 30 dataset photos and 15 bad photos picked from the gallery; numbers in `docs/FIELD_VALIDATION.md` section 2.1. The timings come from the log exported by the app: 1,286 valid lines, no errors, no personal data. The only suspected crashes in it follow restarts forced during the tests.

@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -325,8 +325,19 @@ describe('History, ScanDetail, and Farms Screens', () => {
 
       // Delete the plot
       const deletePlotBtn = screen.getByTestId(`delete-plot-${firstPlot.id}`);
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
       fireEvent.press(deletePlotBtn);
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Eliminar lote',
+        'Confirmar Lote Geisha?',
+        expect.any(Array),
+      );
+      expect(plotsRepository.getByFarm(farmId).length).toBe(1);
+
+      const confirm = alertSpy.mock.calls[0]?.[2]?.find((b) => b.style === 'destructive');
+      act(() => confirm?.onPress?.());
       expect(plotsRepository.getByFarm(farmId).length).toBe(0);
+      alertSpy.mockRestore();
     });
 
     it('saves an optional plot location and rejects half a location', () => {

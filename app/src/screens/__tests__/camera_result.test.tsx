@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { Linking, StyleSheet, type ViewStyle } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as SQLite from 'expo-sqlite';
@@ -237,6 +237,63 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       expect(onPhotoCaptured).toHaveBeenCalledWith('file:///mock/captured_photo.jpg');
     });
 
+    it.each([
+      ['throws', () => Promise.reject(new Error('camera busy'))],
+      ['returns no photo', () => Promise.resolve(undefined)],
+    ])('reports a failure and never analyzes a photo when the camera %s', async (_case, take) => {
+      const camera = jest.requireMock<{ CameraView: unknown }>('expo-camera');
+      const original = camera.CameraView;
+      camera.CameraView = React.forwardRef(function FailingCamera(
+        _props: object,
+        ref: React.ForwardedRef<unknown>,
+      ) {
+        React.useImperativeHandle(ref, () => ({ takePictureAsync: take }));
+        return null;
+      });
+      const onPhotoCaptured = jest.fn();
+      const onCaptureFailed = jest.fn();
+      try {
+        renderWithTheme(
+          <CameraScreen
+            onPhotoCaptured={onPhotoCaptured}
+            onCaptureFailed={onCaptureFailed}
+            onClose={jest.fn()}
+          />,
+        );
+        await act(async () => {
+          fireEvent.press(screen.getByTestId('camera-shutter-btn'));
+        });
+      } finally {
+        camera.CameraView = original;
+      }
+      expect(onCaptureFailed).toHaveBeenCalledTimes(1);
+      expect(onPhotoCaptured).not.toHaveBeenCalled();
+    });
+
+    it('offers the phone settings and the gallery when camera access is blocked', async () => {
+      const camera = jest.requireMock<{ useCameraPermissions: unknown }>('expo-camera');
+      const original = camera.useCameraPermissions;
+      const request = jest.fn();
+      camera.useCameraPermissions = () => [{ granted: false, canAskAgain: false }, request];
+      const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+      const onPhotoCaptured = jest.fn();
+      try {
+        renderWithTheme(<CameraScreen onPhotoCaptured={onPhotoCaptured} onClose={jest.fn()} />);
+        const button = screen.getByTestId('camera-grant-permission-btn');
+        expect(button).toHaveTextContent('Abrir ajustes');
+        fireEvent.press(button);
+        await act(async () => {
+          fireEvent.press(screen.getByTestId('camera-permission-gallery-btn'));
+        });
+      } finally {
+        camera.useCameraPermissions = original;
+      }
+      expect(openSettings).toHaveBeenCalledTimes(1);
+      expect(request).not.toHaveBeenCalled();
+      expect(onPhotoCaptured).toHaveBeenCalledTimes(1);
+      openSettings.mockRestore();
+    });
+
     it('picks photo from gallery when gallery button is pressed', async () => {
       const onPhotoCaptured = jest.fn();
       renderWithTheme(
@@ -313,9 +370,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
 
       expect(screen.getByTestId('result-disease-name')).toHaveTextContent('Roya del café');
       expect(screen.getByTestId('result-scientific-name')).toHaveTextContent('Hemileia vastatrix');
-      expect(screen.getByTestId('result-status-badge')).toHaveTextContent(
-        'Acción fitosanitaria requerida',
-      );
+      expect(screen.getByTestId('result-status-badge')).toHaveTextContent('Requiere atención');
       expect(screen.getByTestId('result-confidence-meter')).toBeTruthy();
       expect(screen.getByTestId('result-confidence-meter-label')).toHaveTextContent(
         'Seguridad alta',
@@ -410,6 +465,23 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       );
     });
 
+    it('blames the photo only for a quality issue and talks about pods for cacao', () => {
+      renderWithTheme(
+        <ResultScreen
+          imageUri="file:///mock/captured_photo.jpg"
+          prediction={{ ...mockLowConfidencePrediction, crop: 'cacao', qualityIssue: 'tooBlurry' }}
+          onRetake={jest.fn()}
+          onDone={jest.fn()}
+        />,
+      );
+      expect(screen.getByTestId('result-low-confidence-title')).toHaveTextContent(
+        'La foto salió poco clara',
+      );
+      expect(screen.getByTestId('result-low-confidence-step-1')).toHaveTextContent(
+        /Encuadre la mazorca completa.*Que la mazorca ocupe/,
+      );
+    });
+
     it('renders low-confidence visual comparison, 3 unboxed steps, and footer callbacks', () => {
       const onRetake = jest.fn();
       const onDone = jest.fn();
@@ -426,10 +498,10 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       expect(screen.getByTestId('result-header-title')).toHaveTextContent('Resultado');
       expect(screen.getByTestId('result-crop-label')).toHaveTextContent('Café');
       expect(screen.getByTestId('result-low-confidence-title')).toHaveTextContent(
-        'La foto salió poco clara',
+        'No estamos seguros del resultado',
       );
       expect(screen.getByTestId('result-low-confidence-subtitle')).toHaveTextContent(
-        'No pudimos distinguir los síntomas con seguridad. Comparemos:',
+        'La foto no alcanza para dar una respuesta confiable. Tome otra así:',
       );
 
       expect(screen.getByTestId('result-comparison-bad-caption')).toHaveTextContent(
@@ -475,9 +547,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       expect(screen.getByTestId('result-header-title')).toHaveTextContent('Diagnosis');
       expect(screen.getByTestId('result-disease-name')).toHaveTextContent('Coffee leaf rust');
       expect(screen.getByTestId('result-scientific-name')).toHaveTextContent('Hemileia vastatrix');
-      expect(screen.getByTestId('result-status-badge')).toHaveTextContent(
-        'Phytosanitary action required',
-      );
+      expect(screen.getByTestId('result-status-badge')).toHaveTextContent('Needs attention');
 
       rerender(
         <ThemeProvider>
@@ -491,7 +561,7 @@ describe('Camera, Photo Tips, Analyzing & Result Screens', () => {
       );
 
       expect(screen.getByTestId('result-low-confidence-title')).toHaveTextContent(
-        'The photo came out unclear',
+        'We are not sure about the result',
       );
       expect(screen.getByTestId('result-comparison-bad-caption')).toHaveTextContent(
         'Too far or blurry',

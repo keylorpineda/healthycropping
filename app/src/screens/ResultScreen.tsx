@@ -78,7 +78,15 @@ export function ResultScreen({
   const language = usePreferencesStore((state) => state.language);
   const [showPossibilities, setShowPossibilities] = useState<boolean>(false);
 
-  const { crop, predictedClass, confidence, isLowConfidence, severity, probabilities } = prediction;
+  const {
+    crop,
+    predictedClass,
+    confidence,
+    isLowConfidence,
+    severity,
+    probabilities,
+    qualityIssue,
+  } = prediction;
 
   useEffect(() => {
     diag.event('result_view', {
@@ -133,11 +141,13 @@ export function ResultScreen({
   const cropLabel = t(`crops.${crop}`);
 
   if (isLowConfidence) {
+    // Only blame the photo when the quality check did; otherwise the model was unsure.
+    const lowConfidenceKey = qualityIssue ? 'lowConfidence' : 'unsure';
     const steps = [
       {
         num: '01',
-        title: t('result.lowConfidenceSteps.step1Title'),
-        subtitle: t('result.lowConfidenceSteps.step1Subtitle'),
+        title: t(`result.lowConfidenceSteps.step1Title.${crop}`),
+        subtitle: t(`result.lowConfidenceSteps.step1Subtitle.${crop}`),
       },
       {
         num: '02',
@@ -203,14 +213,14 @@ export function ResultScreen({
               style={[theme.typography.screenTitle, { color: theme.colors.textPrimary }]}
               testID="result-low-confidence-title"
             >
-              {t('result.lowConfidenceTitle')}
+              {t(`result.${lowConfidenceKey}Title`)}
             </Text>
             <Text
               maxFontSizeMultiplier={fontScaleLimits.body}
               style={[theme.typography.callout, { color: theme.colors.textSecondary }]}
               testID="result-low-confidence-subtitle"
             >
-              {t('result.lowConfidenceSubtitle')}
+              {t(`result.${lowConfidenceKey}Subtitle`)}
             </Text>
           </View>
 

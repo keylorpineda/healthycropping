@@ -158,9 +158,18 @@ export function FarmsScreen({
     loadFarmsAndPlots();
   };
 
-  const handleDeletePlot = (plotId: string) => {
-    plotsRepository.delete(plotId);
-    loadFarmsAndPlots();
+  const handleDeletePlot = (plotId: string, name: string) => {
+    Alert.alert(t('farms.deletePlot'), `${t('common.confirm')} ${name}?`, [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: () => {
+          plotsRepository.delete(plotId);
+          loadFarmsAndPlots();
+        },
+      },
+    ]);
   };
 
   const nestedControlBg = theme.isDark ? theme.colors.background : theme.colors.surface;
@@ -326,7 +335,7 @@ export function FarmsScreen({
               </Pressable>
 
               <Pressable
-                onPress={() => handleDeletePlot(p.id)}
+                onPress={() => handleDeletePlot(p.id, p.name)}
                 style={styles.smallDeleteBtn}
                 accessibilityRole="button"
                 accessibilityLabel={`${t('common.delete')} ${p.name}`}
